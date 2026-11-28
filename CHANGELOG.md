@@ -1,8 +1,16 @@
 # Change Log - @acedatacloud/nexior
 
-<!-- This log was last generated on Fri, 27 Nov 2026 20:16:29 GMT and should not be manually modified. -->
+<!-- This log was last generated on Sat, 28 Nov 2026 20:14:46 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 3.388.1
+
+Sat, 28 Nov 2026 20:14:46 GMT
+
+### Patches
+
+- Keep custom homepage HTML styles inside their sections so Studio confirmations retain their normal width (dev@acedata.cloud)
 
 ## 3.388.0
 
