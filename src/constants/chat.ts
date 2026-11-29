@@ -35,17 +35,11 @@ export const CHAT_MODEL_NAME_DEEPSEEK_REASONER = 'deepseek-r1';
 export const CHAT_MODEL_NAME_GROK_4_7 = 'grok-4.7';
 export const CHAT_MODEL_NAME_GROK_4 = 'grok-4';
 export const CHAT_MODEL_NAME_GROK_3 = 'grok-3';
-export const CHAT_MODEL_NAME_GEMINI_3_1_PRO = 'gemini-3.1-pro';
-export const CHAT_MODEL_NAME_GEMINI_3_0_PRO = 'gemini-3.0-pro';
-export const CHAT_MODEL_NAME_GEMINI_3_5_FLASH = 'gemini-3.5-flash';
 export const CHAT_MODEL_NAME_GEMINI_3_8_FLASH = 'gemini-3.8-flash';
 export const CHAT_MODEL_NAME_GEMINI_4_ARGON = 'gemini-4-argon';
 export const CHAT_MODEL_NAME_GEMINI_4_CARBON = 'gemini-4-carbon';
 export const CHAT_MODEL_NAME_GEMINI_4_NEON = 'gemini-4-neon';
 export const CHAT_MODEL_NAME_GEMINI_4_HYDROGEN = 'gemini-4-hydrogen';
-export const CHAT_MODEL_NAME_GEMINI_3_6_FLASH = 'gemini-3.6-flash';
-export const CHAT_MODEL_NAME_GEMINI_2_5_PRO = 'gemini-2.5-pro';
-export const CHAT_MODEL_NAME_GEMINI_2_5_FLASH = 'gemini-2.5-flash';
 export const CHAT_MODEL_NAME_CLAUDE_FABLE_5_2 = 'claude-fable-5-2';
 export const CHAT_MODEL_NAME_CLAUDE_OPUS_5_5 = 'claude-opus-5-5';
 export const CHAT_MODEL_NAME_CLAUDE_OPUS_5 = 'claude-opus-5';
@@ -304,29 +298,6 @@ export const CHAT_MODEL_GROK_3: IChatModel = {
   getDescription: () => i18n.global.t('chat.model.grok3Description')
 };
 
-export const CHAT_MODEL_GEMINI_3_1_PRO: IChatModel = {
-  enabled: true,
-  name: CHAT_MODEL_NAME_GEMINI_3_1_PRO,
-  icon: CHAT_MODEL_ICON_GEMINI,
-  modelGroup: 'gemini',
-  isImageSupported: true,
-  isFileSupported: true,
-  isReasoningSupported: true,
-  getDisplayName: () => i18n.global.t('chat.model.gemini31Pro'),
-  getDescription: () => i18n.global.t('chat.model.gemini31ProDescription')
-};
-
-export const CHAT_MODEL_GEMINI_3_0_PRO: IChatModel = {
-  enabled: true,
-  name: CHAT_MODEL_NAME_GEMINI_3_0_PRO,
-  icon: CHAT_MODEL_ICON_GEMINI,
-  modelGroup: 'gemini',
-  isImageSupported: true,
-  isFileSupported: true,
-  getDisplayName: () => i18n.global.t('chat.model.gemini30Pro'),
-  getDescription: () => i18n.global.t('chat.model.gemini30ProDescription')
-};
-
 export const CHAT_MODEL_GEMINI_3_8_FLASH: IChatModel = {
   enabled: true,
   name: CHAT_MODEL_NAME_GEMINI_3_8_FLASH,
@@ -385,54 +356,6 @@ export const CHAT_MODEL_GEMINI_4_HYDROGEN: IChatModel = {
   isReasoningSupported: true,
   getDisplayName: () => i18n.global.t('chat.model.gemini4Hydrogen'),
   getDescription: () => i18n.global.t('chat.model.gemini4HydrogenDescription')
-};
-
-export const CHAT_MODEL_GEMINI_3_6_FLASH: IChatModel = {
-  enabled: true,
-  name: CHAT_MODEL_NAME_GEMINI_3_6_FLASH,
-  icon: CHAT_MODEL_ICON_GEMINI,
-  modelGroup: 'gemini',
-  isImageSupported: true,
-  isFileSupported: true,
-  isReasoningSupported: true,
-  getDisplayName: () => i18n.global.t('chat.model.gemini36Flash'),
-  getDescription: () => i18n.global.t('chat.model.gemini36FlashDescription')
-};
-
-export const CHAT_MODEL_GEMINI_3_5_FLASH: IChatModel = {
-  enabled: true,
-  name: CHAT_MODEL_NAME_GEMINI_3_5_FLASH,
-  icon: CHAT_MODEL_ICON_GEMINI,
-  modelGroup: 'gemini',
-  isImageSupported: true,
-  isFileSupported: true,
-  isReasoningSupported: true,
-  getDisplayName: () => i18n.global.t('chat.model.gemini35Flash'),
-  getDescription: () => i18n.global.t('chat.model.gemini35FlashDescription')
-};
-
-export const CHAT_MODEL_GEMINI_2_5_PRO: IChatModel = {
-  enabled: true,
-  name: CHAT_MODEL_NAME_GEMINI_2_5_PRO,
-  icon: CHAT_MODEL_ICON_GEMINI,
-  modelGroup: 'gemini',
-  isImageSupported: true,
-  isFileSupported: true,
-  isReasoningSupported: true,
-  getDisplayName: () => i18n.global.t('chat.model.gemini25Pro'),
-  getDescription: () => i18n.global.t('chat.model.gemini25ProDescription')
-};
-
-export const CHAT_MODEL_GEMINI_2_5_FLASH: IChatModel = {
-  enabled: true,
-  name: CHAT_MODEL_NAME_GEMINI_2_5_FLASH,
-  icon: CHAT_MODEL_ICON_GEMINI,
-  modelGroup: 'gemini',
-  isImageSupported: true,
-  isFileSupported: true,
-  isReasoningSupported: true,
-  getDisplayName: () => i18n.global.t('chat.model.gemini25Flash'),
-  getDescription: () => i18n.global.t('chat.model.gemini25FlashDescription')
 };
 
 export const CHAT_MODEL_CLAUDE_FABLE_5_2: IChatModel = {
@@ -649,13 +572,7 @@ export const CHAT_MODEL_GROUP_GEMINI: IChatModelGroup = {
     CHAT_MODEL_GEMINI_4_ARGON,
     CHAT_MODEL_GEMINI_4_CARBON,
     CHAT_MODEL_GEMINI_4_NEON,
-    CHAT_MODEL_GEMINI_4_HYDROGEN,
-    CHAT_MODEL_GEMINI_3_6_FLASH,
-    CHAT_MODEL_GEMINI_3_1_PRO,
-    CHAT_MODEL_GEMINI_3_0_PRO,
-    CHAT_MODEL_GEMINI_3_5_FLASH,
-    CHAT_MODEL_GEMINI_2_5_PRO,
-    CHAT_MODEL_GEMINI_2_5_FLASH
+    CHAT_MODEL_GEMINI_4_HYDROGEN
   ]
 };
 
@@ -730,12 +647,6 @@ export const CHAT_MODELS: IChatModel[] = [
   CHAT_MODEL_GEMINI_4_CARBON,
   CHAT_MODEL_GEMINI_4_NEON,
   CHAT_MODEL_GEMINI_4_HYDROGEN,
-  CHAT_MODEL_GEMINI_3_1_PRO,
-  CHAT_MODEL_GEMINI_3_0_PRO,
-  CHAT_MODEL_GEMINI_3_6_FLASH,
-  CHAT_MODEL_GEMINI_3_5_FLASH,
-  CHAT_MODEL_GEMINI_2_5_PRO,
-  CHAT_MODEL_GEMINI_2_5_FLASH,
   CHAT_MODEL_CLAUDE_OPUS_5_5,
   CHAT_MODEL_CLAUDE_FABLE_5_2,
   CHAT_MODEL_CLAUDE_OPUS_5,

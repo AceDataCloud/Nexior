@@ -63,8 +63,6 @@ describe('chat models', () => {
       CHAT_MODEL_GPT_6_LUNA
     ]);
     expect(CHAT_MODEL_GROUP_GROK.models[0]).toBe(CHAT_MODEL_GROK_4_7);
-    expect(CHAT_MODEL_GROUP_GEMINI.models[0]).toBe(CHAT_MODEL_GEMINI_3_8_FLASH);
-    expect(CHAT_MODEL_GROUP_GEMINI.models[1]).toBe(CHAT_MODEL_GEMINI_4_ARGON);
     for (const model of [
       CHAT_MODEL_GPT_6_2_ASTRA,
       CHAT_MODEL_GPT_6_2_SOL,
@@ -82,6 +80,16 @@ describe('chat models', () => {
       expect(CHAT_MODELS).toContain(model);
       expect(model).toMatchObject({ isImageSupported: true, isReasoningSupported: true });
     }
+  });
+
+  it('offers only Gemini 3.8 Flash and the Gemini 4 variants for new selections', () => {
+    expect(selectableChatModels(undefined, CHAT_MODEL_GROUP_GEMINI).map((model) => model.name)).toEqual([
+      'gemini-3.8-flash',
+      'gemini-4-argon',
+      'gemini-4-carbon',
+      'gemini-4-neon',
+      'gemini-4-hydrogen'
+    ]);
   });
 
   it('defaults the ChatGPT group to Astra', () => {

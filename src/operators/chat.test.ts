@@ -159,7 +159,7 @@ describe('chatOperator.chatConversation SSE forwarding', () => {
     );
 
     await expect(
-      chatOperator.chatConversation({ model: 'gemini-3.1-pro', message: 'describe images' } as never, { token: 't' })
+      chatOperator.chatConversation({ model: 'gemini-3.8-flash', message: 'describe images' } as never, { token: 't' })
     ).rejects.toMatchObject({
       status: 413,
       code: ERROR_CODE_CONTENT_TOO_LARGE,
