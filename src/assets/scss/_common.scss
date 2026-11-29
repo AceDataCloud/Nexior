@@ -472,6 +472,21 @@ html.dark .el-dialog {
   }
 }
 
+.scenario-option-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(160px, 60%);
+  align-items: center;
+  column-gap: 12px;
+
+  > :first-child {
+    overflow-wrap: anywhere;
+  }
+
+  > :last-child {
+    min-width: 0;
+  }
+}
+
 .scenario-tabs {
   > .el-tabs__header {
     margin: 0;

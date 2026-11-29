@@ -1,15 +1,14 @@
 <template>
   <div>
     <!-- Model Selection -->
-    <div class="mb-3">
-      <div class="flex items-center mb-1">
-        <span class="text-sm font-bold">{{ $t('suno.name.model') }}</span>
-      </div>
+    <div class="scenario-option-row mb-3">
+      <span class="text-sm font-bold">{{ $t('suno.name.model') }}</span>
       <el-select
         v-model="model"
         :disabled="$store.state.suno?.config?.action === 'inspo'"
-        class="w-full model-select"
+        class="model-select"
         size="default"
+        :aria-label="$t('suno.name.model')"
         :placeholder="$t('suno.placeholder.select')"
       >
         <el-option
