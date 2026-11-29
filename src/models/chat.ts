@@ -116,7 +116,6 @@ export interface IChatModel {
   isReasoningSupported?: boolean;
   isDeepSearchSupported?: boolean;
   isFree?: boolean;
-  isAceTierOnly?: boolean;
 }
 
 export interface IChatModelGroup {

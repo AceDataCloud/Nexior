@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 
-import { shallowMount } from '@vue/test-utils';
+import { flushPromises, shallowMount } from '@vue/test-utils';
+import { ElDropdown } from 'element-plus';
 import { nextTick, reactive, toRaw } from 'vue';
 import { describe, expect, it, vi } from 'vitest';
 import ModelSelector from './ModelSelector.vue';
@@ -11,12 +12,16 @@ import {
   CHAT_MODEL_GPT_5_6_LUNA,
   CHAT_MODEL_GPT_6_ASTRA,
   CHAT_MODEL_GPT_6_SOL,
+  CHAT_API_ID,
   CHAT_MODEL_GROUP_CHATGPT,
   CHAT_MODEL_GROUP_DEEPSEEK,
   findSavedChatModel,
   CHAT_MODEL_GROUP_GEMINI
 } from '@/constants';
 import type { IChatModel } from '@/models';
+import { getEarlyAccessModels } from '@/operators/apiRequestAccess';
+
+vi.mock('@/operators/apiRequestAccess', () => ({ getEarlyAccessModels: vi.fn() }));
 
 const persistedModel = (model: IChatModel): IChatModel => JSON.parse(JSON.stringify(model));
 
@@ -42,7 +47,7 @@ function mountSelector(
       mocks: {
         $route: route,
         $store: { state, dispatch, getters: { site } },
-        $t: (key: string) => key
+        $t: (key: string, values?: { tier: number }) => (values ? `${key} ${values.tier}` : key)
       },
       stubs: {
         ElDropdown: { template: '<div><slot /><slot name="dropdown" /></div>' },
@@ -90,18 +95,39 @@ describe('ModelSelector', () => {
     }
   );
 
-  it('shows the Sol Fast badge and subtitle and the separate free badge for Luna', () => {
+  it('refreshes model tier badges on open without changing selection or descriptions', async () => {
+    vi.mocked(getEarlyAccessModels)
+      .mockResolvedValueOnce({ [CHAT_MODEL_GPT_5_6_SOL_FAST.name]: { minimum_ace_tier: 4 } })
+      .mockResolvedValueOnce({ [CHAT_MODEL_GPT_6_SOL.name]: { minimum_ace_tier: 2 } })
+      .mockRejectedValueOnce(new Error('Unavailable'));
     const { wrapper } = mountSelector(undefined);
+    const dropdown = wrapper.getComponent(ElDropdown);
+
+    expect(wrapper.find('.item-tag--ace-tier').exists()).toBe(false);
+    dropdown.vm.$emit('visible-change', true);
+    await flushPromises();
+    expect(getEarlyAccessModels).toHaveBeenLastCalledWith(CHAT_API_ID);
     const fast = wrapper
       .findAll('.item')
       .find((item) => item.text().includes(CHAT_MODEL_GPT_5_6_SOL_FAST.getDisplayName()));
     const luna = wrapper
       .findAll('.item')
       .find((item) => item.text().includes(CHAT_MODEL_GPT_5_6_LUNA.getDisplayName()));
-
-    expect(fast?.get('.item-name .item-tag--ace-tier').text()).toBe('chat.model.aceTierOnlyTag');
+    expect(fast?.get('.item-name .item-tag--ace-tier').text()).toBe('chat.model.aceTierTag 4');
     expect(fast?.get('.item-desc').text()).toBe(CHAT_MODEL_GPT_5_6_SOL_FAST.getDescription());
     expect(luna?.get('.item-name .item-tag--free').text()).toBe('chat.model.freeTag');
+
+    dropdown.vm.$emit('visible-change', false);
+    dropdown.vm.$emit('visible-change', true);
+    await flushPromises();
+    expect(fast?.find('.item-tag--ace-tier').exists()).toBe(false);
+    expect(wrapper.get('.item-tag--ace-tier').text()).toBe('chat.model.aceTierTag 2');
+
+    dropdown.vm.$emit('visible-change', false);
+    dropdown.vm.$emit('visible-change', true);
+    await flushPromises();
+    expect(wrapper.find('.item-tag--ace-tier').exists()).toBe(false);
+    expect(wrapper.get('.trigger-name').text()).toBe(CHAT_MODEL_GPT_6_ASTRA.getDisplayName());
   });
 
   it('displays a retired DeepSeek ID in history and switches to Pro for a new chat', async () => {

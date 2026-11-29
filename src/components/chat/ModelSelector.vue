@@ -1,6 +1,6 @@
 <template>
   <div class="selector">
-    <el-dropdown trigger="click" popper-class="model-selector-popper">
+    <el-dropdown trigger="click" popper-class="model-selector-popper" @visible-change="refreshEarlyAccess">
       <div class="trigger">
         <img v-if="model && modelIcon(model)" :src="modelIcon(model)" class="trigger-icon" />
         <span class="trigger-name">{{ model ? modelDisplayName(model) : '' }}</span>
@@ -20,8 +20,8 @@
                 <p class="item-name">
                   {{ modelDisplayName(option) }}
                   <span v-if="option.isFree" class="item-tag item-tag--free">{{ $t('chat.model.freeTag') }}</span>
-                  <span v-else-if="option.isAceTierOnly" class="item-tag item-tag--ace-tier">{{
-                    $t('chat.model.aceTierOnlyTag')
+                  <span v-if="earlyAccessModels[option.name]" class="item-tag item-tag--ace-tier">{{
+                    $t('chat.model.aceTierTag', { tier: earlyAccessModels[option.name].minimum_ace_tier })
                   }}</span>
                 </p>
                 <p v-if="option.getDescription" class="item-desc">{{ option.getDescription() }}</p>
@@ -46,8 +46,10 @@ import { ConfirmIcon, ExpandDownIcon } from '@acedatacloud/core/icons/components
 import { defineComponent } from 'vue';
 import { ElDropdown, ElDropdownItem, ElDropdownMenu } from 'element-plus';
 import type { IChatModel, IChatModelGroup, ISite } from '@/models';
+import { getEarlyAccessModels, type EarlyAccessModels } from '@/operators/apiRequestAccess';
 import { resolveModelDisplayName, resolveModelIcon, selectableChatModels } from '@/utils/modelPresentation';
 import {
+  CHAT_API_ID,
   CHAT_MODEL_GROUP_CHATGPT,
   CHAT_MODEL_GROUP_DEEPSEEK,
   CHAT_MODEL_GROUP_GROK,
@@ -60,6 +62,8 @@ import {
 
 interface IData {
   options: IChatModelGroup[];
+  earlyAccessModels: EarlyAccessModels;
+  loadingEarlyAccess: boolean;
 }
 
 export default defineComponent({
@@ -74,6 +78,8 @@ export default defineComponent({
   emits: ['update:modelValue', 'select', 'model-group-changed', 'model-changed'],
   data(): IData {
     return {
+      earlyAccessModels: {},
+      loadingEarlyAccess: false,
       options: [
         CHAT_MODEL_GROUP_CHATGPT,
         CHAT_MODEL_GROUP_DEEPSEEK,
@@ -134,6 +140,17 @@ export default defineComponent({
     this.$store.dispatch('chat/setModel', this.preferredModel(persistedModel));
   },
   methods: {
+    async refreshEarlyAccess(visible: boolean) {
+      if (!visible || this.loadingEarlyAccess) return;
+      this.loadingEarlyAccess = true;
+      try {
+        this.earlyAccessModels = await getEarlyAccessModels(CHAT_API_ID);
+      } catch {
+        this.earlyAccessModels = {};
+      } finally {
+        this.loadingEarlyAccess = false;
+      }
+    },
     preferredModel(current?: IChatModel): IChatModel {
       const group = this.modelGroup;
       if (this.$route.params?.id) {
