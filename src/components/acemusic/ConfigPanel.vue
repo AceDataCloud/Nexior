@@ -4,14 +4,14 @@
       <el-tabs v-model="mode" class="scenario-tabs scenario-tabs--scrollable">
         <el-tab-pane v-for="tab in modes" :key="tab.name" :label="$t(tab.label)" :name="tab.name">
           <div class="p-5">
-            <div v-if="tab.name !== 'upload'" class="mb-4">
-              <label class="block text-sm font-bold mb-1" :for="`acemusic-model-${tab.name}`">{{
+            <div v-if="tab.name !== 'upload'" class="scenario-option-row mb-4">
+              <label class="text-sm font-bold" :for="`acemusic-model-${tab.name}`">{{
                 $t('acemusic.field.model')
               }}</label>
               <el-select
                 :id="`acemusic-model-${tab.name}`"
                 v-model="model"
-                class="w-full model-select"
+                class="model-select"
                 size="default"
                 :aria-label="$t('acemusic.field.model')"
               >
@@ -46,8 +46,12 @@
               />
               <label class="field-label" for="acemusic-audio-url">{{ $t('acemusic.field.audioUrl') }}</label>
               <el-input id="acemusic-audio-url" v-model="audioUrl" placeholder="https://…" />
-              <label class="field-label mt-4" for="acemusic-upload-name">{{ $t('acemusic.field.uploadName') }}</label>
-              <el-input id="acemusic-upload-name" v-model="uploadName" />
+              <div class="scenario-option-row mt-4">
+                <label class="text-sm font-bold" for="acemusic-upload-name">{{
+                  $t('acemusic.field.uploadName')
+                }}</label>
+                <el-input id="acemusic-upload-name" v-model="uploadName" />
+              </div>
               <p class="text-xs mt-3 text-[var(--el-text-color-secondary)]">
                 {{ $t('acemusic.message.uploadExplicit') }}
               </p>
@@ -92,17 +96,21 @@
                     $t(tab.name === 'mashup' ? 'acemusic.message.mashupReferences' : 'acemusic.message.coverReference')
                   }}
                 </p>
-                <label class="field-label mt-4" :for="`acemusic-audio-influence-${tab.name}`">{{
-                  $t('acemusic.field.audioInfluence')
-                }}</label>
-                <el-slider
-                  :id="`acemusic-audio-influence-${tab.name}`"
-                  v-model="audioInfluence"
-                  :min="1"
-                  :max="100"
-                  :step="1"
-                  :aria-label="$t('acemusic.field.audioInfluence')"
-                />
+                <div class="scenario-option-row mt-4">
+                  <label class="text-sm font-bold" :for="`acemusic-audio-influence-${tab.name}`">{{
+                    $t('acemusic.field.audioInfluence')
+                  }}</label>
+                  <div class="px-2.5">
+                    <el-slider
+                      :id="`acemusic-audio-influence-${tab.name}`"
+                      v-model="audioInfluence"
+                      :min="1"
+                      :max="100"
+                      :step="1"
+                      :aria-label="$t('acemusic.field.audioInfluence')"
+                    />
+                  </div>
+                </div>
               </div>
               <prompt-textarea
                 v-model="lyric"
@@ -127,11 +135,15 @@
                 :max-rows="6"
                 class="mb-4"
               />
-              <div class="mb-4">
-                <label class="block text-sm font-bold mb-1" for="acemusic-title">{{
+              <div class="scenario-option-row mb-4">
+                <label class="text-sm font-bold" :for="`acemusic-title-${tab.name}`">{{
                   $t('acemusic.field.title')
                 }}</label>
-                <el-input id="acemusic-title" v-model="title" :placeholder="$t('acemusic.placeholder.title')" />
+                <el-input
+                  :id="`acemusic-title-${tab.name}`"
+                  v-model="title"
+                  :placeholder="$t('acemusic.placeholder.title')"
+                />
               </div>
             </template>
           </div>

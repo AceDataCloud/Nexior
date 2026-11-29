@@ -1,14 +1,13 @@
 <template>
   <div>
     <!-- Model Selection -->
-    <div class="mb-3">
-      <div class="flex items-center mb-1">
-        <span class="text-sm font-bold">{{ $t('producer.name.model') }}</span>
-      </div>
+    <div class="scenario-option-row mb-3">
+      <span class="text-sm font-bold">{{ $t('producer.name.model') }}</span>
       <el-select
         v-model="model"
-        class="w-full model-select"
+        class="model-select"
         size="default"
+        :aria-label="$t('producer.name.model')"
         :placeholder="$t('producer.placeholder.select')"
       >
         <el-option v-for="item in options" :key="item.value" :label="item.label" :value="item.value">

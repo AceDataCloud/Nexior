@@ -21,7 +21,13 @@
     >
       <magic-icon :size="'1em' as any" aria-hidden="true" focusable="false" />
     </el-button>
-    <el-drawer v-model="drawer" direction="ltr" :with-header="false" size="340px" class="drawer generator-drawer">
+    <el-drawer
+      v-model="drawer"
+      direction="ltr"
+      :with-header="false"
+      size="min(340px, 100vw)"
+      class="drawer generator-drawer"
+    >
       <slot name="config" />
     </el-drawer>
   </div>
