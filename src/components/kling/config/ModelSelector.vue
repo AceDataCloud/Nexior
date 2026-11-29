@@ -8,7 +8,7 @@
       :placeholder="$t('pika.placeholder.select')"
       @change="onChange"
     >
-      <el-option v-for="item in options" :key="item.value" :label="item.label" :value="item.value" />
+      <el-option v-for="model in options" :key="model" :label="model" :value="model" />
     </el-select>
   </div>
 </template>
@@ -38,43 +38,16 @@ export default defineComponent({
       // when the user cancels a model switch.
       revertKey: 0,
       options: [
-        { value: 'kling-v3-turbo', label: 'v3-Turbo' },
-        {
-          value: 'kling-v3',
-          label: 'v3'
-        },
-        {
-          value: 'kling-v3-omni',
-          label: 'v3-Omni'
-        },
-        {
-          value: 'kling-v2-6',
-          label: 'v2.6'
-        },
-        {
-          value: 'kling-v2-5-turbo',
-          label: 'v2.5-Turbo'
-        },
-        {
-          value: 'kling-v2-1-master',
-          label: 'v2.1-Master'
-        },
-        {
-          value: 'kling-v2-master',
-          label: 'v2-Master'
-        },
-        {
-          value: 'kling-v1-6',
-          label: 'v1.6'
-        },
-        {
-          value: 'kling-v1',
-          label: 'v1'
-        },
-        {
-          value: 'kling-o1',
-          label: 'Kling O1'
-        }
+        'kling-v3-turbo',
+        'kling-v3',
+        'kling-v3-omni',
+        'kling-v2-6',
+        'kling-v2-5-turbo',
+        'kling-v2-1-master',
+        'kling-v2-master',
+        'kling-v1-6',
+        'kling-v1',
+        'kling-o1'
       ]
     };
   },

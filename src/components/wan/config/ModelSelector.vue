@@ -2,9 +2,13 @@
   <div class="field">
     <h2 class="title font-bold">{{ $t('wan.name.model') }}</h2>
     <el-select v-model="value" class="value" :placeholder="$t('wan.placeholder.select')" clearable>
-      <el-option v-for="item in options" :key="item.value" :label="item.label" :value="item.value">
-        <span class="float-left">{{ item.label }}</span>
-      </el-option>
+      <el-option
+        v-for="item in options"
+        :key="item.value"
+        :label="item.value"
+        :value="item.value"
+        :title="item.description"
+      />
     </el-select>
   </div>
 </template>
@@ -28,23 +32,23 @@ export default defineComponent({
       return [
         {
           value: 'wan2.6-t2v',
-          label: this.$t('wan.button.modelT2v')
+          description: this.$t('wan.button.modelT2v')
         },
         {
           value: 'wan2.6-i2v',
-          label: this.$t('wan.button.modelI2v')
+          description: this.$t('wan.button.modelI2v')
         },
         {
           value: 'wan2.6-i2v-flash',
-          label: this.$t('wan.button.modelI2vFlash')
+          description: this.$t('wan.button.modelI2vFlash')
         },
         {
           value: 'wan2.6-r2v',
-          label: this.$t('wan.button.modelR2v')
+          description: this.$t('wan.button.modelR2v')
         },
         {
           value: 'wan3.0-video',
-          label: this.$t('wan.button.modelWan3')
+          description: this.$t('wan.button.modelWan3')
         }
       ];
     },

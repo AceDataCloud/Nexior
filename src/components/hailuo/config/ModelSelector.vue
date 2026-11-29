@@ -2,9 +2,13 @@
   <div class="field">
     <h2 class="title font-bold">{{ $t('hailuo.name.model') }}</h2>
     <el-select v-model="value" class="value" :placeholder="$t('hailuo.placeholder.select')" clearable>
-      <el-option v-for="item in options" :key="item.value" :label="item.label" :value="item.value">
-        <span class="float-left">{{ item.label }}</span>
-      </el-option>
+      <el-option
+        v-for="item in options"
+        :key="item.value"
+        :label="item.value"
+        :value="item.value"
+        :title="item.description"
+      />
     </el-select>
   </div>
 </template>
@@ -28,15 +32,15 @@ export default defineComponent({
       return [
         {
           value: 'minimax-t2v',
-          label: this.$t('hailuo.button.model1')
+          description: this.$t('hailuo.button.model1')
         },
         {
           value: 'minimax-i2v',
-          label: this.$t('hailuo.button.model2')
+          description: this.$t('hailuo.button.model2')
         },
         {
           value: 'minimax-i2v-director',
-          label: this.$t('hailuo.button.model3')
+          description: this.$t('hailuo.button.model3')
         }
       ];
     },

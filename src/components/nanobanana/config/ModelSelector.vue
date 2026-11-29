@@ -7,7 +7,7 @@
       </div>
     </div>
     <el-select v-model="value" class="value" :placeholder="$t('nanobanana.placeholder.select')">
-      <el-option v-for="item in options" :key="item.value" :label="item.label" :value="item.value" />
+      <el-option v-for="model in models" :key="model" :label="model" :value="model" />
     </el-select>
   </div>
 </template>
@@ -34,27 +34,12 @@ export default defineComponent({
   },
   data() {
     return {
-      options: [
-        {
-          value: NANOBANANA_MODEL_NANO_BANANA,
-          label: this.$t('nanobanana.model.nanoBanana')
-        },
-        {
-          value: NANOBANANA_MODEL_NANO_BANANA_2_LITE,
-          label: NANOBANANA_MODEL_NANO_BANANA_2_LITE
-        },
-        {
-          value: NANOBANANA_MODEL_NANO_BANANA_PRO,
-          label: this.$t('nanobanana.model.nanoBananaPro')
-        },
-        {
-          value: NANOBANANA_MODEL_NANO_BANANA_2,
-          label: this.$t('nanobanana.model.nanoBanana2')
-        },
-        {
-          value: NANOBANANA_MODEL_NANO_BANANA_2_1,
-          label: NANOBANANA_MODEL_NANO_BANANA_2_1
-        }
+      models: [
+        NANOBANANA_MODEL_NANO_BANANA,
+        NANOBANANA_MODEL_NANO_BANANA_2_LITE,
+        NANOBANANA_MODEL_NANO_BANANA_PRO,
+        NANOBANANA_MODEL_NANO_BANANA_2,
+        NANOBANANA_MODEL_NANO_BANANA_2_1
       ]
     };
   },

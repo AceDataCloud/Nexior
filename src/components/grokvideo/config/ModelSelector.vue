@@ -7,7 +7,13 @@
       </div>
     </div>
     <el-select v-model="value" class="value" :placeholder="$t('grokvideo.placeholder.select')">
-      <el-option v-for="item in options" :key="item.value" :label="item.label" :value="item.value" />
+      <el-option
+        v-for="item in options"
+        :key="item.value"
+        :label="item.value"
+        :value="item.value"
+        :title="item.description"
+      />
     </el-select>
   </div>
 </template>
@@ -34,10 +40,10 @@ export default defineComponent({
   data() {
     return {
       options: [
-        { value: GROKVIDEO_MODEL_FAST_REVERSE, label: this.$t('grokvideo.model.fastReverse') },
-        { value: GROKVIDEO_MODEL_REVERSE, label: this.$t('grokvideo.model.reverse') },
-        { value: GROKVIDEO_MODEL_OFFICIAL, label: this.$t('grokvideo.model.official') },
-        { value: GROKVIDEO_MODEL_1_5_OFFICIAL, label: this.$t('grokvideo.model.official15') }
+        { value: GROKVIDEO_MODEL_FAST_REVERSE, description: this.$t('grokvideo.model.fastReverse') },
+        { value: GROKVIDEO_MODEL_REVERSE, description: this.$t('grokvideo.model.reverse') },
+        { value: GROKVIDEO_MODEL_OFFICIAL, description: this.$t('grokvideo.model.official') },
+        { value: GROKVIDEO_MODEL_1_5_OFFICIAL, description: this.$t('grokvideo.model.official15') }
       ]
     };
   },
