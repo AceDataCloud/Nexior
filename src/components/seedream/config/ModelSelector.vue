@@ -11,6 +11,7 @@
       :model-value="value"
       class="value"
       :placeholder="$t('seedream.placeholder.select')"
+      :title="selectedModelName"
       @change="onChange"
     >
       <el-option v-for="item in options" :key="item.value" :label="item.label" :value="item.value" />
@@ -23,6 +24,7 @@ import { defineComponent } from 'vue';
 import { ElSelect, ElOption, ElMessage, ElMessageBox } from 'element-plus';
 import InfoIcon from '@/components/common/InfoIcon.vue';
 import {
+  getSeedreamShortModel,
   SEEDREAM_DEFAULT_MODEL,
   SEEDREAM_MODEL_4_0,
   SEEDREAM_MODEL_4_5,
@@ -47,18 +49,21 @@ export default defineComponent({
       // when the user cancels a model switch.
       revertKey: 0,
       options: [
-        { value: SEEDREAM_MODEL_5_5, label: 'Seedream 5.5' },
-        { value: SEEDREAM_MODEL_5_0_FLASH, label: 'Seedream 5.0 Flash' },
-        { value: SEEDREAM_MODEL_5_0_PRO, label: this.$t('seedream.model.seedream50pro') },
-        { value: SEEDREAM_MODEL_5_0_LITE, label: this.$t('seedream.model.seedream50') },
-        { value: SEEDREAM_MODEL_4_5, label: this.$t('seedream.model.seedream45') },
-        { value: SEEDREAM_MODEL_4_0, label: this.$t('seedream.model.seedream40') }
-      ]
+        SEEDREAM_MODEL_5_5,
+        SEEDREAM_MODEL_5_0_FLASH,
+        SEEDREAM_MODEL_5_0_PRO,
+        SEEDREAM_MODEL_5_0_LITE,
+        SEEDREAM_MODEL_4_5,
+        SEEDREAM_MODEL_4_0
+      ].map((value) => ({ value, label: getSeedreamShortModel(value) || value }))
     };
   },
   computed: {
     value(): string | undefined {
       return this.$store.state.seedream?.config?.model;
+    },
+    selectedModelName(): string | undefined {
+      return getSeedreamShortModel(this.value);
     }
   },
   mounted() {

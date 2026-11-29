@@ -5,7 +5,7 @@
       <info-icon :content="$t('kling.description.motionModel')" />
     </div>
     <el-select v-model="value" class="value" :placeholder="$t('kling.placeholder.select')">
-      <el-option v-for="item in options" :key="item.value" :label="item.label" :value="item.value" />
+      <el-option v-for="model in options" :key="model" :label="model" :value="model" />
     </el-select>
   </div>
 </template>
@@ -27,10 +27,7 @@ export default defineComponent({
   },
   computed: {
     options() {
-      return [
-        { value: 'kling-v2-6', label: 'Kling 2.6' },
-        { value: 'kling-v3', label: 'Kling 3.0' }
-      ];
+      return ['kling-v2-6', 'kling-v3'];
     },
     value: {
       get(): IKlingMotionModel {

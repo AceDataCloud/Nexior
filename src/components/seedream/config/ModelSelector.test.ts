@@ -8,6 +8,7 @@ const mountSelector = (config: Record<string, unknown>) => {
   const commit = vi.fn();
   const wrapper = shallowMount(ModelSelector, {
     global: {
+      renderStubDefaultSlot: true,
       mocks: {
         $t: (key: string) => key,
         $store: {
@@ -21,6 +22,21 @@ const mountSelector = (config: Record<string, unknown>) => {
 };
 
 describe('seedream/ModelSelector', () => {
+  it('displays the public model names and keeps the selected model values', () => {
+    const { wrapper } = mountSelector({ model: 'doubao-seedream-5-0-lite-260128', size: '2K' });
+    const options = wrapper.findAllComponents({ name: 'ElOption' });
+
+    expect(options.map((option) => [option.props('label'), option.props('value')])).toEqual([
+      ['doubao-seedream-5.5', 'doubao-seedream-5-5-261028'],
+      ['doubao-seedream-5.0-flash', 'doubao-seedream-5-0-flash-260915'],
+      ['doubao-seedream-5.0-pro', 'doubao-seedream-5-0-pro-260628'],
+      ['doubao-seedream-5.0-lite', 'doubao-seedream-5-0-lite-260128'],
+      ['doubao-seedream-4.5', 'doubao-seedream-4-5-251128'],
+      ['doubao-seedream-4.0', 'doubao-seedream-4-0-250828']
+    ]);
+    expect(wrapper.findComponent({ name: 'ElSelect' }).attributes('title')).toBe('doubao-seedream-5.0-lite');
+  });
+
   it('does not offer unavailable 3.0 models', () => {
     const { wrapper } = mountSelector({ model: 'doubao-seedream-5-0-lite-260128', size: '2K' });
     const options = (wrapper.vm as unknown as { options: Array<{ value: string }> }).options;

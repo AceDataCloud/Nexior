@@ -5,12 +5,7 @@ export type VeoAction = 'text2video' | 'image2video' | 'ingredients2video';
 
 export const VEO_INGREDIENTS_MODEL = 'veo31-fast-ingredients';
 
-export const VEO_GENERATION_MODELS = [
-  { value: 'veo31-fast', label: 'Veo 3.1 Fast' },
-  { value: 'veo3-fast', label: 'Veo 3 Fast' },
-  { value: 'veo31', label: 'Veo 3.1' },
-  { value: 'veo3', label: 'Veo 3' }
-] as const;
+export const VEO_GENERATION_MODELS = ['veo31-fast', 'veo3-fast', 'veo31', 'veo3'] as const;
 
 export const normalizeVeoConfigForAction = (config: IVeoConfig | undefined, action: VeoAction): IVeoConfig => {
   const actionChanged = Boolean(config?.action && config.action !== action);

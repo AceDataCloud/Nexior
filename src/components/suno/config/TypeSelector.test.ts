@@ -15,7 +15,7 @@ const mountSelector = (model = '') => {
         }
       },
       stubs: {
-        ElSelect: true,
+        ElSelect: { template: '<div><slot /></div>' },
         ElOption: true,
         ElSwitch: true
       }
@@ -30,6 +30,14 @@ describe('suno/config/TypeSelector', () => {
     const options = (wrapper.vm as unknown as { options: Array<{ value: string }> }).options;
 
     expect(options.slice(0, 3).map((option) => option.value)).toEqual(['chirp-v6', 'chirp-v6-wild', 'chirp-v6-mini']);
+  });
+
+  it('displays the public model identifiers in the picker', () => {
+    const { wrapper } = mountSelector('chirp-v6');
+    const options = wrapper.findAllComponents({ name: 'ElOption' });
+
+    expect(options).toHaveLength(10);
+    expect(options.map((option) => option.props('label'))).toEqual(options.map((option) => option.props('value')));
   });
 
   it('defaults to v6 when no model is configured', () => {

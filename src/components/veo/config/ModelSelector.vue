@@ -2,7 +2,7 @@
   <div class="field">
     <h2 class="title font-bold">{{ $t('veo.name.model') }}</h2>
     <el-select v-model="value" class="value" :placeholder="$t('veo.placeholder.select')" :disabled="isModelLocked">
-      <el-option v-for="item in options" :key="item.value" :label="item.label" :value="item.value" />
+      <el-option v-for="model in options" :key="model" :label="model" :value="model" />
     </el-select>
   </div>
 </template>
@@ -25,7 +25,7 @@ export default defineComponent({
     },
     options() {
       if (this.isModelLocked) {
-        return [{ value: VEO_INGREDIENTS_MODEL, label: 'Veo 3.1 Fast' }];
+        return [VEO_INGREDIENTS_MODEL];
       }
       return VEO_GENERATION_MODELS;
     },

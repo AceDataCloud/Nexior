@@ -2,7 +2,7 @@
   <div class="field">
     <h2 class="title font-bold">{{ $t('fish.name.model') }}</h2>
     <el-select v-model="value" class="value" :placeholder="$t('fish.placeholder.select')">
-      <el-option v-for="item in options" :key="item.value" :label="item.label" :value="item.value" />
+      <el-option v-for="model in models" :key="model" :label="model" :value="model" />
     </el-select>
   </div>
 </template>
@@ -19,14 +19,10 @@ export default defineComponent({
     ElSelect,
     ElOption
   },
+  data() {
+    return { models: [FISH_TTS_MODEL_S21_PRO, FISH_TTS_MODEL_S2_PRO, FISH_TTS_MODEL_S1] };
+  },
   computed: {
-    options() {
-      return [
-        { value: FISH_TTS_MODEL_S21_PRO, label: this.$t('fish.button.modelS21Pro') },
-        { value: FISH_TTS_MODEL_S2_PRO, label: this.$t('fish.button.modelS2Pro') },
-        { value: FISH_TTS_MODEL_S1, label: this.$t('fish.button.modelS1') }
-      ];
-    },
     value: {
       get(): IFishTtsModel | undefined {
         return this.$store.state.fish?.config?.model;

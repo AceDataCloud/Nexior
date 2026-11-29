@@ -39,15 +39,15 @@ export default defineComponent({
   data() {
     return {
       options: [
-        { value: SEEDANCE_MODEL_2_5, label: this.$t('seedance.model.seedance25') },
-        { value: SEEDANCE_MODEL_2_0, label: this.$t('seedance.model.seedance20') },
-        { value: SEEDANCE_MODEL_2_0_FAST, label: this.$t('seedance.model.seedance20Fast') },
-        { value: SEEDANCE_MODEL_2_0_MINI, label: this.$t('seedance.model.seedance20Mini') },
-        { value: SEEDANCE_MODEL_1_5_PRO, label: this.$t('seedance.model.seedance15pro') },
-        { value: SEEDANCE_MODEL_1_0_PRO, label: this.$t('seedance.model.seedance10pro') },
-        { value: SEEDANCE_MODEL_1_0_PRO_FAST, label: this.$t('seedance.model.seedance10proFast') },
-        { value: SEEDANCE_MODEL_1_0_LITE_T2V, label: this.$t('seedance.model.seedance10liteT2v') },
-        { value: SEEDANCE_MODEL_1_0_LITE_I2V, label: this.$t('seedance.model.seedance10liteI2v') }
+        { value: SEEDANCE_MODEL_2_5, label: 'doubao-seedance-2.5' },
+        { value: SEEDANCE_MODEL_2_0, label: 'doubao-seedance-2.0' },
+        { value: SEEDANCE_MODEL_2_0_FAST, label: 'doubao-seedance-2.0-fast' },
+        { value: SEEDANCE_MODEL_2_0_MINI, label: 'doubao-seedance-2.0-mini' },
+        { value: SEEDANCE_MODEL_1_5_PRO, label: 'doubao-seedance-1.5-pro' },
+        { value: SEEDANCE_MODEL_1_0_PRO, label: 'doubao-seedance-1.0-pro' },
+        { value: SEEDANCE_MODEL_1_0_PRO_FAST, label: 'doubao-seedance-1.0-pro-fast' },
+        { value: SEEDANCE_MODEL_1_0_LITE_T2V, label: 'doubao-seedance-1.0-lite-t2v' },
+        { value: SEEDANCE_MODEL_1_0_LITE_I2V, label: 'doubao-seedance-1.0-lite-i2v' }
       ]
     };
   },
