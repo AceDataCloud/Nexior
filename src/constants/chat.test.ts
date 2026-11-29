@@ -182,7 +182,7 @@ describe('chat model catalog invariants', () => {
     expect(englishNames).toHaveLength(CHAT_MODELS.length);
     expect(new Set(englishNames).size).toBe(CHAT_MODELS.length);
     expect(englishNames.every((name) => !wireIds.has(name))).toBe(true);
-    expect(new Set(englishDescriptions).size).toBe(CHAT_MODELS.filter((model) => model.getDescription).length);
+    expect(new Set(englishDescriptions).size).toBe(CHAT_MODELS.length);
     expect(englishDescriptions.join(' ')).not.toMatch(/currently|latest|most advanced|suitable for most tasks/i);
   });
 

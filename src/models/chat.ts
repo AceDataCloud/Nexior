@@ -109,7 +109,7 @@ export interface IChatModel {
   icon: string;
   modelGroup?: 'chatgpt' | 'deepseek' | 'grok' | 'gemini' | 'claude' | 'kimi' | 'glm' | 'mimo';
   getDisplayName: () => string;
-  getDescription?: () => string;
+  getDescription: () => string;
   isSearchSupported?: boolean;
   isImageSupported?: boolean;
   isFileSupported?: boolean;

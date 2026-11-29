@@ -90,7 +90,7 @@ describe('ModelSelector', () => {
     }
   );
 
-  it('shows the ACE tier badge beside Sol Fast and keeps the separate free badge for Luna', () => {
+  it('shows the Sol Fast badge and subtitle and the separate free badge for Luna', () => {
     const { wrapper } = mountSelector(undefined);
     const fast = wrapper
       .findAll('.item')
@@ -100,7 +100,7 @@ describe('ModelSelector', () => {
       .find((item) => item.text().includes(CHAT_MODEL_GPT_5_6_LUNA.getDisplayName()));
 
     expect(fast?.get('.item-name .item-tag--ace-tier').text()).toBe('chat.model.aceTierOnlyTag');
-    expect(fast?.find('.item-desc').exists()).toBe(false);
+    expect(fast?.get('.item-desc').text()).toBe(CHAT_MODEL_GPT_5_6_SOL_FAST.getDescription());
     expect(luna?.get('.item-name .item-tag--free').text()).toBe('chat.model.freeTag');
   });
 

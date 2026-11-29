@@ -182,7 +182,8 @@ export const CHAT_MODEL_GPT_5_6_SOL_FAST: IChatModel = {
   isImageSupported: true,
   isReasoningSupported: true,
   isAceTierOnly: true,
-  getDisplayName: () => i18n.global.t('chat.model.56SolFast')
+  getDisplayName: () => i18n.global.t('chat.model.56SolFast'),
+  getDescription: () => i18n.global.t('chat.model.56SolFastDescription')
 };
 
 export const CHAT_MODEL_GPT_5_6_TERRA: IChatModel = {
