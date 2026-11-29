@@ -304,8 +304,8 @@ export const CHAT_MODEL_GROK_3: IChatModel = {
   getDescription: () => i18n.global.t('chat.model.grok3Description')
 };
 
-export const CHAT_MODEL_GEMINI_3_1_PRO: IChatModel = {
-  enabled: true,
+const CHAT_MODEL_GEMINI_3_1_PRO: IChatModel = {
+  enabled: false,
   name: CHAT_MODEL_NAME_GEMINI_3_1_PRO,
   icon: CHAT_MODEL_ICON_GEMINI,
   modelGroup: 'gemini',
@@ -316,8 +316,8 @@ export const CHAT_MODEL_GEMINI_3_1_PRO: IChatModel = {
   getDescription: () => i18n.global.t('chat.model.gemini31ProDescription')
 };
 
-export const CHAT_MODEL_GEMINI_3_0_PRO: IChatModel = {
-  enabled: true,
+const CHAT_MODEL_GEMINI_3_0_PRO: IChatModel = {
+  enabled: false,
   name: CHAT_MODEL_NAME_GEMINI_3_0_PRO,
   icon: CHAT_MODEL_ICON_GEMINI,
   modelGroup: 'gemini',
@@ -387,8 +387,8 @@ export const CHAT_MODEL_GEMINI_4_HYDROGEN: IChatModel = {
   getDescription: () => i18n.global.t('chat.model.gemini4HydrogenDescription')
 };
 
-export const CHAT_MODEL_GEMINI_3_6_FLASH: IChatModel = {
-  enabled: true,
+const CHAT_MODEL_GEMINI_3_6_FLASH: IChatModel = {
+  enabled: false,
   name: CHAT_MODEL_NAME_GEMINI_3_6_FLASH,
   icon: CHAT_MODEL_ICON_GEMINI,
   modelGroup: 'gemini',
@@ -399,8 +399,8 @@ export const CHAT_MODEL_GEMINI_3_6_FLASH: IChatModel = {
   getDescription: () => i18n.global.t('chat.model.gemini36FlashDescription')
 };
 
-export const CHAT_MODEL_GEMINI_3_5_FLASH: IChatModel = {
-  enabled: true,
+const CHAT_MODEL_GEMINI_3_5_FLASH: IChatModel = {
+  enabled: false,
   name: CHAT_MODEL_NAME_GEMINI_3_5_FLASH,
   icon: CHAT_MODEL_ICON_GEMINI,
   modelGroup: 'gemini',
@@ -411,8 +411,8 @@ export const CHAT_MODEL_GEMINI_3_5_FLASH: IChatModel = {
   getDescription: () => i18n.global.t('chat.model.gemini35FlashDescription')
 };
 
-export const CHAT_MODEL_GEMINI_2_5_PRO: IChatModel = {
-  enabled: true,
+const CHAT_MODEL_GEMINI_2_5_PRO: IChatModel = {
+  enabled: false,
   name: CHAT_MODEL_NAME_GEMINI_2_5_PRO,
   icon: CHAT_MODEL_ICON_GEMINI,
   modelGroup: 'gemini',
@@ -423,8 +423,8 @@ export const CHAT_MODEL_GEMINI_2_5_PRO: IChatModel = {
   getDescription: () => i18n.global.t('chat.model.gemini25ProDescription')
 };
 
-export const CHAT_MODEL_GEMINI_2_5_FLASH: IChatModel = {
-  enabled: true,
+const CHAT_MODEL_GEMINI_2_5_FLASH: IChatModel = {
+  enabled: false,
   name: CHAT_MODEL_NAME_GEMINI_2_5_FLASH,
   icon: CHAT_MODEL_ICON_GEMINI,
   modelGroup: 'gemini',
@@ -434,6 +434,15 @@ export const CHAT_MODEL_GEMINI_2_5_FLASH: IChatModel = {
   getDisplayName: () => i18n.global.t('chat.model.gemini25Flash'),
   getDescription: () => i18n.global.t('chat.model.gemini25FlashDescription')
 };
+
+const HISTORICAL_GEMINI_MODELS: IChatModel[] = [
+  CHAT_MODEL_GEMINI_3_6_FLASH,
+  CHAT_MODEL_GEMINI_3_1_PRO,
+  CHAT_MODEL_GEMINI_3_0_PRO,
+  CHAT_MODEL_GEMINI_3_5_FLASH,
+  CHAT_MODEL_GEMINI_2_5_PRO,
+  CHAT_MODEL_GEMINI_2_5_FLASH
+];
 
 export const CHAT_MODEL_CLAUDE_FABLE_5_2: IChatModel = {
   enabled: true,
@@ -649,13 +658,7 @@ export const CHAT_MODEL_GROUP_GEMINI: IChatModelGroup = {
     CHAT_MODEL_GEMINI_4_ARGON,
     CHAT_MODEL_GEMINI_4_CARBON,
     CHAT_MODEL_GEMINI_4_NEON,
-    CHAT_MODEL_GEMINI_4_HYDROGEN,
-    CHAT_MODEL_GEMINI_3_6_FLASH,
-    CHAT_MODEL_GEMINI_3_1_PRO,
-    CHAT_MODEL_GEMINI_3_0_PRO,
-    CHAT_MODEL_GEMINI_3_5_FLASH,
-    CHAT_MODEL_GEMINI_2_5_PRO,
-    CHAT_MODEL_GEMINI_2_5_FLASH
+    CHAT_MODEL_GEMINI_4_HYDROGEN
   ]
 };
 
@@ -730,12 +733,6 @@ export const CHAT_MODELS: IChatModel[] = [
   CHAT_MODEL_GEMINI_4_CARBON,
   CHAT_MODEL_GEMINI_4_NEON,
   CHAT_MODEL_GEMINI_4_HYDROGEN,
-  CHAT_MODEL_GEMINI_3_1_PRO,
-  CHAT_MODEL_GEMINI_3_0_PRO,
-  CHAT_MODEL_GEMINI_3_6_FLASH,
-  CHAT_MODEL_GEMINI_3_5_FLASH,
-  CHAT_MODEL_GEMINI_2_5_PRO,
-  CHAT_MODEL_GEMINI_2_5_FLASH,
   CHAT_MODEL_CLAUDE_OPUS_5_5,
   CHAT_MODEL_CLAUDE_FABLE_5_2,
   CHAT_MODEL_CLAUDE_OPUS_5,
@@ -764,7 +761,8 @@ export const CHAT_MODEL_GROUPS: IChatModelGroup[] = [
 export const getDefaultChatModel = (group: IChatModelGroup): IChatModel => group.defaultModel ?? group.models[0];
 
 export function findSavedChatModel(name?: string): IChatModel | undefined {
-  const model = CHAT_MODELS.find((item) => item.name === name);
+  const model =
+    CHAT_MODELS.find((item) => item.name === name) ?? HISTORICAL_GEMINI_MODELS.find((item) => item.name === name);
   if (model) return model;
   const legacyName = HISTORICAL_DEEPSEEK_NAMES.find((id) => id === name);
   if (!legacyName) return undefined;

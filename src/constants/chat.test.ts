@@ -33,6 +33,15 @@ import {
   getDefaultChatModel
 } from './chat';
 
+const historicalGeminiNames = [
+  'gemini-3.6-flash',
+  'gemini-3.1-pro',
+  'gemini-3.0-pro',
+  'gemini-3.5-flash',
+  'gemini-2.5-pro',
+  'gemini-2.5-flash'
+];
+
 describe('chat models', () => {
   it('exposes GPT 6.2 before earlier tiers and makes Luna free', () => {
     expect(CHAT_MODEL_GROUP_CHATGPT.models.map((model) => model.name)).toEqual([
@@ -63,8 +72,6 @@ describe('chat models', () => {
       CHAT_MODEL_GPT_6_LUNA
     ]);
     expect(CHAT_MODEL_GROUP_GROK.models[0]).toBe(CHAT_MODEL_GROK_4_7);
-    expect(CHAT_MODEL_GROUP_GEMINI.models[0]).toBe(CHAT_MODEL_GEMINI_3_8_FLASH);
-    expect(CHAT_MODEL_GROUP_GEMINI.models[1]).toBe(CHAT_MODEL_GEMINI_4_ARGON);
     for (const model of [
       CHAT_MODEL_GPT_6_2_ASTRA,
       CHAT_MODEL_GPT_6_2_SOL,
@@ -81,6 +88,23 @@ describe('chat models', () => {
     ]) {
       expect(CHAT_MODELS).toContain(model);
       expect(model).toMatchObject({ isImageSupported: true, isReasoningSupported: true });
+    }
+  });
+
+  it('offers only Gemini 3.8 Flash and the Gemini 4 variants for new selections', () => {
+    expect(selectableChatModels(undefined, CHAT_MODEL_GROUP_GEMINI).map((model) => model.name)).toEqual([
+      'gemini-3.8-flash',
+      'gemini-4-argon',
+      'gemini-4-carbon',
+      'gemini-4-neon',
+      'gemini-4-hydrogen'
+    ]);
+  });
+
+  it('resolves old Gemini models for saved records', () => {
+    for (const name of historicalGeminiNames) {
+      expect(findSavedChatModel(name)).toMatchObject({ name, modelGroup: 'gemini', enabled: false });
+      expect(CHAT_MODELS.some((model) => model.name === name)).toBe(false);
     }
   });
 
@@ -168,7 +192,7 @@ describe('chat model catalog invariants', () => {
   });
 
   it('uses distinct human-readable names and descriptions', () => {
-    const wireIds = new Set<string>(CHAT_MODELS.map((model) => model.name));
+    const wireIds = new Set([...CHAT_MODELS.map((model) => model.name), ...historicalGeminiNames]);
     const englishModelEntries = Object.entries(enChat).filter(
       ([key]) => key.startsWith('model.') && key !== 'model.freeTag'
     );
@@ -179,10 +203,10 @@ describe('chat model catalog invariants', () => {
       .filter(([key]) => key.endsWith('Description'))
       .map(([, value]) => (value as { message: string }).message);
 
-    expect(englishNames).toHaveLength(CHAT_MODELS.length);
-    expect(new Set(englishNames).size).toBe(CHAT_MODELS.length);
+    expect(englishNames).toHaveLength(wireIds.size);
+    expect(new Set(englishNames).size).toBe(wireIds.size);
     expect(englishNames.every((name) => !wireIds.has(name))).toBe(true);
-    expect(new Set(englishDescriptions).size).toBe(CHAT_MODELS.length);
+    expect(new Set(englishDescriptions).size).toBe(wireIds.size);
     expect(englishDescriptions.join(' ')).not.toMatch(/currently|latest|most advanced|suitable for most tasks/i);
   });
 
