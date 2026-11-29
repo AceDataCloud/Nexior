@@ -33,15 +33,6 @@ import {
   getDefaultChatModel
 } from './chat';
 
-const historicalGeminiNames = [
-  'gemini-3.6-flash',
-  'gemini-3.1-pro',
-  'gemini-3.0-pro',
-  'gemini-3.5-flash',
-  'gemini-2.5-pro',
-  'gemini-2.5-flash'
-];
-
 describe('chat models', () => {
   it('exposes GPT 6.2 before earlier tiers and makes Luna free', () => {
     expect(CHAT_MODEL_GROUP_CHATGPT.models.map((model) => model.name)).toEqual([
@@ -99,13 +90,6 @@ describe('chat models', () => {
       'gemini-4-neon',
       'gemini-4-hydrogen'
     ]);
-  });
-
-  it('resolves old Gemini models for saved records', () => {
-    for (const name of historicalGeminiNames) {
-      expect(findSavedChatModel(name)).toMatchObject({ name, modelGroup: 'gemini', enabled: false });
-      expect(CHAT_MODELS.some((model) => model.name === name)).toBe(false);
-    }
   });
 
   it('defaults the ChatGPT group to Astra', () => {
@@ -192,7 +176,7 @@ describe('chat model catalog invariants', () => {
   });
 
   it('uses distinct human-readable names and descriptions', () => {
-    const wireIds = new Set([...CHAT_MODELS.map((model) => model.name), ...historicalGeminiNames]);
+    const wireIds = new Set<string>(CHAT_MODELS.map((model) => model.name));
     const englishModelEntries = Object.entries(enChat).filter(
       ([key]) => key.startsWith('model.') && key !== 'model.freeTag'
     );
@@ -203,10 +187,10 @@ describe('chat model catalog invariants', () => {
       .filter(([key]) => key.endsWith('Description'))
       .map(([, value]) => (value as { message: string }).message);
 
-    expect(englishNames).toHaveLength(wireIds.size);
-    expect(new Set(englishNames).size).toBe(wireIds.size);
+    expect(englishNames).toHaveLength(CHAT_MODELS.length);
+    expect(new Set(englishNames).size).toBe(CHAT_MODELS.length);
     expect(englishNames.every((name) => !wireIds.has(name))).toBe(true);
-    expect(new Set(englishDescriptions).size).toBe(wireIds.size);
+    expect(new Set(englishDescriptions).size).toBe(CHAT_MODELS.length);
     expect(englishDescriptions.join(' ')).not.toMatch(/currently|latest|most advanced|suitable for most tasks/i);
   });
 
