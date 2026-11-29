@@ -92,6 +92,7 @@ export type IChatModelName =
 
 export interface IChatModel {
   enabled?: boolean;
+  showInConversationPicker?: boolean;
   name: IChatModelName;
   icon: string;
   modelGroup?: 'chatgpt' | 'deepseek' | 'grok' | 'gemini' | 'claude' | 'kimi' | 'glm' | 'mimo';

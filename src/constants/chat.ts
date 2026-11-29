@@ -157,6 +157,7 @@ export const CHAT_MODEL_GPT_6_LUNA: IChatModel = {
 
 export const CHAT_MODEL_GPT_5_6_SOL: IChatModel = {
   enabled: true,
+  showInConversationPicker: false,
   name: CHAT_MODEL_NAME_GPT_5_6_SOL,
   icon: CHAT_MODEL_ICON_CHATGPT,
   modelGroup: 'chatgpt',
@@ -180,6 +181,7 @@ export const CHAT_MODEL_GPT_5_6_SOL_FAST: IChatModel = {
 
 export const CHAT_MODEL_GPT_5_6_TERRA: IChatModel = {
   enabled: true,
+  showInConversationPicker: false,
   name: CHAT_MODEL_NAME_GPT_5_6_TERRA,
   icon: CHAT_MODEL_ICON_CHATGPT,
   modelGroup: 'chatgpt',
