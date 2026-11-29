@@ -1,8 +1,25 @@
 # Change Log - @acedatacloud/nexior
 
-<!-- This log was last generated on Sat, 28 Nov 2026 20:14:46 GMT and should not be manually modified. -->
+<!-- This log was last generated on Sun, 29 Nov 2026 20:15:43 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 3.389.0
+
+Sun, 29 Nov 2026 20:15:43 GMT
+
+### Minor changes
+
+- Add ACE Music reference asset import, history and reference-guided generation in Studio. (dev@acedata.cloud)
+
+### Patches
+
+- Simplify the ChatGPT conversation picker and show ACE tier requirements from the access policy. (dev@acedata.cloud)
+- Show exact OpenAI Image model IDs in the model selector. (dev@acedata.cloud)
+- Align model selectors and compact ACE Music inputs with the Studio form layout. (dev@acedata.cloud)
+- Keep Gemini 3.8 Flash and Gemini 4 models in the Studio picker. (dev@acedata.cloud)
+- Show public model names in Studio image, video, and audio generation pickers. (dev@acedata.cloud)
+- Fix unreadable syntax highlighting in API code snippets. (dev@acedata.cloud)
 
 ## 3.388.1
 
