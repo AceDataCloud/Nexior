@@ -52,6 +52,32 @@ describe('Studio landing page discovery', () => {
     }
   );
 
+  it('allows the assets needed for rendering while blocking private paths', () => {
+    const robots = readFileSync('public/robots.txt', 'utf8');
+    expect(robots).not.toContain('Disallow: /assets/');
+    expect(robots).toContain('Disallow: /console/');
+    expect(robots).toContain('Disallow: /chatgpt/conversations/');
+    expect(robots.match(/^Sitemap: .+$/gm)).toEqual([`Sitemap: ${studio}/sitemap.xml`]);
+  });
+
+  it('publishes the storefront video example as a standalone crawlable recipe', () => {
+    const path = '/examples/seedance-flower-shop-video';
+    const page = studio + path;
+    const raw = readFileSync(`public${path}.html`, 'utf8');
+    const doc = new DOMParser().parseFromString(raw, 'text/html');
+    expect(doc.querySelector('h1')?.textContent).toContain('storefront photo');
+    expect(doc.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(page);
+    expect(doc.querySelector('meta[property="og:url"]')?.getAttribute('content')).toBe(page);
+    expect(doc.querySelector('video[controls]')?.getAttribute('src')).toMatch(
+      /^https:\/\/cdn\.acedata\.cloud\/.+\.mp4$/
+    );
+    expect(doc.querySelector('a.primary')?.getAttribute('href')).toBe(
+      '/seedance?showcase=7bc26596-8a3f-5e21-835d-aae932306d62'
+    );
+    expect(readFileSync('public/sitemap.xml', 'utf8')).toContain(`<loc>${page}</loc>`);
+    expect(readFileSync('public/llms.txt', 'utf8')).toContain(`(${page})`);
+  });
+
   it('lists the ACE Music landing page in the sitemap and agent index', () => {
     const asset = (name: string) => readFileSync(`public/${name}`, 'utf8');
     const page = studio + '/acemusic';
