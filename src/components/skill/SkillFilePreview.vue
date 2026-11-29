@@ -58,7 +58,7 @@
     </el-tabs>
 
     <!-- Body -->
-    <div class="body">
+    <div class="body" :class="{ 'source-view': viewMode === 'source' }">
       <div v-if="error" class="error">
         <warning-icon class="mr-2" :size="16" aria-hidden="true" focusable="false" />
         {{ error }}
@@ -142,7 +142,6 @@ import typescript from 'highlight.js/lib/languages/typescript';
 import xml from 'highlight.js/lib/languages/xml'; // covers HTML
 import yaml from 'highlight.js/lib/languages/yaml';
 import { skillOperator } from '@/operators/skill';
-import 'highlight.js/styles/github.css';
 
 // Register a curated subset of languages — enough for the file types skills
 // commonly ship. Extra ~30 KB gzip; acceptable for a developer-facing page.
@@ -371,7 +370,9 @@ export default defineComponent({
 });
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
+@use 'sass:meta';
+
 .preview-root {
   display: flex;
   flex-direction: column;
@@ -471,6 +472,11 @@ export default defineComponent({
   margin-bottom: 12px;
   margin-left: auto;
   display: block;
+}
+
+// Scope the source palette to this view, including the spans inserted by highlight.js.
+.source-view :deep() {
+  @include meta.load-css('highlight.js/styles/github.css');
 }
 
 .source-pane {
