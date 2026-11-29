@@ -7,7 +7,7 @@
       </div>
     </div>
     <el-select v-model="value" class="value" :placeholder="$t('openaiimage.placeholder.select')" :title="value">
-      <el-option v-for="item in options" :key="item.value" :label="item.label" :value="item.value" />
+      <el-option v-for="model in OPENAIIMAGE_MODELS" :key="model" :label="model" :value="model" />
     </el-select>
   </div>
 </template>
@@ -15,21 +15,7 @@
 <script lang="ts">
 import { defineComponent } from 'vue';
 import { ElSelect, ElOption } from 'element-plus';
-import {
-  OPENAIIMAGE_DEFAULT_MODEL,
-  OPENAIIMAGE_MODEL_GPT_IMAGE_1,
-  OPENAIIMAGE_MODEL_GPT_IMAGE_15,
-  OPENAIIMAGE_MODEL_GPT_IMAGE_2,
-  OPENAIIMAGE_MODEL_GPT_IMAGE_25_FLARE,
-  OPENAIIMAGE_MODEL_GPT_IMAGE_26_FLARE,
-  OPENAIIMAGE_MODEL_GPT_IMAGE_25_FLARE_OFFICIAL,
-  OPENAIIMAGE_MODEL_GPT_IMAGE_26_FLARE_OFFICIAL,
-  OPENAIIMAGE_MODEL_GPT_IMAGE_25_SUNBURST,
-  OPENAIIMAGE_MODEL_GPT_IMAGE_26_SUNBURST,
-  OPENAIIMAGE_MODEL_GPT_IMAGE_25_SUNBURST_OFFICIAL,
-  OPENAIIMAGE_MODEL_GPT_IMAGE_26_SUNBURST_OFFICIAL,
-  OPENAIIMAGE_MODEL_GPT_IMAGE_2_OFFICIAL
-} from '@/constants';
+import { OPENAIIMAGE_DEFAULT_MODEL, OPENAIIMAGE_MODELS } from '@/constants';
 import InfoIcon from '@/components/common/InfoIcon.vue';
 
 export default defineComponent({
@@ -40,58 +26,7 @@ export default defineComponent({
     InfoIcon
   },
   data() {
-    return {
-      options: [
-        {
-          value: OPENAIIMAGE_MODEL_GPT_IMAGE_1,
-          label: this.$t('openaiimage.model.gptImage1')
-        },
-        {
-          value: OPENAIIMAGE_MODEL_GPT_IMAGE_15,
-          label: this.$t('openaiimage.model.gptImage15')
-        },
-        {
-          value: OPENAIIMAGE_MODEL_GPT_IMAGE_2,
-          label: this.$t('openaiimage.model.gptImage2')
-        },
-        {
-          value: OPENAIIMAGE_MODEL_GPT_IMAGE_25_FLARE,
-          label: this.$t('openaiimage.model.gptImage25Flare')
-        },
-        {
-          value: OPENAIIMAGE_MODEL_GPT_IMAGE_26_FLARE,
-          label: this.$t('openaiimage.model.gptImage26Flare')
-        },
-        {
-          value: OPENAIIMAGE_MODEL_GPT_IMAGE_25_FLARE_OFFICIAL,
-          label: this.$t('openaiimage.model.gptImage25FlareOfficial')
-        },
-        {
-          value: OPENAIIMAGE_MODEL_GPT_IMAGE_26_FLARE_OFFICIAL,
-          label: this.$t('openaiimage.model.gptImage26FlareOfficial')
-        },
-        {
-          value: OPENAIIMAGE_MODEL_GPT_IMAGE_25_SUNBURST,
-          label: this.$t('openaiimage.model.gptImage25Sunburst')
-        },
-        {
-          value: OPENAIIMAGE_MODEL_GPT_IMAGE_26_SUNBURST,
-          label: this.$t('openaiimage.model.gptImage26Sunburst')
-        },
-        {
-          value: OPENAIIMAGE_MODEL_GPT_IMAGE_25_SUNBURST_OFFICIAL,
-          label: this.$t('openaiimage.model.gptImage25SunburstOfficial')
-        },
-        {
-          value: OPENAIIMAGE_MODEL_GPT_IMAGE_26_SUNBURST_OFFICIAL,
-          label: this.$t('openaiimage.model.gptImage26SunburstOfficial')
-        },
-        {
-          value: OPENAIIMAGE_MODEL_GPT_IMAGE_2_OFFICIAL,
-          label: this.$t('openaiimage.model.gptImage2Official')
-        }
-      ]
-    };
+    return { OPENAIIMAGE_MODELS };
   },
   computed: {
     value: {

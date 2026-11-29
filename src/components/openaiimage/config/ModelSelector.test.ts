@@ -24,16 +24,19 @@ function mountSelector(model?: string) {
         $t: (key: string) => key,
         $store: { state: { openaiimage: { config: { model } } }, commit }
       },
-      stubs: { InfoIcon: true }
+      stubs: { InfoIcon: true },
+      renderStubDefaultSlot: true
     }
   });
   return { wrapper, commit };
 }
 
 describe('OpenAIImageModelSelector', () => {
-  it('exposes exact GPT Image 2.5 and 2.6 models without invented aliases', () => {
+  it('uses the exact model IDs as option values and labels', () => {
     const { wrapper } = mountSelector(OPENAIIMAGE_DEFAULT_MODEL);
-    const values = (wrapper.vm as any).options.map((option: { value: string }) => option.value);
+    const options = wrapper.findAllComponents({ name: 'ElOption' });
+    const values = options.map((option) => option.props('value'));
+    const labels = options.map((option) => option.props('label'));
 
     expect(values).toContain(OPENAIIMAGE_MODEL_GPT_IMAGE_25_FLARE);
     expect(values).toContain(OPENAIIMAGE_MODEL_GPT_IMAGE_26_FLARE);
@@ -44,6 +47,7 @@ describe('OpenAIImageModelSelector', () => {
     expect(values).toContain(OPENAIIMAGE_MODEL_GPT_IMAGE_25_SUNBURST_OFFICIAL);
     expect(values).toContain(OPENAIIMAGE_MODEL_GPT_IMAGE_26_SUNBURST_OFFICIAL);
     expect(values).toEqual(OPENAIIMAGE_MODELS);
+    expect(labels).toEqual(values);
     expect(values).not.toContain('gpt-image-2.5');
     expect(values).not.toContain('gpt-image-2.5:official');
     expect(values).not.toContain('gpt-image-2.5:reverse');
