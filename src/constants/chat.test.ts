@@ -170,7 +170,7 @@ describe('chat model catalog invariants', () => {
   it('uses distinct human-readable names and descriptions', () => {
     const wireIds = new Set<string>(CHAT_MODELS.map((model) => model.name));
     const englishModelEntries = Object.entries(enChat).filter(
-      ([key]) => key.startsWith('model.') && key !== 'model.freeTag'
+      ([key]) => key.startsWith('model.') && !key.endsWith('Tag')
     );
     const englishNames = englishModelEntries
       .filter(([key]) => !key.endsWith('Description'))
@@ -182,7 +182,7 @@ describe('chat model catalog invariants', () => {
     expect(englishNames).toHaveLength(CHAT_MODELS.length);
     expect(new Set(englishNames).size).toBe(CHAT_MODELS.length);
     expect(englishNames.every((name) => !wireIds.has(name))).toBe(true);
-    expect(new Set(englishDescriptions).size).toBe(CHAT_MODELS.length);
+    expect(new Set(englishDescriptions).size).toBe(CHAT_MODELS.filter((model) => model.getDescription).length);
     expect(englishDescriptions.join(' ')).not.toMatch(/currently|latest|most advanced|suitable for most tasks/i);
   });
 

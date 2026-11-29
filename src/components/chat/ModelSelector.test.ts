@@ -6,7 +6,11 @@ import { describe, expect, it, vi } from 'vitest';
 import ModelSelector from './ModelSelector.vue';
 import {
   CHAT_MODEL_GPT_5_6_SOL,
+  CHAT_MODEL_GPT_5_6_TERRA,
+  CHAT_MODEL_GPT_5_6_SOL_FAST,
+  CHAT_MODEL_GPT_5_6_LUNA,
   CHAT_MODEL_GPT_6_ASTRA,
+  CHAT_MODEL_GPT_6_SOL,
   CHAT_MODEL_GROUP_CHATGPT,
   CHAT_MODEL_GROUP_DEEPSEEK,
   findSavedChatModel,
@@ -54,13 +58,50 @@ function mountSelector(
 
 describe('ModelSelector', () => {
   it('restores a persisted selection to its canonical model object', async () => {
-    const { dispatch, state, wrapper } = mountSelector(persistedModel(CHAT_MODEL_GPT_5_6_SOL));
+    const { dispatch, state, wrapper } = mountSelector(persistedModel(CHAT_MODEL_GPT_6_SOL));
     await nextTick();
 
-    expect(dispatch).toHaveBeenCalledWith('chat/setModel', CHAT_MODEL_GPT_5_6_SOL);
-    expect(toRaw(state.chat.model)).toBe(CHAT_MODEL_GPT_5_6_SOL);
+    expect(dispatch).toHaveBeenCalledWith('chat/setModel', CHAT_MODEL_GPT_6_SOL);
+    expect(toRaw(state.chat.model)).toBe(CHAT_MODEL_GPT_6_SOL);
     expect(toRaw(state.chat.model)).not.toBe(CHAT_MODEL_GPT_6_ASTRA);
-    expect(wrapper.find('.trigger-name').text()).toBe(CHAT_MODEL_GPT_5_6_SOL.getDisplayName());
+    expect(wrapper.find('.trigger-name').text()).toBe(CHAT_MODEL_GPT_6_SOL.getDisplayName());
+  });
+
+  it.each([CHAT_MODEL_GPT_5_6_SOL, CHAT_MODEL_GPT_5_6_TERRA])(
+    'restores $name in existing chats and falls back when starting a new chat',
+    async (model) => {
+      const { route, state, wrapper } = mountSelector(
+        persistedModel(model),
+        CHAT_MODEL_GROUP_CHATGPT,
+        undefined,
+        'old'
+      );
+      await nextTick();
+      expect(toRaw(state.chat.model)).toBe(model);
+      expect(wrapper.get('.trigger-name').text()).toBe(model.getDisplayName());
+      expect(wrapper.findAll('.item-name').map((item) => item.text())).not.toContain(model.getDisplayName());
+
+      route.params.id = undefined;
+      await nextTick();
+      expect(toRaw(state.chat.model)).toBe(CHAT_MODEL_GPT_6_ASTRA);
+
+      const fresh = mountSelector(persistedModel(model));
+      expect(toRaw(fresh.state.chat.model)).toBe(CHAT_MODEL_GPT_6_ASTRA);
+    }
+  );
+
+  it('shows the ACE tier badge beside Sol Fast and keeps the separate free badge for Luna', () => {
+    const { wrapper } = mountSelector(undefined);
+    const fast = wrapper
+      .findAll('.item')
+      .find((item) => item.text().includes(CHAT_MODEL_GPT_5_6_SOL_FAST.getDisplayName()));
+    const luna = wrapper
+      .findAll('.item')
+      .find((item) => item.text().includes(CHAT_MODEL_GPT_5_6_LUNA.getDisplayName()));
+
+    expect(fast?.get('.item-name .item-tag--ace-tier').text()).toBe('chat.model.aceTierOnlyTag');
+    expect(fast?.find('.item-desc').exists()).toBe(false);
+    expect(luna?.get('.item-name .item-tag--free').text()).toBe('chat.model.freeTag');
   });
 
   it('displays a retired DeepSeek ID in history and switches to Pro for a new chat', async () => {
@@ -83,22 +124,22 @@ describe('ModelSelector', () => {
 
   it('shows the Site icon for the selected model and dropdown without changing the model ID', async () => {
     const icon = 'https://example.com/my-model.png';
-    const { state, wrapper } = mountSelector(CHAT_MODEL_GPT_5_6_SOL, CHAT_MODEL_GROUP_CHATGPT, {
-      features: { chatgpt: { models: { [CHAT_MODEL_GPT_5_6_SOL.name]: { icon_url: icon } } } }
+    const { state, wrapper } = mountSelector(CHAT_MODEL_GPT_6_SOL, CHAT_MODEL_GROUP_CHATGPT, {
+      features: { chatgpt: { models: { [CHAT_MODEL_GPT_6_SOL.name]: { icon_url: icon } } } }
     });
     await nextTick();
     expect(wrapper.find('.trigger-icon').attributes('src')).toBe(icon);
     expect(wrapper.findAll('.item-icon').some((item) => item.attributes('src') === icon)).toBe(true);
-    expect(state.chat.model?.name).toBe(CHAT_MODEL_GPT_5_6_SOL.name);
+    expect(state.chat.model?.name).toBe(CHAT_MODEL_GPT_6_SOL.name);
   });
 
   it('hides a Site model from the picker and replaces a stale new-chat selection', async () => {
-    const { state, wrapper } = mountSelector(CHAT_MODEL_GPT_5_6_SOL, CHAT_MODEL_GROUP_CHATGPT, {
-      features: { chatgpt: { models: { [CHAT_MODEL_GPT_5_6_SOL.name]: { visible: false } } } }
+    const { state, wrapper } = mountSelector(CHAT_MODEL_GPT_6_SOL, CHAT_MODEL_GROUP_CHATGPT, {
+      features: { chatgpt: { models: { [CHAT_MODEL_GPT_6_SOL.name]: { visible: false } } } }
     });
     await nextTick();
     expect(wrapper.findAll('.item-name').map((item) => item.text())).not.toContain(
-      CHAT_MODEL_GPT_5_6_SOL.getDisplayName()
+      CHAT_MODEL_GPT_6_SOL.getDisplayName()
     );
     expect(state.chat.model?.name).toBe(CHAT_MODEL_GPT_6_ASTRA.name);
   });
@@ -108,12 +149,12 @@ describe('ModelSelector', () => {
       CHAT_MODEL_GPT_6_ASTRA,
       CHAT_MODEL_GROUP_CHATGPT,
       {
-        features: { chatgpt: { models: { [CHAT_MODEL_GPT_5_6_SOL.name]: { visible: false } } } }
+        features: { chatgpt: { models: { [CHAT_MODEL_GPT_6_SOL.name]: { visible: false } } } }
       },
       'conversation-1'
     );
     await nextTick();
-    dispatch('chat/setModel', CHAT_MODEL_GPT_5_6_SOL);
+    dispatch('chat/setModel', CHAT_MODEL_GPT_6_SOL);
     dispatch.mockClear();
     (wrapper.vm as any).$options.watch.visibleModels.call(wrapper.vm, wrapper.vm.visibleModels);
     expect(dispatch).not.toHaveBeenCalled();
@@ -124,12 +165,12 @@ describe('ModelSelector', () => {
   });
 
   it('preserves the selected model when the same route group is rebound', async () => {
-    const { dispatch, wrapper } = mountSelector(CHAT_MODEL_GPT_5_6_SOL);
+    const { dispatch, wrapper } = mountSelector(CHAT_MODEL_GPT_6_SOL);
     dispatch.mockClear();
 
     await (wrapper.vm as any).$options.watch.modelGroup.call(wrapper.vm, { ...CHAT_MODEL_GROUP_CHATGPT });
 
-    expect(dispatch).toHaveBeenCalledWith('chat/setModel', CHAT_MODEL_GPT_5_6_SOL);
+    expect(dispatch).toHaveBeenCalledWith('chat/setModel', CHAT_MODEL_GPT_6_SOL);
   });
 
   it.each([

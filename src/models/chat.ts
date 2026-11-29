@@ -104,17 +104,19 @@ export type IChatModelName =
 
 export interface IChatModel {
   enabled?: boolean;
+  showInConversationPicker?: boolean;
   name: IChatModelName;
   icon: string;
   modelGroup?: 'chatgpt' | 'deepseek' | 'grok' | 'gemini' | 'claude' | 'kimi' | 'glm' | 'mimo';
   getDisplayName: () => string;
-  getDescription: () => string;
+  getDescription?: () => string;
   isSearchSupported?: boolean;
   isImageSupported?: boolean;
   isFileSupported?: boolean;
   isReasoningSupported?: boolean;
   isDeepSearchSupported?: boolean;
   isFree?: boolean;
+  isAceTierOnly?: boolean;
 }
 
 export interface IChatModelGroup {

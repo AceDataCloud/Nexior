@@ -163,6 +163,7 @@ export const CHAT_MODEL_GPT_6_LUNA: IChatModel = {
 
 export const CHAT_MODEL_GPT_5_6_SOL: IChatModel = {
   enabled: true,
+  showInConversationPicker: false,
   name: CHAT_MODEL_NAME_GPT_5_6_SOL,
   icon: CHAT_MODEL_ICON_CHATGPT,
   modelGroup: 'chatgpt',
@@ -180,12 +181,13 @@ export const CHAT_MODEL_GPT_5_6_SOL_FAST: IChatModel = {
   isFileSupported: true,
   isImageSupported: true,
   isReasoningSupported: true,
-  getDisplayName: () => i18n.global.t('chat.model.56SolFast'),
-  getDescription: () => i18n.global.t('chat.model.56SolFastDescription')
+  isAceTierOnly: true,
+  getDisplayName: () => i18n.global.t('chat.model.56SolFast')
 };
 
 export const CHAT_MODEL_GPT_5_6_TERRA: IChatModel = {
   enabled: true,
+  showInConversationPicker: false,
   name: CHAT_MODEL_NAME_GPT_5_6_TERRA,
   icon: CHAT_MODEL_ICON_CHATGPT,
   modelGroup: 'chatgpt',
