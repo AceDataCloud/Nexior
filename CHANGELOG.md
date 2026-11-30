@@ -1,8 +1,16 @@
 # Change Log - @acedatacloud/nexior
 
-<!-- This log was last generated on Sun, 29 Nov 2026 20:15:43 GMT and should not be manually modified. -->
+<!-- This log was last generated on Mon, 30 Nov 2026 20:16:14 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 3.389.1
+
+Mon, 30 Nov 2026 20:16:14 GMT
+
+### Patches
+
+- Make public Studio assets crawlable and publish reusable image, video, and music examples. (dev@acedata.cloud)
 
 ## 3.389.0
 
