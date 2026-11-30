@@ -36,7 +36,7 @@
       </div>
 
       <!-- Variation Category (v5+ only) -->
-      <div v-if="isV5OrAbove" class="mb-3">
+      <div v-if="supportsDuration" class="mb-3">
         <div class="flex items-center mb-1">
           <span class="text-xs font-bold">{{ $t('suno.name.variationCategory') }}</span>
         </div>
@@ -116,9 +116,8 @@ export default defineComponent({
     config() {
       return this.$store.state.suno?.config;
     },
-    isV5OrAbove() {
-      const model = this.config?.model || '';
-      return ['chirp-v5', 'chirp-v5-5', 'chirp-v6', 'chirp-v6-wild', 'chirp-v6-mini'].includes(model);
+    supportsDuration() {
+      return !this.config?.action || this.config.action === 'generate';
     },
     durationEnabled: {
       get() {

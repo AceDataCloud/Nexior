@@ -12,7 +12,7 @@ describe('Suno x402 requests', () => {
   it('builds the main audio request without preview-only audio state', () => {
     expect(
       buildSunoAudioRequest({ prompt: '  song  ', model: 'chirp-v5', audio: { id: 'preview' }, continue_at: 12 })
-    ).toEqual({ prompt: 'song', model: 'chirp-v5', audio: undefined, continue_at: 12, async: true });
+    ).toEqual({ prompt: 'song', model: 'chirp-v6', audio: undefined, continue_at: 12, async: true });
   });
 
   it('routes all UI-used exact writes independently', async () => {
