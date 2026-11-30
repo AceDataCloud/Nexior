@@ -2,14 +2,17 @@
 import { mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ResolvedShowcase } from '@/models';
+import studioExamples from '@/data/studioExamples.json';
 import ShowcaseDetailDialog from './ShowcaseDetailDialog.vue';
 
-const mocks = vi.hoisted(() => ({ push: vi.fn() }));
+const mocks = vi.hoisted(() => ({ push: vi.fn(), official: vi.fn() }));
 
 vi.mock('vue-router', async (importOriginal) => ({
   ...(await importOriginal<typeof import('vue-router')>()),
   useRouter: () => ({ push: mocks.push })
 }));
+vi.mock('@/utils/is', () => ({ isMainOfficial: mocks.official }));
+vi.mock('@/utils/surface', () => ({ isWeb: () => true }));
 vi.mock('@/components/common/VideoPlayer.vue', () => ({
   default: { props: ['src'], template: '<div class="video-player" />' }
 }));
@@ -76,6 +79,7 @@ describe('ShowcaseDetailDialog', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.push.mockResolvedValue(undefined);
+    mocks.official.mockReturnValue(false);
     vi.stubGlobal('ResizeObserver', ResizeObserverStub);
   });
 
@@ -88,6 +92,18 @@ describe('ShowcaseDetailDialog', () => {
     expect(wrapper.get('.service-copy').find('.service-name').text()).toBe(baseItem.name);
     expect(wrapper.get('.service-copy').find('.model').text()).toBe(baseItem.model);
     expect(wrapper.findAll('.parameters dt').map((node) => node.text())).toEqual(['Aspect ratio', 'Seed']);
+  });
+
+  it.each(studioExamples)('links the published $toolName example only on flagship web', async ({ id, slug }) => {
+    const item = { ...baseItem, id };
+    const whiteLabel = mountDialog(item);
+    expect(whiteLabel.find('.public-example').exists()).toBe(false);
+
+    mocks.official.mockReturnValue(true);
+    const flagship = mountDialog(item);
+    expect(flagship.get('.public-example').attributes('href')).toBe(`https://studio.acedata.cloud/examples/${slug}`);
+    await flagship.setProps({ item: baseItem });
+    expect(flagship.find('.public-example').exists()).toBe(false);
   });
 
   it('navigates to recreate the item and closes the detail Dialog', async () => {

@@ -70,6 +70,9 @@
               </template>
             </dl>
           </section>
+          <a v-if="publicExampleUrl" :href="publicExampleUrl" class="public-example">
+            {{ $t('service.button.learnMore') }}
+          </a>
         </div>
         <button type="button" class="create-similar" @click="createSimilar">
           {{ $t('intro.home.showcase.createSimilar') }} <span aria-hidden="true">→</span>
@@ -97,6 +100,9 @@ import { useRouter } from 'vue-router';
 import { ElDialog } from 'element-plus';
 import { CloseIcon } from '@acedatacloud/core/icons/components';
 import type { ResolvedShowcase } from '@/models';
+import { isMainOfficial } from '@/utils/is';
+import { isWeb } from '@/utils/surface';
+import studioExamples from '@/data/studioExamples.json';
 import VideoPlayer from '@/components/common/VideoPlayer.vue';
 import ShowcaseAudioPlayer from './ShowcaseAudioPlayer.vue';
 
@@ -108,6 +114,12 @@ const promptToggle = ref<HTMLButtonElement>();
 const promptDialogVisible = ref(false);
 const promptOverflowing = ref(false);
 let resizeObserver: ResizeObserver | undefined;
+
+const publicExampleUrl = computed(() => {
+  if (!isMainOfficial() || !isWeb()) return undefined;
+  const example = studioExamples.find(({ id }) => id === props.item?.id);
+  return example ? `https://studio.acedata.cloud/examples/${example.slug}` : undefined;
+});
 
 const promptDialogId = computed(() => `showcase-prompt-dialog-${props.item?.id || 'empty'}`);
 const dialogWidth = computed(() => {
@@ -321,6 +333,13 @@ function parameterLabel(key: string): string {
   gap: 22px;
   overflow-y: auto;
   padding: 34px 28px 22px;
+}
+
+.public-example {
+  width: fit-content;
+  color: var(--el-color-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .service {

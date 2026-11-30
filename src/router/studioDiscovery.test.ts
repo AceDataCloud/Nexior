@@ -1,6 +1,10 @@
 // @vitest-environment jsdom
-import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import studioExamples from '@/data/studioExamples.json';
 import studioRouteSeo from '../../deploy/production/studio-route-seo.json';
 // @ts-expect-error The production proxy runs as a standalone Node ES module.
 import { injectTenantHead } from '../../deploy/production/studio-html-injector.mjs';
@@ -51,6 +55,51 @@ describe('Studio landing page discovery', () => {
       expect(injectTenantHead(html, null, studio + path)).toBe(html);
     }
   );
+
+  it('allows the assets needed for rendering while blocking private paths', () => {
+    const robots = readFileSync('public/robots.txt', 'utf8');
+    expect(robots).not.toContain('Disallow: /assets/');
+    expect(robots).toContain('Disallow: /console/');
+    expect(robots).toContain('Disallow: /chatgpt/conversations/');
+    expect(robots.match(/^Sitemap: .+$/gm)).toEqual([`Sitemap: ${studio}/sitemap.xml`]);
+  });
+
+  it('generates a crawlable index, detail pages, and discovery entries for all published examples', () => {
+    const output = mkdtempSync(join(tmpdir(), 'studio-examples-'));
+    const selectors = { image: 'img', video: 'video[controls]', audio: 'audio[controls]' };
+    try {
+      execFileSync(process.execPath, ['scripts/build-studio-examples.mjs', output]);
+      const html = (path: string) =>
+        new DOMParser().parseFromString(readFileSync(join(output, path), 'utf8'), 'text/html');
+      const index = html('examples.html');
+      const sitemap = readFileSync(join(output, 'sitemap.xml'), 'utf8');
+      const llms = readFileSync(join(output, 'llms.txt'), 'utf8');
+      expect(index.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(studio + '/examples');
+      expect(sitemap).toContain(`<loc>${studio}/examples</loc>`);
+      expect(sitemap).toContain(`<loc>${studio}/seedance</loc>`);
+      expect(new Set(studioExamples.map((example) => example.media.kind))).toEqual(new Set(Object.keys(selectors)));
+
+      for (const { id, slug, toolPath, title, prompt, media, pricingUrl } of studioExamples) {
+        const path = `/examples/${slug}`;
+        const url = studio + path;
+        const doc = html(`examples/${slug}.html`);
+        expect(index.querySelector(`a[href="${path}"]`)?.textContent).toContain(title);
+        expect(doc.querySelector('h1')?.textContent).toBe(title);
+        expect(doc.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(url);
+        expect(doc.querySelector('meta[property="og:url"]')?.getAttribute('content')).toBe(url);
+        expect(doc.querySelector('blockquote')?.textContent).toBe(prompt);
+        expect(
+          doc.querySelector('figure:last-child ' + selectors[media.kind as keyof typeof selectors])?.getAttribute('src')
+        ).toBe(media.url);
+        expect(doc.querySelector('a.primary')?.getAttribute('href')).toBe(`${toolPath}?showcase=${id}`);
+        expect(doc.querySelector('.actions a + a')?.getAttribute('href')).toBe(pricingUrl);
+        expect(sitemap.match(new RegExp(`<loc>${url}</loc>`, 'g'))).toHaveLength(1);
+        expect(llms).toContain(`(${url})`);
+      }
+    } finally {
+      rmSync(output, { recursive: true, force: true });
+    }
+  });
 
   it('lists the ACE Music landing page in the sitemap and agent index', () => {
     const asset = (name: string) => readFileSync(`public/${name}`, 'utf8');

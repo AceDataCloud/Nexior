@@ -1,0 +1,86 @@
+[
+  {
+    "id": "7bc26596-8a3f-5e21-835d-aae932306d62",
+    "slug": "seedance-flower-shop-video",
+    "toolPath": "/seedance",
+    "toolName": "Seedance",
+    "title": "Turn a storefront photo into a video with Seedance",
+    "description": "One rainy flower shop photo becomes an eight-second vertical clip. The shutter rises, a warm light fills the shop, and reflections ripple on the wet pavement.",
+    "prompt": "Create a single continuous live-action 9:16 shot based on the rainy flower shop in the reference image. Keep the same shop facade, shutter, amber glass window, yellow flowers, puddle, time of day, and framing. Start with the camera almost still while drizzle gathers in the foreground puddle. The closed rolling shutter rises smoothly and vertically, revealing a warm amber-lit interior. The flowers by the right window barely sway in the passing breeze. End with a gentle stable push toward the entrance and a clear warm reflection rippling on wet pavement. Restrained blue-hour and amber palette, true live-action textures, natural physical motion, no people, no readable signs, no cuts, no morphing. Use the reference for appearance and composition.",
+    "tip": "To make a version for your own business, replace the reference image and describe one movement while keeping the storefront details fixed.",
+    "media": {
+      "kind": "video",
+      "url": "https://cdn.acedata.cloud/uploads/studio-showcase-flower-shop-opening-ad39104ae6f71feb14e8.mp4",
+      "alt": "Flower shop shutter rising as warm light reflects on wet pavement",
+      "poster": "https://cdn.acedata.cloud/uploads/studio-showcase-flower-shop-opening-cover-9853b03e0a03bcc76ac6.jpg",
+      "width": 720,
+      "height": 1280
+    },
+    "reference": {
+      "url": "https://cdn.acedata.cloud/uploads/studio-showcase-flower-shop-source-5b7c4f4cac43e2362a33.png",
+      "alt": "Flower shop at dusk with its shutter closed, yellow flowers, and wet pavement",
+      "width": 1024,
+      "height": 1792
+    },
+    "settings": [
+      ["Model", "Seedance 2.5"],
+      ["Input", "One reference image"],
+      ["Format", "9:16 · 720p · 8 seconds"],
+      ["Audio", "Off"]
+    ],
+    "pricingUrl": "https://platform.acedata.cloud/services/seedance?tab=pricing&lang=en"
+  },
+  {
+    "id": "ac3d2da4-e80c-5d57-aacb-6c3c5a99615f",
+    "slug": "seedream-tide-poster-recolor",
+    "toolPath": "/seedream",
+    "toolName": "Seedream",
+    "title": "Recolor a lighthouse poster with Seedream",
+    "description": "Turn a tide poster into a warm risograph print. The edit keeps the lighthouse, waves, and bilingual layout while changing the inks to burnt orange and brown on cream paper.",
+    "prompt": "Rework this exact poster into a warm two-ink risograph colorway on creamy uncoated paper. Keep the original framing, aspect ratio, hierarchy and exact layout. Preserve the lighthouse silhouette and its position at lower left, the oversized disc at upper right, the three layered angular waves and borders. Preserve the existing title 潮汐观测, subtitle TIDE NOTES and bottom line COAST EDITION 06 as readable text at their current positions. Only change the palette and print texture: sandy ivory paper, burnt orange sunset disc, rust-orange and brown sea layers, dark espresso lettering and contours. Add very subtle offset ink grain and clean paper tooth. Do not add a new object, illustration, ornament, text or logo. Keep the air of an understated design studio print, clean and flat, without photographed hands or a mockup frame.",
+    "tip": "Name the parts of your design that must stay in place, including the exact text. Then specify the paper and ink colors for the new version.",
+    "media": {
+      "kind": "image",
+      "url": "https://cdn.acedata.cloud/uploads/studio-showcase-20261128-seedream-flash-tide-poster-57733a842dfa7ce25264.jpg",
+      "alt": "Tide Notes poster with a lighthouse, burnt-orange sun, and rust-colored waves on cream paper",
+      "width": 1152,
+      "height": 1536
+    },
+    "reference": {
+      "url": "https://cdn.acedata.cloud/uploads/studio-showcase-20261128-seedream-flash-tide-reference-a116e1be26582d9e7449.png",
+      "alt": "Original Tide Notes poster with a lighthouse, a large sun, and three layers of waves",
+      "width": 1152,
+      "height": 1536
+    },
+    "settings": [
+      ["Model", "Seedream 5.0 Flash"],
+      ["Input", "One reference image"],
+      ["Format", "1152 × 1536 · JPEG"],
+      ["Watermark", "Off"]
+    ],
+    "pricingUrl": "https://platform.acedata.cloud/services/seedream?tab=pricing&lang=en"
+  },
+  {
+    "id": "71d9040e-7843-55a8-a3a1-035922da9672",
+    "slug": "acemusic-flower-shop-song",
+    "toolPath": "/acemusic",
+    "toolName": "ACE Music",
+    "title": "Make a flower shop theme song with ACE Music",
+    "description": "Listen to a Mandarin indie-pop song about a flower shop opening on a rainy night. The original lyrics are set to brushed drums, warm electric bass, and soft electric piano.",
+    "prompt": "Style\n轻盈中文独立流行，清楚的普通话主唱，约 104 BPM，刷鼓与有起伏的实鼓，圆润温暖的电贝斯、柔和电钢琴。开场四小节有可辨识且均匀的鼓点，主歌亲近，副歌开阔上扬，明亮、有夜雨之后的暖意，避免过度混响。\n\nLyrics\n[Verse 1]\n伞尖落下一串雨\n卷帘慢慢离开地\n我把黄花摆整齐\n门口腾出一尺地\n\n[Chorus]\n雨落一整街，灯还亮一格\n把花放在门前，等路人路过\n你若湿了袖口，就站近一点\n今夜花店开着，风也停一会儿\n\n[Verse 2]\n车灯掠过玻璃窗\n积水捧着半街光\n有人折好手里的伞\n问哪一束可以带走\n\n[Chorus]\n雨落一整街，灯还亮一格\n把花放在门前，等路人路过\n你若湿了袖口，就站近一点\n今夜花店开着，风也停一会儿\n\n[Outro]\n把灯留给晚归的人\n把花留给此刻",
+    "tip": "Mark the verses, chorus, and outro in your lyrics. Use the style field for tempo, instruments, and how the chorus should sound.",
+    "media": {
+      "kind": "audio",
+      "url": "https://cdn.acedata.cloud/uploads/studio-showcase-20261128-acemusic-flower-shop-full-c174e9d64233600bd36f.mp3",
+      "alt": "Mandarin indie-pop song about a flower shop opening on a rainy night",
+      "poster": "https://cdn.acedata.cloud/uploads/studio-showcase-20261128-acemusic-flower-shop-cover-626d94f177cfefbfebb9.webp"
+    },
+    "settings": [
+      ["Model", "ACE Music v1.1"],
+      ["Mode", "Custom lyrics"],
+      ["Song title", "雨夜花店开门了"],
+      ["Duration", "1 minute 41 seconds"]
+    ],
+    "pricingUrl": "https://platform.acedata.cloud/services/acemusic?tab=pricing&lang=en"
+  }
+]
