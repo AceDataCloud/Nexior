@@ -101,7 +101,8 @@ import { ElDialog } from 'element-plus';
 import { CloseIcon } from '@acedatacloud/core/icons/components';
 import type { ResolvedShowcase } from '@/models';
 import { isMainOfficial } from '@/utils/is';
-import { getSurface } from '@/utils/surface';
+import { isWeb } from '@/utils/surface';
+import studioExamples from '@/data/studioExamples.json';
 import VideoPlayer from '@/components/common/VideoPlayer.vue';
 import ShowcaseAudioPlayer from './ShowcaseAudioPlayer.vue';
 
@@ -115,10 +116,9 @@ const promptOverflowing = ref(false);
 let resizeObserver: ResizeObserver | undefined;
 
 const publicExampleUrl = computed(() => {
-  if (props.item?.id === '7bc26596-8a3f-5e21-835d-aae932306d62' && isMainOfficial() && getSurface() === 'web') {
-    return 'https://studio.acedata.cloud/examples/seedance-flower-shop-video';
-  }
-  return undefined;
+  if (!isMainOfficial() || !isWeb()) return undefined;
+  const example = studioExamples.find(({ id }) => id === props.item?.id);
+  return example ? `https://studio.acedata.cloud/examples/${example.slug}` : undefined;
 });
 
 const promptDialogId = computed(() => `showcase-prompt-dialog-${props.item?.id || 'empty'}`);
