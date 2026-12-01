@@ -30,7 +30,7 @@ import {
   ISunoAudio,
   ISunoConfig
 } from '@/models';
-import { BASE_URL_API, BASE_URL_X402, resolveSunoModel } from '@/constants';
+import { BASE_URL_API, BASE_URL_X402 } from '@/constants';
 import { postWithX402, quoteX402, type OperatorRequestOptions } from './x402';
 import { BaseTaskOperator } from './baseTaskOperator';
 
@@ -42,8 +42,6 @@ export function buildSunoAudioRequest(config?: ISunoConfig): ISunoAudioRequest {
     custom_model_id?: string;
   };
   delete request.custom_model_id;
-  if (request.action === 'remaster') delete request.model;
-  else request.model = resolveSunoModel(request.model);
   if (typeof request.prompt === 'string') request.prompt = request.prompt.trim();
   return request;
 }

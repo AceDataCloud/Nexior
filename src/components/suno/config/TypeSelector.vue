@@ -33,7 +33,7 @@
 <script lang="ts">
 import { defineComponent } from 'vue';
 import { ElSelect, ElOption, ElSwitch } from 'element-plus';
-import { resolveSunoModel, SUNO_MODELS } from '@/constants/suno';
+import { SUNO_DEFAULT_MODEL, SUNO_MODELS } from '@/constants/suno';
 
 export default defineComponent({
   name: 'TypeSelector',
@@ -86,8 +86,7 @@ export default defineComponent({
     }
   },
   mounted() {
-    const model = resolveSunoModel(this.model);
-    if (this.model !== model) this.model = model;
+    if (!this.model) this.model = SUNO_DEFAULT_MODEL;
   }
 });
 </script>

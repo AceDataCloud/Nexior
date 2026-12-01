@@ -1,4 +1,3 @@
-import { resolveSunoModel } from '@/constants/suno';
 import { IApplication, ICredential, ISunoConfig, ISunoPersona, ISunoCustomModel, ISunoTask, IService } from '@/models';
 import { ISunoState } from './models';
 
@@ -30,7 +29,7 @@ export const setApplication = (state: ISunoState, payload: IApplication): void =
 };
 
 export const setConfig = (state: ISunoState, payload: ISunoConfig): void => {
-  state.config = { ...payload, model: resolveSunoModel(payload.model) };
+  state.config = payload;
 };
 
 export const setTasksItems = (state: ISunoState, payload: ISunoTask[]): void => {

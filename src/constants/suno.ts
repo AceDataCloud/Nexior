@@ -8,10 +8,6 @@ export const SUNO_DEFAULT_PRESET = '';
 export const SUNO_DEFAULT_MODEL = 'chirp-v6';
 
 export const SUNO_MODELS: readonly string[] = [SUNO_DEFAULT_MODEL, 'chirp-v6-wild', 'chirp-v6-mini'];
-
-export function resolveSunoModel(model?: string): string {
-  return model && SUNO_MODELS.includes(model) ? model : SUNO_DEFAULT_MODEL;
-}
 // Target track length in seconds; the API owns the valid range per model.
 export const SUNO_DEFAULT_DURATION = 120;
 export const SUNO_DEFAULT_ASPECT_RATIO = '1:1';

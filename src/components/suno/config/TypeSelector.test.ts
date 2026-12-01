@@ -15,7 +15,7 @@ const mountSelector = (model = '') => {
         }
       },
       stubs: {
-        ElSelect: { template: '<div><slot /></div>' },
+        ElSelect: { name: 'ElSelect', props: ['modelValue'], template: '<div><slot /></div>' },
         ElOption: true,
         ElSwitch: true
       }
@@ -40,9 +40,16 @@ describe('suno/config/TypeSelector', () => {
     expect(options.map((option) => option.props('label'))).toEqual(options.map((option) => option.props('value')));
   });
 
-  it.each(['', 'chirp-v5-5'])('uses v6 for an empty or retired selection (%s)', (model) => {
-    const { commit } = mountSelector(model);
+  it('uses v6 for a new configuration without an explicit model', () => {
+    const { commit } = mountSelector();
 
     expect(commit).toHaveBeenCalledWith('suno/setConfig', expect.objectContaining({ model: 'chirp-v6' }));
+  });
+
+  it('keeps the existing model ID on a historical draft', () => {
+    const { wrapper, commit } = mountSelector('chirp-v3-5');
+
+    expect(wrapper.findComponent({ name: 'ElSelect' }).props('modelValue')).toBe('chirp-v3-5');
+    expect(commit).not.toHaveBeenCalled();
   });
 });
