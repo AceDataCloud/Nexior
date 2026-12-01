@@ -15,7 +15,7 @@ const mountSelector = (model = '') => {
         }
       },
       stubs: {
-        ElSelect: { template: '<div><slot /></div>' },
+        ElSelect: { name: 'ElSelect', props: ['modelValue'], template: '<div><slot /></div>' },
         ElOption: true,
         ElSwitch: true
       }
@@ -25,24 +25,31 @@ const mountSelector = (model = '') => {
 };
 
 describe('suno/config/TypeSelector', () => {
-  it('offers the three v6 models first', () => {
+  it('offers only the three v6 models', () => {
     const { wrapper } = mountSelector('chirp-v6');
     const options = (wrapper.vm as unknown as { options: Array<{ value: string }> }).options;
 
-    expect(options.slice(0, 3).map((option) => option.value)).toEqual(['chirp-v6', 'chirp-v6-wild', 'chirp-v6-mini']);
+    expect(options.map((option) => option.value)).toEqual(['chirp-v6', 'chirp-v6-wild', 'chirp-v6-mini']);
   });
 
   it('displays the public model identifiers in the picker', () => {
     const { wrapper } = mountSelector('chirp-v6');
     const options = wrapper.findAllComponents({ name: 'ElOption' });
 
-    expect(options).toHaveLength(10);
+    expect(options).toHaveLength(3);
     expect(options.map((option) => option.props('label'))).toEqual(options.map((option) => option.props('value')));
   });
 
-  it('defaults to v6 when no model is configured', () => {
+  it('uses v6 for a new configuration without an explicit model', () => {
     const { commit } = mountSelector();
 
     expect(commit).toHaveBeenCalledWith('suno/setConfig', expect.objectContaining({ model: 'chirp-v6' }));
+  });
+
+  it('keeps the existing model ID on a historical draft', () => {
+    const { wrapper, commit } = mountSelector('chirp-v3-5');
+
+    expect(wrapper.findComponent({ name: 'ElSelect' }).props('modelValue')).toBe('chirp-v3-5');
+    expect(commit).not.toHaveBeenCalled();
   });
 });

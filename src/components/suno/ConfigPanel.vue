@@ -33,7 +33,7 @@
             <lyric-input v-if="!config?.instrumental" class="mb-4" />
             <style-input class="mb-4" />
             <title-input class="mb-4" />
-            <vocal-gender-selector v-if="!config?.instrumental && supportsVocalGender" class="mb-4" />
+            <vocal-gender-selector v-if="!config?.instrumental" class="mb-4" />
             <custom-model-input v-if="supportsCustomModels" class="mb-4" />
             <persona-input v-if="supportsPersona && !config?.custom_model_id" class="mb-4" />
             <extend-from-input v-if="['extend', 'upload_extend'].includes(config?.action || '')" class="mb-4" />
@@ -149,12 +149,6 @@ export default defineComponent({
     },
     walletMode(): boolean {
       return isScenarioX402Enabled() && scenarioPaymentState('suno').mode === 'wallet';
-    },
-    supportsVocalGender() {
-      const model = this.config?.model || '';
-      return ['chirp-v4-5-plus', 'chirp-v5', 'chirp-v5-5', 'chirp-v6', 'chirp-v6-wild', 'chirp-v6-mini'].includes(
-        model
-      );
     },
     supportsPersona() {
       const action = this.config?.action;

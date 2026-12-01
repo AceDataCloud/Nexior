@@ -11,13 +11,7 @@
         :aria-label="$t('suno.name.model')"
         :placeholder="$t('suno.placeholder.select')"
       >
-        <el-option
-          v-for="item in options"
-          :key="item.value"
-          :label="item.value"
-          :value="item.value"
-          :class="{ 'model-option-divider': item.dividerAfter }"
-        >
+        <el-option v-for="item in options" :key="item.value" :label="item.value" :value="item.value">
           <div class="model-option">
             <div class="model-option-left">
               <span class="model-option-name">{{ item.value }}</span>
@@ -39,13 +33,7 @@
 <script lang="ts">
 import { defineComponent } from 'vue';
 import { ElSelect, ElOption, ElSwitch } from 'element-plus';
-import { SUNO_DEFAULT_MODEL } from '@/constants';
-
-interface ModelOption {
-  value: string;
-  desc: string;
-  dividerAfter?: boolean;
-}
+import { SUNO_DEFAULT_MODEL, SUNO_MODELS } from '@/constants/suno';
 
 export default defineComponent({
   name: 'TypeSelector',
@@ -56,50 +44,10 @@ export default defineComponent({
   },
   data() {
     return {
-      options: [
-        {
-          value: 'chirp-v6',
-          desc: this.$t('suno.model.v6desc')
-        },
-        {
-          value: 'chirp-v6-wild',
-          desc: this.$t('suno.model.v6wilddesc')
-        },
-        {
-          value: 'chirp-v6-mini',
-          desc: this.$t('suno.model.v6minidesc'),
-          dividerAfter: true
-        },
-        {
-          value: 'chirp-v5-5',
-          desc: this.$t('suno.model.v55desc')
-        },
-        {
-          value: 'chirp-v5',
-          desc: this.$t('suno.model.v5desc')
-        },
-        {
-          value: 'chirp-v4-5-plus',
-          desc: this.$t('suno.model.v45plusdesc')
-        },
-        {
-          value: 'chirp-v4-5',
-          desc: this.$t('suno.model.v45desc'),
-          dividerAfter: true
-        },
-        {
-          value: 'chirp-v4',
-          desc: this.$t('suno.model.v4desc')
-        },
-        {
-          value: 'chirp-v3-5',
-          desc: this.$t('suno.model.v35desc')
-        },
-        {
-          value: 'chirp-v3-0',
-          desc: this.$t('suno.model.v3desc')
-        }
-      ] as ModelOption[]
+      options: SUNO_MODELS.map((value, index) => ({
+        value,
+        desc: this.$t(['suno.model.v6desc', 'suno.model.v6wilddesc', 'suno.model.v6minidesc'][index])
+      }))
     };
   },
   computed: {
@@ -138,9 +86,7 @@ export default defineComponent({
     }
   },
   mounted() {
-    if (!this.model) {
-      this.model = SUNO_DEFAULT_MODEL;
-    }
+    if (!this.model) this.model = SUNO_DEFAULT_MODEL;
   }
 });
 </script>
@@ -169,11 +115,5 @@ export default defineComponent({
   color: var(--el-text-color-placeholder);
   margin-left: 8px;
   white-space: nowrap;
-}
-
-:deep(.model-option-divider) {
-  border-bottom: 1px solid var(--el-border-color-lighter);
-  margin-bottom: 4px;
-  padding-bottom: 4px;
 }
 </style>
