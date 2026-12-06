@@ -28,6 +28,7 @@
   </div>
 </template>
 <script setup lang="ts">
+import { SUNO_DEFAULT_MODEL } from '@/constants/suno';
 import { computed } from 'vue';
 import { useStore } from 'vuex';
 import { ElButton, ElSelect, ElOption } from 'element-plus';
@@ -55,7 +56,7 @@ function beginInspo() {
   store.commit('suno/setConfig', {
     ...clearSunoOperation(store.state.suno.config),
     action: 'inspo',
-    model: 'chirp-v5',
+    model: SUNO_DEFAULT_MODEL,
     custom: true
   });
 }

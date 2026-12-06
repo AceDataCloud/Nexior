@@ -315,6 +315,7 @@
 </template>
 
 <script lang="ts">
+import { SUNO_DEFAULT_MODEL } from '@/constants/suno';
 import { MetaTag, StatusBadge } from '@acedatacloud/core/components';
 import {
   AudioIcon,
@@ -937,7 +938,7 @@ export default defineComponent({
         ...clearSunoOperation(this.$store.state.suno.config),
         action: 'inspo',
         style: audio.style || this.$store.state.suno.config?.style,
-        model: 'chirp-v5',
+        model: SUNO_DEFAULT_MODEL,
         custom: true,
         audio_urls: [audio.audio_url]
       });
