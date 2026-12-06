@@ -1,8 +1,16 @@
 # Change Log - @acedatacloud/nexior
 
-<!-- This log was last generated on Mon, 30 Nov 2026 20:16:14 GMT and should not be manually modified. -->
+<!-- This log was last generated on Sun, 06 Dec 2026 20:14:40 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 3.389.2
+
+Sun, 06 Dec 2026 20:14:40 GMT
+
+### Patches
+
+- Show the Suno V6 family for new Studio choices and preserve the model ID when reusing an existing draft. (dev@acedata.cloud)
 
 ## 3.389.1
 
