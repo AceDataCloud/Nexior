@@ -463,6 +463,7 @@ export interface IChatConversation {
 }
 
 export interface IChatConversationOptions {
+  confirmSwitchToCredits?: () => Promise<boolean>;
   stream?: (response: IChatConversationResponse) => void;
   token: string;
   signal?: AbortController['signal'];

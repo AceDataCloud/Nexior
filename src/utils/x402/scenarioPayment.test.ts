@@ -37,6 +37,29 @@ describe('scenario payment preference', () => {
     expect(payment.scenarioPaymentState('nanobanana').mode).toBe('wallet');
   });
 
+  it('restores the chosen Solana network along with wallet mode after a reload', async () => {
+    const payment = await loadModule();
+    payment.setPreferredPaymentMode('wallet');
+    const wallet = await import('./evmWallet');
+    wallet.setActiveWalletRail('solana');
+    vi.resetModules();
+    expect((await loadModule()).scenarioPaymentState('chat').mode).toBe('wallet');
+    expect((await import('./evmWallet')).activeWalletRail()).toBe('solana');
+  });
+
+  it('keeps the current network in memory with restricted browser storage', async () => {
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('Storage blocked');
+    });
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('Storage blocked');
+    });
+    const wallet = await import('./evmWallet');
+    expect(wallet.activeWalletRail()).toBe('base');
+    wallet.setActiveWalletRail('solana');
+    expect(wallet.activeWalletRail()).toBe('solana');
+  });
+
   it('reactively updates already initialized scenarios', async () => {
     const payment = await loadModule();
     const nano = payment.scenarioPaymentState('nanobanana');

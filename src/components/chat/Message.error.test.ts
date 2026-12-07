@@ -42,6 +42,16 @@ const mountMessage = (
   });
 
 describe('Message failure retry', () => {
+  it('explains wallet authorization even when the gateway supplies a raw error', () => {
+    const wrapper = mountMessage({
+      role: 'assistant',
+      state: IChatMessageState.FAILED,
+      content: '',
+      error: { code: 'payment_authorization_required', message: 'Continuous payment authorization is unavailable' }
+    });
+    expect(wrapper.get('.error-card').text()).toContain('chat.message.walletPaymentUnavailable');
+  });
+
   const failure = (content = '') => ({
     role: 'assistant',
     state: IChatMessageState.FAILED,
