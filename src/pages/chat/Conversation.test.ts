@@ -45,12 +45,6 @@ const mountComponent = ({
         stubs: {
           Layout: { template: '<main><slot name="chat" /></main>' },
           ElSkeleton: { template: '<div><slot name="template" /></div>' },
-          ElDialog: {
-            name: 'ElDialog',
-            props: ['modelValue'],
-            template: '<section v-if="modelValue"><slot /><slot name="footer" /></section>'
-          },
-          ElButton: { template: '<button><slot /></button>' },
           ElSkeletonItem: { template: '<span />' }
         },
         mocks: {
@@ -88,33 +82,6 @@ const mountComponent = ({
     })
   };
 };
-
-describe('chat payment choice', () => {
-  afterEach(() => vi.restoreAllMocks());
-
-  it.each([true, false])('resolves the pending send from the payment dialog (confirm=%s)', async (confirmed) => {
-    const { wrapper } = mountComponent({
-      credentialToken: 'service',
-      conversationId: null,
-      model: CHAT_MODEL_GPT_6_ASTRA
-    });
-    let result: boolean | undefined;
-    vi.spyOn(chatOperator, 'chatConversation').mockImplementation(async (_body, options) => {
-      result = await options.confirmSwitchToCredits!();
-      throw new BaseError(402, 'payment_authorization_required', '');
-    });
-    wrapper.vm.question = 'Hello';
-    await wrapper.vm.onSubmit();
-    await flushPromises();
-    const dialog = wrapper.findComponent({ name: 'ElDialog' });
-    expect(dialog.props('modelValue')).toBe(true);
-    await dialog.findAll('button')[confirmed ? 1 : 0].trigger('click');
-    await flushPromises();
-    expect(result).toBe(confirmed);
-    expect(wrapper.findComponent({ name: 'ElDialog' }).exists()).toBe(false);
-    wrapper.unmount();
-  });
-});
 
 describe('scheduled conversation', () => {
   afterEach(() => vi.restoreAllMocks());

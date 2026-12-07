@@ -241,8 +241,8 @@ export default defineComponent({
       },
       set(value: ScenarioPaymentMode) {
         if (!this.scenario) return;
-        setPreferredPaymentMode(value);
-        if (value === 'wallet') setActiveWalletRail(this.scenario === 'chat' ? 'solana' : this.walletRail);
+        setPreferredPaymentMode(value, this.scenario);
+        if (value === 'wallet') setActiveWalletRail(this.walletRail);
         if (value === 'wallet' && this.walletRail !== 'solana' && !this.evmAddress) void this.openEvmWalletPicker();
         if (value === 'wallet' && this.walletRail === 'solana' && !this.solanaConnected)
           this.walletPickerVisible = true;

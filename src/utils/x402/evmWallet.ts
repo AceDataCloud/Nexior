@@ -38,35 +38,16 @@ const KNOWN_WALLETS = [
 
 const connection = shallowRef<EvmWalletConnection>();
 const watchedProviders = new WeakSet<object>();
-const RAIL_STORAGE_KEY = 'nexior:x402:wallet-rail';
-
-function readPreferredRail(): WalletRail {
-  try {
-    const value = window.localStorage.getItem(RAIL_STORAGE_KEY);
-    if (value === 'solana') return value;
-    if (value && Object.keys(EVM_PAYMENT_NETWORKS).includes(value) && isX402NetworkEnabled(value))
-      return value as EvmWalletRail;
-    return 'base';
-  } catch {
-    return 'base';
-  }
-}
-
-const rail = shallowRef<WalletRail>(readPreferredRail());
+const rail = shallowRef<WalletRail>('base');
 
 export function activeWalletRail(): WalletRail {
   return rail.value;
 }
 
 export function setActiveWalletRail(value: WalletRail): void {
-  assertX402NetworkEnabled(value);
   if (value !== rail.value) connection.value = undefined;
+  assertX402NetworkEnabled(value);
   rail.value = value;
-  try {
-    window.localStorage.setItem(RAIL_STORAGE_KEY, value);
-  } catch {
-    // Restricted storage still supports the selected network for this session.
-  }
 }
 
 export function activeEvmWallet(): EvmWalletConnection | undefined {

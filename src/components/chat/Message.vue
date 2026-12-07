@@ -506,9 +506,6 @@ export default defineComponent({
       if (this.message.error.code === ERROR_CODE_USED_UP) {
         return this.$t('common.quotaDialog.message');
       }
-      if (this.message.error.code === 'payment_authorization_required') {
-        return this.$t('chat.message.walletPaymentUnavailable');
-      }
       if (this.message.error.message) {
         return this.message.error.message;
       }

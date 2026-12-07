@@ -12,10 +12,9 @@ import {
 } from '@/models';
 import { BASE_URL_API, BASE_URL_X402, ERROR_CODE_API_ERROR, ERROR_CODE_CONTENT_TOO_LARGE } from '@/constants';
 import { currentSiteOrigin } from '@/utils';
-import { requireAccountToken, requireServiceToken } from '@/utils/requestAuth';
+import { requireServiceToken } from '@/utils/requestAuth';
 import { isBrowserToolExecutionState, sanitizeBrowserOrigin } from '@/utils/browserToolExecution';
-import { scenarioPaymentState, setPreferredPaymentMode } from '@/utils/x402/scenarioPayment';
-import { activeWalletRail } from '@/utils/x402/evmWallet';
+import { scenarioPaymentState } from '@/utils/x402/scenarioPayment';
 import {
   continuousPaymentActive,
   continuousPaymentHeaders,
@@ -38,56 +37,7 @@ function normalizeChatError(status: number, code?: string, message?: string): Ba
   return new BaseError(status || 500, code || ERROR_CODE_API_ERROR, message || 'An error occurred');
 }
 
-async function postChat(data: IChatConversationRequest, options: IChatConversationOptions, continuous: boolean) {
-  const token = continuous ? options.token : requireServiceToken(options.token);
-  const response = await fetch(`${continuous ? BASE_URL_X402 : BASE_URL_API}/aichat2/conversations`, {
-    method: 'POST',
-    headers: {
-      authorization: `Bearer ${token}`,
-      ...(continuous ? continuousPaymentHeaders(options.token) : {}),
-      'Content-Type': 'application/json',
-      Accept: 'text/event-stream',
-      ...siteHeaders()
-    },
-    signal: options.signal,
-    body: JSON.stringify(data)
-  });
-  if (!response.ok) {
-    const text = await response.text();
-    const error = text ? JSON.parse(text)?.error : undefined;
-    throw normalizeChatError(response.status, error?.code, error?.message);
-  }
-  return response;
-}
-
-async function openChatStream(data: IChatConversationRequest, options: IChatConversationOptions) {
-  const walletMode = scenarioPaymentState('chat').mode === 'wallet';
-  if (!walletMode) return postChat(data, options, false);
-
-  if (activeWalletRail() === 'solana') {
-    if (!continuousPaymentActive()) {
-      const accountToken = requireAccountToken();
-      const authorization = await refreshContinuousPaymentAuthorization(accountToken).catch(() => undefined);
-      selectContinuousPayment(authorization?.state === 'active');
-    }
-    if (activeWalletRail() === 'solana' && continuousPaymentActive()) {
-      try {
-        return await postChat(data, options, true);
-      } catch (error) {
-        // Only the gateway's explicit pre-stream authorization rejection is safe to retry.
-        if (!(error instanceof BaseError && error.status === 402 && error.code === 'payment_authorization_required')) {
-          throw error;
-        }
-      }
-    }
-  }
-
-  const confirmed = !options.signal?.aborted && (await options.confirmSwitchToCredits?.());
-  if (options.signal?.aborted) throw new DOMException('Stopped', 'AbortError');
-  if (!confirmed) throw new BaseError(402, 'payment_authorization_required', '');
-  setPreferredPaymentMode('credits');
-  return postChat(data, options, false);
-}
+import { activeWalletRail } from '@/utils/x402/evmWallet';
 
 class ChatOperator {
   async chatConversation(
@@ -96,7 +46,42 @@ class ChatOperator {
   ): Promise<IChatConversationResponse> {
     return new Promise(async (resolve, reject) => {
       try {
-        const response = await openChatStream(data, options);
+        const walletMode = scenarioPaymentState('chat').mode === 'wallet';
+        if (walletMode && activeWalletRail() !== 'solana') {
+          throw new BaseError(402, 'payment_authorization_required', '');
+        }
+        if (walletMode && !continuousPaymentActive()) {
+          await refreshContinuousPaymentAuthorization(options.token).catch(() => undefined);
+          selectContinuousPayment(true);
+        }
+        const continuous = walletMode && continuousPaymentActive();
+        if (walletMode && !continuous) throw new BaseError(402, 'payment_authorization_required', '');
+        const token = continuous ? options.token : requireServiceToken(options.token);
+        const response = await fetch(`${continuous ? BASE_URL_X402 : BASE_URL_API}/aichat2/conversations`, {
+          method: 'POST',
+          headers: {
+            authorization: `Bearer ${token}`,
+            ...(continuous ? continuousPaymentHeaders(options.token) : {}),
+            'Content-Type': 'application/json',
+            Accept: 'text/event-stream',
+            ...siteHeaders()
+          },
+          signal: options.signal,
+          body: JSON.stringify(data)
+        });
+
+        // check response status
+        if (!response.ok) {
+          const errorText = await response.text();
+          const status = response.status;
+          const errorJson = errorText ? JSON.parse(errorText) : {};
+          const errorMessage = errorJson?.error?.message || 'An error occurred';
+          const errorCode = errorJson?.error?.code || ERROR_CODE_API_ERROR;
+          console.error('Error message:', errorMessage, 'Error code:', errorCode);
+          reject(normalizeChatError(status, errorCode, errorMessage));
+          return;
+        }
+
         if (!response.body) throw new ApiError('ReadableStream not supported.');
 
         const reader = response.body.getReader();

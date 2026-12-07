@@ -1,5 +1,6 @@
 import { reactive } from 'vue';
 import { isWeb } from '@/utils/surface';
+import { activeWalletRail } from '@/utils/x402/evmWallet';
 import { clearAllScenarioPaymentErrors } from '@/utils/x402/paymentErrorState';
 
 export type ScenarioPaymentMode = 'credits' | 'wallet';
@@ -57,7 +58,7 @@ function persistPreferredMode(mode: ScenarioPaymentMode): void {
   }
 }
 
-const preferredMode = reactive({ mode: readPreferredMode() });
+const preferredMode = reactive<{ mode: ScenarioPaymentMode; selectedIn?: string }>({ mode: readPreferredMode() });
 const availability = reactive<Record<string, boolean | undefined>>({});
 const states = reactive<Record<string, ScenarioPaymentState>>({});
 
@@ -76,7 +77,11 @@ export function scenarioPaymentState(scenario: string): ScenarioPaymentState {
         return isScenarioX402Enabled() && isScenarioX402Supported(scenario) && availability[scenario] !== false;
       },
       get mode(): ScenarioPaymentMode {
-        return this.walletAvailable && preferredMode.mode === 'wallet' ? 'wallet' : 'credits';
+        if (!this.walletAvailable || preferredMode.mode !== 'wallet') return 'credits';
+        // A shared wallet preference has no network on reload. Chat cannot use an inherited EVM wallet.
+        if (scenario === 'chat' && preferredMode.selectedIn !== 'chat' && activeWalletRail() !== 'solana')
+          return 'credits';
+        return 'wallet';
       },
       quoteLoading: false
     });
@@ -84,7 +89,8 @@ export function scenarioPaymentState(scenario: string): ScenarioPaymentState {
   return states[scenario];
 }
 
-export function setPreferredPaymentMode(mode: ScenarioPaymentMode): void {
+export function setPreferredPaymentMode(mode: ScenarioPaymentMode, scenario?: string): void {
+  preferredMode.selectedIn = scenario;
   preferredMode.mode = mode;
   persistPreferredMode(mode);
   if (mode === 'credits') {

@@ -37,27 +37,30 @@ describe('scenario payment preference', () => {
     expect(payment.scenarioPaymentState('nanobanana').mode).toBe('wallet');
   });
 
-  it('restores the chosen Solana network along with wallet mode after a reload', async () => {
-    const payment = await loadModule();
-    payment.setPreferredPaymentMode('wallet');
-    const wallet = await import('./evmWallet');
-    wallet.setActiveWalletRail('solana');
-    vi.resetModules();
-    expect((await loadModule()).scenarioPaymentState('chat').mode).toBe('wallet');
-    expect((await import('./evmWallet')).activeWalletRail()).toBe('solana');
+  it('uses credits for chat when a saved wallet preference has no compatible network', async () => {
+    localStorage.setItem(STORAGE_KEY, 'wallet');
+    const { scenarioPaymentState } = await loadModule();
+    expect(scenarioPaymentState('chat').mode).toBe('credits');
+    expect(scenarioPaymentState('openaiimage').mode).toBe('wallet');
+    expect(localStorage.getItem(STORAGE_KEY)).toBe('wallet');
   });
 
-  it('keeps the current network in memory with restricted browser storage', async () => {
-    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
-      throw new Error('Storage blocked');
-    });
-    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
-      throw new Error('Storage blocked');
-    });
-    const wallet = await import('./evmWallet');
-    expect(wallet.activeWalletRail()).toBe('base');
-    wallet.setActiveWalletRail('solana');
-    expect(wallet.activeWalletRail()).toBe('solana');
+  it('distinguishes an explicit chat wallet choice from another scenario’s wallet preference', async () => {
+    const { scenarioPaymentState, setPreferredPaymentMode } = await loadModule();
+    const { activeWalletRail, setActiveWalletRail } = await import('./evmWallet');
+    const chat = scenarioPaymentState('chat');
+
+    setPreferredPaymentMode('wallet', 'openaiimage');
+    expect(chat.mode).toBe('credits');
+    setPreferredPaymentMode('wallet', 'chat');
+    expect(chat.mode).toBe('wallet');
+    expect(activeWalletRail()).toBe('base');
+
+    setPreferredPaymentMode('wallet', 'openaiimage');
+    setActiveWalletRail('solana');
+    expect(chat.mode).toBe('wallet');
+    setPreferredPaymentMode('credits', 'chat');
+    expect(chat.mode).toBe('credits');
   });
 
   it('reactively updates already initialized scenarios', async () => {

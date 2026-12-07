@@ -91,21 +91,6 @@
             @browser-recovery="onBrowserRecovery"
           />
         </div>
-        <el-dialog
-          v-if="creditPaymentChoice"
-          :model-value="true"
-          :title="$t('common.x402Scenario.paymentMethod')"
-          width="min(28rem, 92vw)"
-          @update:model-value="finishCreditPaymentChoice(false)"
-        >
-          <p>{{ $t('chat.message.walletPaymentUnavailable') }}</p>
-          <template #footer>
-            <el-button @click="finishCreditPaymentChoice(false)">{{ $t('common.button.cancel') }}</el-button>
-            <el-button type="primary" @click="finishCreditPaymentChoice(true)">
-              {{ $t('chat.button.switchToCreditsAndSend') }}
-            </el-button>
-          </template>
-        </el-dialog>
         <div v-support-obstacle class="starter">
           <div class="composer-connectors"><connector-strip /></div>
           <composer
@@ -184,16 +169,7 @@ import { hasLoadedConversationMessages } from '@/components/chat/conversationRes
 import { reduceBrowserToolExecution } from '@/utils/browserToolExecution';
 import { chatOperator } from '@/operators';
 import { isRunWorthPolling, scheduledTasksOperator, type IScheduledRun } from '@/operators/scheduledTasks';
-import {
-  ElButton,
-  ElDialog,
-  ElDropdown,
-  ElDropdownItem,
-  ElDropdownMenu,
-  ElMessage,
-  ElSkeleton,
-  ElSkeletonItem
-} from 'element-plus';
+import { ElDropdown, ElDropdownItem, ElDropdownMenu, ElMessage, ElSkeleton, ElSkeletonItem } from 'element-plus';
 
 export interface IData {
   drawer: boolean;
@@ -208,7 +184,6 @@ export interface IData {
   references: IChatReference[];
   answering: boolean;
   restarting: boolean;
-  creditPaymentChoice: ((confirmed: boolean) => void) | null;
   messages: IChatMessage[];
   scheduledConversation: IChatConversation | null;
   scheduledRun: IScheduledRun | null;
@@ -269,8 +244,6 @@ export default defineComponent({
     ConversationActions,
     Message,
     Layout,
-    ElButton,
-    ElDialog,
     ElDropdown,
     ElDropdownItem,
     ElDropdownMenu,
@@ -290,7 +263,6 @@ export default defineComponent({
       upload: false,
       answering: false,
       restarting: false,
-      creditPaymentChoice: null,
       canceler: undefined,
       restoringConversationId: undefined,
       skipNextRestoreId: undefined,
@@ -389,9 +361,6 @@ export default defineComponent({
     }
   },
   watch: {
-    '$route.fullPath'() {
-      this.finishCreditPaymentChoice(false);
-    },
     /**
      * Mirror the unsubmitted composer text into vuex on every
      * keystroke so a route-level remount (clicking ChatGPT in the
@@ -472,7 +441,6 @@ export default defineComponent({
     }
   },
   unmounted() {
-    this.finishCreditPaymentChoice(false);
     this.clearScheduledRunPolling();
   },
   methods: {
@@ -501,7 +469,6 @@ export default defineComponent({
       }
     },
     resetConversation() {
-      this.finishCreditPaymentChoice(false);
       this.clearScheduledRunPolling();
       this.scheduledConversation = null;
       this.scheduledRun = null;
@@ -625,13 +592,7 @@ export default defineComponent({
       this.question = question;
       this.onSubmit();
     },
-    finishCreditPaymentChoice(confirmed: boolean) {
-      const resolve = this.creditPaymentChoice;
-      this.creditPaymentChoice = null;
-      resolve?.(confirmed);
-    },
     async onStop() {
-      this.finishCreditPaymentChoice(false);
       // Drop any deferred desktop client tool so Stop also cancels an
       // about-to-run local tool / auto-resume, not just the live stream. Bump
       // the run token too, so a deferred run already past the pending check
@@ -1597,7 +1558,6 @@ export default defineComponent({
       token: string,
       initialConversationId: string | undefined
     ) {
-      this.finishCreditPaymentChoice(false);
       let conversationId = initialConversationId;
       // Capture the target assistant message slot NOW. A client-tool auto-resume
       // ({@link _runClientTools} -> {@link _resumeWithToolResults}) can push a
@@ -1630,25 +1590,9 @@ export default defineComponent({
             run_id: scheduledConversation.metadata?.run_id
           }
         : undefined;
-      const targetMessage = this.messages[targetIndex];
-      const routePath = this.$route.fullPath;
-      const signal = this.canceler!.signal;
-      const isCurrentTurn = () =>
-        !signal.aborted &&
-        this.canceler?.signal === signal &&
-        this.$route.fullPath === routePath &&
-        this.credential?.token === token &&
-        this.messages[targetIndex] === targetMessage;
       chatOperator
         .chatConversation(metadata ? { ...body, metadata, title: scheduledConversation?.title } : body, {
           token,
-          confirmSwitchToCredits: async () => {
-            if (!isCurrentTurn()) return false;
-            const confirmed = await new Promise<boolean>((resolve) => {
-              this.creditPaymentChoice = resolve;
-            });
-            return confirmed && isCurrentTurn();
-          },
           stream: (response: IChatConversationResponse) => {
             console.debug('stream response', response);
             const lastMessage = this.messages[targetIndex];
@@ -1866,7 +1810,7 @@ export default defineComponent({
             }
             conversationId = response?.id;
           },
-          signal
+          signal: this.canceler!.signal
         })
         .then(async () => {
           console.debug('finished fetch answer', this.messages);
@@ -1901,7 +1845,6 @@ export default defineComponent({
           }
         })
         .catch((error) => {
-          if (error instanceof BaseError && error.code === 'payment_authorization_required' && !isCurrentTurn()) return;
           this.handleRequestError(error, targetIndex);
         });
     },
