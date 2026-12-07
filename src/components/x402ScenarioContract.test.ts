@@ -9,7 +9,7 @@ describe('x402 image scenario contract', () => {
     const status = source('components/application/Status.vue');
     const selector = source('components/common/ScenarioPaymentMode.vue');
     expect(status).toContain('scenarioPaymentState(this.scenario)');
-    expect(status).toContain('setPreferredPaymentMode(value)');
+    expect(status).toContain('setPreferredPaymentMode(value, this.scenario)');
     expect(status).toContain('scenarioPaymentState(this.scenario!).walletAvailable');
     expect(status).toContain('solana-wallet-picker-dialog');
     expect(status).toContain('EVM_PAYMENT_NETWORKS');
