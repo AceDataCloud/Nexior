@@ -1,8 +1,16 @@
 # Change Log - @acedatacloud/nexior
 
-<!-- This log was last generated on Mon, 07 Dec 2026 20:15:44 GMT and should not be manually modified. -->
+<!-- This log was last generated on Wed, 09 Dec 2026 20:17:42 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 3.390.0
+
+Wed, 09 Dec 2026 20:17:42 GMT
+
+### Minor changes
+
+- Add Nano Banana 3 image generation and editing to Studio. (dev@acedata.cloud)
 
 ## 3.389.3
 
