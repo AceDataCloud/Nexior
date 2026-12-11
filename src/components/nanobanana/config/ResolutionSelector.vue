@@ -3,7 +3,6 @@
     <div class="label">
       <div class="box">
         <h2 class="title font-bold">{{ $t('nanobanana.name.resolution') }}</h2>
-        <info-icon :content="$t('nanobanana.description.resolutionProOnly')" class="info" />
       </div>
     </div>
     <el-select
@@ -20,7 +19,6 @@
 <script lang="ts">
 import { defineComponent } from 'vue';
 import { ElSelect, ElOption } from 'element-plus';
-import InfoIcon from '@/components/common/InfoIcon.vue';
 import {
   NANOBANANA_DEFAULT_RESOLUTION,
   NANOBANANA_MODEL_NANO_BANANA_2,
@@ -36,8 +34,7 @@ export default defineComponent({
   name: 'NanobananaResolutionSelector',
   components: {
     ElSelect,
-    ElOption,
-    InfoIcon
+    ElOption
   },
   data() {
     return {

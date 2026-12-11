@@ -41,12 +41,24 @@
       </div>
       <div v-if="showResult" :class="{ content: true, failed: true }">
         <div class="flex justify-start items-center gap-4 w-full overflow-x-auto">
-          <image-wrapper
-            v-for="(image, imageIndex) in images"
-            :key="imageIndex"
-            :src="image?.image_url!"
-            :raw-src="image?.image_url!"
-          />
+          <div v-for="(image, imageIndex) in images" :key="imageIndex" class="flex-none">
+            <image-wrapper :src="image?.image_url!" :raw-src="image?.image_url!" />
+            <p v-if="image.z_index !== undefined" class="mt-1 text-xs">
+              {{
+                image.z_index === 0
+                  ? $t('seedream.name.baseLayer')
+                  : $t('seedream.name.layer', { index: image.z_index })
+              }}
+            </p>
+            <el-button
+              v-else-if="image.image_url && modelValue?.request?.model === advancedModel"
+              size="small"
+              class="mt-1"
+              @click.stop="onDecompose(image.image_url)"
+            >
+              {{ $t('seedream.name.layerDecomposition') }}
+            </el-button>
+          </div>
         </div>
         <div :class="{ operations: true, 'mt-2': true, 'mb-2': true }">
           <el-tooltip class="box-item" effect="dark" :content="$t('common.button.edit')" placement="top-start">
@@ -203,6 +215,8 @@ import {
   TimeIcon,
   WarningIcon
 } from '@acedatacloud/core/icons/components';
+import { NANOBANANA_MODEL_NANO_BANANA_3 } from '@/constants';
+import { openTaskDrawer } from '@/utils/taskDrawerMixin';
 import { defineComponent } from 'vue';
 import { ElAlert, ElButton, ElMessageBox, ElMessage, ElTooltip } from 'element-plus';
 import { INanobananaTask, INanobananaImage } from '@/models';
@@ -241,6 +255,9 @@ export default defineComponent({
     }
   },
   computed: {
+    advancedModel() {
+      return NANOBANANA_MODEL_NANO_BANANA_3;
+    },
     images(): INanobananaImage[] {
       const result: INanobananaImage[] = [];
       // @ts-ignore
@@ -281,12 +298,23 @@ export default defineComponent({
     }
   },
   methods: {
+    onDecompose(imageUrl: string) {
+      this.$store.commit('nanobanana/setConfig', {
+        model: NANOBANANA_MODEL_NANO_BANANA_3,
+        resolution: this.modelValue?.request?.resolution || '1K',
+        image_urls: [imageUrl],
+        layers: true,
+        count: 1
+      });
+      if (window.matchMedia('(max-width: 767px)').matches) openTaskDrawer();
+    },
     onEdit(imageUrl?: string) {
       if (!imageUrl) return;
       console.debug('Edit image:', imageUrl);
       // Preload image into uploader list for editing
       const nextConfig = { ...(this.$store.state.nanobanana?.config || {}) };
       delete (nextConfig as any).action;
+      delete nextConfig.layers;
       (nextConfig as any).image_urls = [imageUrl];
       this.$store.commit('nanobanana/setConfig', nextConfig);
     },
