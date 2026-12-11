@@ -1,5 +1,8 @@
 export interface INanobananaConfig {
   action?: 'generate' | 'edit';
+  background?: 'auto' | 'opaque' | 'transparent';
+  layers?: boolean;
+  count?: number;
   prompt?: string;
   image_urls?: string[];
   aspect_ratio?: string;
@@ -11,6 +14,9 @@ export interface INanobananaConfig {
 
 export interface INanobananaGenerateRequest {
   action?: 'generate' | 'edit';
+  background?: 'auto' | 'opaque' | 'transparent';
+  layers?: boolean;
+  count?: number;
   model?: string;
   prompt?: string;
   image_urls?: string[];
@@ -22,6 +28,7 @@ export interface INanobananaGenerateRequest {
 }
 
 export interface INanobananaImage {
+  z_index?: number;
   prompt?: string;
   image_url?: string;
 }

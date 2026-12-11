@@ -3,6 +3,20 @@
     <div class="flex-1 overflow-y-auto p-5">
       <model-selector class="mb-4" />
       <resolution-selector class="mb-4" />
+      <div v-if="config?.model === advancedModel" class="mb-4 flex flex-col gap-3">
+        <label class="flex items-center justify-between gap-2">
+          <span>{{ $t('seedream.name.layerDecomposition') }}</span>
+          <el-switch v-model="layers" :aria-label="$t('seedream.name.layerDecomposition')" />
+        </label>
+        <label v-if="!layers" class="flex items-center justify-between gap-2">
+          <span>{{ $t('seedream.name.background') }}</span>
+          <el-select v-model="background" class="w-40" :aria-label="$t('seedream.name.background')">
+            <el-option value="auto" :label="$t('openaiimage.size.auto')" />
+            <el-option value="opaque" :label="$t('seedream.background.opaque')" />
+            <el-option value="transparent" :label="$t('seedream.background.transparent')" />
+          </el-select>
+        </label>
+      </div>
       <prompt-input class="mb-4" />
       <aspect-ratio-selector class="mb-4" />
       <image-urls-input class="mb-4" />
@@ -26,7 +40,9 @@
 <script lang="ts">
 import { MagicIcon } from '@acedatacloud/core/icons/components';
 import { defineComponent } from 'vue';
-import { ElButton } from 'element-plus';
+import { ElButton, ElOption, ElSelect, ElSwitch } from 'element-plus';
+import { NANOBANANA_MODEL_NANO_BANANA_3 } from '@/constants';
+import type { INanobananaConfig } from '@/models';
 import PromptInput from './config/PromptInput.vue';
 import ImageUrlsInput from './config/ImageUrlsInput.vue';
 import AspectRatioSelector from './config/AspectRatioSelector.vue';
@@ -46,6 +62,9 @@ export default defineComponent({
   components: {
     MagicIcon,
     ElButton,
+    ElOption,
+    ElSelect,
+    ElSwitch,
     PromptInput,
     ServicePricingSummary,
     ImageUrlsInput,
@@ -60,6 +79,7 @@ export default defineComponent({
   emits: ['generate'],
   data() {
     return {
+      advancedModel: NANOBANANA_MODEL_NANO_BANANA_3,
       quoteTimer: 0,
       quoteRunId: 0
     };
@@ -68,19 +88,35 @@ export default defineComponent({
     config() {
       return this.$store.state.nanobanana?.config;
     },
+    layers: {
+      get(): boolean {
+        return this.config?.layers === true;
+      },
+      set(value: boolean) {
+        const next = { ...this.config };
+        if (value) {
+          next.layers = true;
+          next.count = 1;
+          delete next.background;
+        } else {
+          delete next.layers;
+        }
+        this.$store.commit('nanobanana/setConfig', next);
+      }
+    },
+    background: {
+      get(): INanobananaConfig['background'] {
+        return this.config?.background || 'auto';
+      },
+      set(value: INanobananaConfig['background']) {
+        this.$store.commit('nanobanana/setConfig', { ...this.config, background: value });
+      }
+    },
     canGenerate(): boolean {
-      return hasMeaningfulText(this.config?.prompt);
+      return hasMeaningfulText(this.config?.prompt) || (this.layers && !!this.config?.image_urls?.length);
     },
     consumption() {
-      const cfg: any = { ...(this.config || {}) };
-      const hasReferenceImages = Array.isArray(cfg?.image_urls) && cfg.image_urls.length > 0;
-      return getConsumption(
-        {
-          ...cfg,
-          action: hasReferenceImages ? 'edit' : 'generate'
-        },
-        this.service?.cost
-      );
+      return getConsumption(buildNanobananaRequest(this.config), this.service?.cost);
     },
     service() {
       return this.$store.state.nanobanana?.service;

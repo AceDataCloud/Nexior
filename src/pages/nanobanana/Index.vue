@@ -175,7 +175,7 @@ export default defineComponent({
     },
     async onGenerate() {
       if (isAndroid() && !ensureLoggedIn()) return;
-      if (!hasMeaningfulText(this.config?.prompt)) {
+      if (!hasMeaningfulText(this.config?.prompt) && !(this.config?.layers && this.config?.image_urls?.length)) {
         ElMessage.error(this.$t('common.message.promptRequired'));
         return;
       }

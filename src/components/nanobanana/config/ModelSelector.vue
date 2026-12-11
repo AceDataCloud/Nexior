@@ -51,10 +51,12 @@ export default defineComponent({
         return this.$store.state.nanobanana?.config?.model;
       },
       set(val: string) {
-        this.$store.commit('nanobanana/setConfig', {
-          ...this.$store.state.nanobanana?.config,
-          model: val
-        });
+        const config = { ...this.$store.state.nanobanana?.config, model: val };
+        if (val !== NANOBANANA_MODEL_NANO_BANANA_3) {
+          delete config.layers;
+          delete config.background;
+        }
+        this.$store.commit('nanobanana/setConfig', config);
       }
     },
     modelDescription(): string {

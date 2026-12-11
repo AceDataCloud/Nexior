@@ -9,6 +9,27 @@ const GPT_IMAGE_25_MODELS = [
 ];
 
 describe('x402 image request builders', () => {
+  it('sends the selected Banana 3 resolution, background and layer mode on real submissions and quotes', () => {
+    const base = { model: 'nano-banana-3', resolution: '4K', image_urls: ['https://example.com/art.png'] };
+    expect(buildNanobananaRequest({ ...base, background: 'transparent' })).toMatchObject({
+      action: 'edit',
+      resolution: '4K',
+      background: 'transparent'
+    });
+    const layered = buildNanobananaRequest({ ...base, layers: true, background: 'transparent', count: 3 });
+    expect(layered).toMatchObject({ action: 'edit', resolution: '4K', count: 1, layers: true });
+    expect(layered.prompt?.length).toBeGreaterThan(0);
+    expect(layered.background).toBeUndefined();
+    const previousModel = buildNanobananaRequest({
+      ...base,
+      model: 'nano-banana-2',
+      layers: true,
+      background: 'transparent'
+    });
+    expect(previousModel.layers).toBeUndefined();
+    expect(previousModel.background).toBeUndefined();
+  });
+
   it('keeps native GIF controls in generation and quote payloads', () => {
     expect(
       buildOpenAIImageGenerateRequest({
