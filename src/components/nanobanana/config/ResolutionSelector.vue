@@ -9,9 +9,9 @@
       v-model="value"
       class="value"
       :placeholder="$t('nanobanana.placeholder.select')"
-      :disabled="!supportsResolution"
+      :disabled="options.length === 1"
     >
-      <el-option v-for="item in options" :key="item.value" :label="item.label" :value="item.value" />
+      <el-option v-for="item in options" :key="item" :label="item" :value="item" />
     </el-select>
   </div>
 </template>
@@ -19,16 +19,7 @@
 <script lang="ts">
 import { defineComponent } from 'vue';
 import { ElSelect, ElOption } from 'element-plus';
-import {
-  NANOBANANA_DEFAULT_RESOLUTION,
-  NANOBANANA_MODEL_NANO_BANANA_2,
-  NANOBANANA_MODEL_NANO_BANANA_2_1,
-  NANOBANANA_MODEL_NANO_BANANA_3,
-  NANOBANANA_MODEL_NANO_BANANA_PRO,
-  NANOBANANA_RESOLUTION_1K,
-  NANOBANANA_RESOLUTION_2K,
-  NANOBANANA_RESOLUTION_4K
-} from '@/constants';
+import { getNanobananaResolutions, NANOBANANA_DEFAULT_RESOLUTION } from '@/constants';
 
 export default defineComponent({
   name: 'NanobananaResolutionSelector',
@@ -38,77 +29,44 @@ export default defineComponent({
   },
   data() {
     return {
-      cachedResolution: NANOBANANA_DEFAULT_RESOLUTION,
-      options: [
-        {
-          value: NANOBANANA_RESOLUTION_1K,
-          label: NANOBANANA_RESOLUTION_1K
-        },
-        {
-          value: NANOBANANA_RESOLUTION_2K,
-          label: NANOBANANA_RESOLUTION_2K
-        },
-        {
-          value: NANOBANANA_RESOLUTION_4K,
-          label: NANOBANANA_RESOLUTION_4K
-        }
-      ]
+      cachedResolution: NANOBANANA_DEFAULT_RESOLUTION
     };
   },
   computed: {
+    options(): readonly string[] {
+      return getNanobananaResolutions(this.$store.state.nanobanana?.config?.model);
+    },
     value: {
       get() {
         return this.$store.state.nanobanana?.config?.resolution;
       },
-      set(val: string) {
+      set(val: string | undefined) {
         this.$store.commit('nanobanana/setConfig', {
           ...this.$store.state.nanobanana?.config,
           resolution: val
         });
       }
-    },
-    supportsResolution(): boolean {
-      const model = this.$store.state.nanobanana?.config?.model;
-      return (
-        model === NANOBANANA_MODEL_NANO_BANANA_2 ||
-        model === NANOBANANA_MODEL_NANO_BANANA_2_1 ||
-        model === NANOBANANA_MODEL_NANO_BANANA_3 ||
-        model === NANOBANANA_MODEL_NANO_BANANA_PRO
-      );
     }
   },
   watch: {
-    value(newVal: string) {
-      if (this.supportsResolution && newVal) {
-        this.cachedResolution = newVal;
+    value(newValue?: string) {
+      if (newValue && this.options.length > 1 && this.options.includes(newValue)) {
+        this.cachedResolution = newValue;
       }
     },
-    supportsResolution(newVal: boolean) {
-      if (newVal) {
-        if (!this.value) {
-          this.value = this.cachedResolution || NANOBANANA_DEFAULT_RESOLUTION;
+    options: {
+      immediate: true,
+      handler(options: readonly string[]) {
+        const current = this.value;
+        if (options.length === 1) {
+          if (current) {
+            this.cachedResolution = current;
+            this.value = undefined;
+          }
+        } else if (!current || !options.includes(current)) {
+          this.value = options.includes(this.cachedResolution) ? this.cachedResolution : NANOBANANA_DEFAULT_RESOLUTION;
         }
-      } else {
-        if (this.value) {
-          this.cachedResolution = this.value;
-        }
-        this.$store.commit('nanobanana/setConfig', {
-          ...this.$store.state.nanobanana?.config,
-          resolution: undefined
-        });
       }
-    }
-  },
-  mounted() {
-    if (this.supportsResolution && !this.value) {
-      this.value = NANOBANANA_DEFAULT_RESOLUTION;
-    }
-    if (!this.supportsResolution && this.value) {
-      this.cachedResolution = this.value;
-      this.$store.commit('nanobanana/setConfig', {
-        ...this.$store.state.nanobanana?.config,
-        resolution: undefined
-      });
     }
   }
 });

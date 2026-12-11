@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { getNanobananaResolutions } from '@/constants';
 import { buildNanobananaRequest, buildOpenAIImageGenerateRequest } from './imageRequests';
 
 const GPT_IMAGE_25_MODELS = [
@@ -9,6 +10,21 @@ const GPT_IMAGE_25_MODELS = [
 ];
 
 describe('x402 image request builders', () => {
+  it('offers and submits 8K only for Nano Banana 3, including edits and restored selections', () => {
+    expect(getNanobananaResolutions('nano-banana-3')).toEqual(['1K', '2K', '4K', '8K']);
+    const config = { model: 'nano-banana-3', resolution: '8K', prompt: 'a poster' };
+    expect(buildNanobananaRequest(config)).toMatchObject({ resolution: '8K', action: 'generate' });
+    expect(buildNanobananaRequest({ ...config, image_urls: ['https://example.com/poster.png'] })).toMatchObject({
+      resolution: '8K',
+      action: 'edit'
+    });
+    for (const model of ['nano-banana-2', 'nano-banana-2.1', 'nano-banana-pro']) {
+      expect(getNanobananaResolutions(model)).toEqual(['1K', '2K', '4K']);
+      expect(buildNanobananaRequest({ ...config, model }).resolution).toBe('1K');
+    }
+    expect(buildNanobananaRequest({ ...config, model: 'nano-banana-2-lite' }).resolution).toBeUndefined();
+  });
+
   it('sends the selected Banana 3 resolution, background and layer mode on real submissions and quotes', () => {
     const base = { model: 'nano-banana-3', resolution: '4K', image_urls: ['https://example.com/art.png'] };
     expect(buildNanobananaRequest({ ...base, background: 'transparent' })).toMatchObject({
