@@ -1,10 +1,4 @@
-import {
-  NANOBANANA_DEFAULT_RESOLUTION,
-  NANOBANANA_MODEL_NANO_BANANA_2,
-  NANOBANANA_MODEL_NANO_BANANA_2_1,
-  NANOBANANA_MODEL_NANO_BANANA_3,
-  NANOBANANA_MODEL_NANO_BANANA_PRO
-} from '@/constants';
+import { getNanobananaResolutions, NANOBANANA_DEFAULT_RESOLUTION, NANOBANANA_MODEL_NANO_BANANA_3 } from '@/constants';
 import type {
   INanobananaConfig,
   INanobananaGenerateRequest,
@@ -19,11 +13,7 @@ export function buildNanobananaRequest(config?: INanobananaConfig): INanobananaG
   if (!hasReferenceImages) delete request.image_urls;
   if (!request.aspect_ratio) delete request.aspect_ratio;
 
-  const supportsResolution =
-    request.model === NANOBANANA_MODEL_NANO_BANANA_2 ||
-    request.model === NANOBANANA_MODEL_NANO_BANANA_2_1 ||
-    request.model === NANOBANANA_MODEL_NANO_BANANA_3 ||
-    request.model === NANOBANANA_MODEL_NANO_BANANA_PRO;
+  const resolutions = getNanobananaResolutions(request.model);
   if (request.model !== NANOBANANA_MODEL_NANO_BANANA_3) {
     delete request.layers;
     delete request.background;
@@ -33,8 +23,9 @@ export function buildNanobananaRequest(config?: INanobananaConfig): INanobananaG
     if (!request.prompt)
       request.prompt = 'Return the background and foreground elements as separate aligned image layers.';
   }
-  if (!supportsResolution) delete request.resolution;
-  if (supportsResolution && !request.resolution) request.resolution = NANOBANANA_DEFAULT_RESOLUTION;
+  if (resolutions.length === 1) delete request.resolution;
+  else if (!request.resolution || !resolutions.includes(request.resolution))
+    request.resolution = NANOBANANA_DEFAULT_RESOLUTION;
 
   return {
     ...request,
