@@ -1,8 +1,17 @@
 # Change Log - @acedatacloud/nexior
 
-<!-- This log was last generated on Wed, 09 Dec 2026 20:17:42 GMT and should not be manually modified. -->
+<!-- This log was last generated on Fri, 11 Dec 2026 20:18:00 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 3.391.0
+
+Fri, 11 Dec 2026 20:18:00 GMT
+
+### Minor changes
+
+- Generate transparent PNGs and split Nano Banana 3 images into ordered layers. (dev@acedata.cloud)
+- Select 8K when generating or editing images with Nano Banana 3. (dev@acedata.cloud)
 
 ## 3.390.0
 
