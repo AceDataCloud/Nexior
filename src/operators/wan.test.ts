@@ -17,3 +17,27 @@ describe('buildWanRequest wan3', () => {
     expect(request.async).toBe(true);
   });
 });
+
+it('builds HappyWan editing requests from Studio controls', () => {
+  const request = buildWanRequest({
+    model: 'happywan',
+    resolution: '480p',
+    duration: 45,
+    ratio: '21:9',
+    reference_task_type: 'edit',
+    media_text: 'reference_video=https://example.com/input.mp4',
+    return_last_frame: true,
+    output_format: 'mov'
+  });
+  expect(request).toMatchObject({
+    model: 'happywan',
+    resolution: '480P',
+    duration: -1,
+    ratio: 'adaptive',
+    reference_task_type: 'edit',
+    media: [{ type: 'reference_video', url: 'https://example.com/input.mp4' }],
+    return_last_frame: true,
+    output_format: 'mov',
+    async: true
+  });
+});

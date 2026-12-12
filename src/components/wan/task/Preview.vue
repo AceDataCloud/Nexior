@@ -33,15 +33,22 @@
         v-if="modelValue?.response?.success === true && !isFailure && !isWaiting"
         :class="{ content: true, failed: true }"
       >
-        <div v-if="modelValue?.response?.video_url" class="mb-4">
-          <video-player :src="modelValue?.response?.video_url" />
+        <div v-if="videoUrl" class="mb-4">
+          <video-player :src="videoUrl" />
         </div>
-        <div v-if="modelValue?.response?.video_url" :class="{ operations: true, 'mt-2': true }">
+        <div v-if="videoUrl" :class="{ operations: true, 'mt-2': true }">
           <el-tooltip class="box-item" effect="dark" :content="$t('wan.message.downloadVideo')" placement="top-start">
-            <el-button type="info" size="small" class="mb-2" @click.stop="onDownload(modelValue?.response?.video_url)">
+            <el-button type="info" size="small" class="mb-2" @click.stop="onDownload(videoUrl)">
               {{ $t('wan.button.download') }}
             </el-button>
           </el-tooltip>
+          <el-button
+            v-if="modelValue?.response?.data?.last_frame_url"
+            size="small"
+            @click.stop="onDownload(modelValue.response.data.last_frame_url)"
+          >
+            {{ $t('seedance.name.lastFrame') }}
+          </el-button>
           <api-code-button path="/wan/videos" :body="modelValue?.request" />
           <report-button
             service="wan"
@@ -159,6 +166,9 @@ export default defineComponent({
     }
   },
   computed: {
+    videoUrl(): string {
+      return this.modelValue?.response?.data?.video_url || this.modelValue?.response?.video_url || '';
+    },
     isFailure(): boolean {
       const response = this.modelValue?.response;
       return (

@@ -14,6 +14,9 @@ export interface IWanConfig {
   ratio?: string;
   seed?: number;
   watermark?: boolean;
+  reference_task_type?: 'auto' | 'reference' | 'edit' | 'extend';
+  output_format?: 'mp4' | 'mov';
+  return_last_frame?: boolean;
 }
 
 export interface IWanGenerateRequest {
@@ -32,6 +35,9 @@ export interface IWanGenerateRequest {
   ratio?: string;
   seed?: number;
   watermark?: boolean;
+  reference_task_type?: 'auto' | 'reference' | 'edit' | 'extend';
+  output_format?: 'mp4' | 'mov';
+  return_last_frame?: boolean;
 }
 
 export interface IWanVideo {
@@ -47,6 +53,7 @@ export interface IWanGenerateResponse {
   success: boolean;
   task_id: string;
   trace_id: string;
+  data?: { video_url?: string; last_frame_url?: string; status?: string };
   video_id?: string;
   video_url?: string;
   thumbnail_url?: string;
