@@ -4,7 +4,13 @@
       <span class="text-sm font-bold">{{ $t('wan.name.media') }}</span>
     </div>
     <el-input v-model="value" type="textarea" :rows="5" :placeholder="$t('wan.placeholder.media')" />
-    <p class="text-xs mt-1 text-[var(--el-text-color-secondary)]">{{ $t('wan.description.media') }}</p>
+    <p class="text-xs mt-1 text-[var(--el-text-color-secondary)]">
+      {{
+        $store.state.wan?.config?.model === 'happywan'
+          ? 'first_frame, last_frame, reference_image, reference_video, reference_audio'
+          : $t('wan.description.media')
+      }}
+    </p>
   </div>
 </template>
 <script lang="ts">

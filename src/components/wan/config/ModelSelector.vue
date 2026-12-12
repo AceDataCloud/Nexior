@@ -16,7 +16,7 @@
 <script lang="ts">
 import { defineComponent } from 'vue';
 import { ElSelect, ElOption } from 'element-plus';
-import { WAN_DEFAULT_MODEL } from '@/constants';
+import { HAPPYWAN_MODEL, WAN_DEFAULT_MODEL } from '@/constants';
 
 export default defineComponent({
   name: 'ModelSelector',
@@ -49,7 +49,8 @@ export default defineComponent({
         {
           value: 'wan3.0-video',
           description: this.$t('wan.button.modelWan3')
-        }
+        },
+        { value: HAPPYWAN_MODEL, description: 'HappyWan Standard' }
       ];
     },
     value: {
