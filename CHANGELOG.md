@@ -1,8 +1,16 @@
 # Change Log - @acedatacloud/nexior
 
-<!-- This log was last generated on Fri, 11 Dec 2026 20:18:00 GMT and should not be manually modified. -->
+<!-- This log was last generated on Sat, 12 Dec 2026 20:17:09 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 3.392.0
+
+Sat, 12 Dec 2026 20:17:09 GMT
+
+### Minor changes
+
+- Add HappyWan Standard to the Wan video studio (dev@acedata.cloud)
 
 ## 3.391.0
 
