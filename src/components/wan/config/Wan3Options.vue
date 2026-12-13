@@ -35,6 +35,7 @@
 </template>
 <script lang="ts">
 import { defineComponent } from 'vue';
+import { isHappyWan } from '@/constants/wan';
 import { ElSelect, ElOption, ElInputNumber, ElCheckbox } from 'element-plus';
 export default defineComponent({
   name: 'Wan3Options',
@@ -42,7 +43,7 @@ export default defineComponent({
   data: () => ({ modes: ['auto', 'reference', 'edit', 'extend'] }),
   computed: {
     happyWan(): boolean {
-      return this.$store.state.wan?.config?.model === 'happywan';
+      return isHappyWan(this.$store.state.wan?.config?.model);
     },
     ratios(): string[] {
       const ratios = ['adaptive', '16:9', '4:3', '1:1', '3:4', '9:16'];
