@@ -44,21 +44,19 @@ Nexior 是一个开源的一站式 AI 消费平台，集成了当下最前沿的
 | 🎵 **AI 音乐** | Suno (v2~v5) | 输入描述即可生成完整歌曲，支持翻唱、混搭、声曲分离 |
 | 🎬 **AI 视频** | Luma、Sora、Veo、Pika、Kling、Pixverse、Hailuo、Seedance | 8 大视频模型，文字/图片一键生成视频 |
 
-**总计：20+ 项 AI 服务，65+ 个路由页面，24 个聊天模型，覆盖文字、图片、音频、视频全媒体类型。**
+**总计：20+ 项 AI 服务，65+ 个路由页面，覆盖文字、图片、音频、视频全媒体类型。**
 
 ---
 
 ## 功能详细介绍
 
-### 🤖 AI 聊天 — 5 大模型厂商，24 个模型
+### 🤖 AI 聊天 — 5 大模型厂商
 
 Nexior 整合了全球最强的 5 家 AI 厂商的最新模型：
 
 **OpenAI (ChatGPT)**
-- **GPT-5 All** — 目前最先进的模型，全能王者
 - **GPT-4o** — 适用于绝大多数任务，性价比之选
 - **GPT-4o Mini** — 更快更轻量，日常问答首选
-- **GPT-4o Image** — 支持图像生成的多模态模型
 - **O1 / O3 / O4-mini** — 高级推理模型，擅长数学和逻辑
 
 **DeepSeek**
@@ -415,7 +413,7 @@ A：有。基于 Capacitor 7 构建了 iOS 和 Android 原生 App，也支持网
 | 特性 | 详情 |
 |------|------|
 | AI 服务数量 | 20+ 项（聊天/绘画/音乐/视频/证件照/二维码） |
-| 聊天模型 | 24 个（5 大厂商：OpenAI/DeepSeek/xAI/Google/Anthropic） |
+| 聊天模型 | OpenAI / DeepSeek / xAI / Google / Anthropic |
 | 视频模型 | 8 个（Sora/Veo/Luma/Kling/Pika/Hailuo/Pixverse/Seedance） |
 | 支持语言 | 18 种 |
 | 支付方式 | 4 种（微信/支付宝/Stripe/X402 加密货币） |
