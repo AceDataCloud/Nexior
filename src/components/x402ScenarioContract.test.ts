@@ -5,6 +5,12 @@ import { describe, expect, it } from 'vitest';
 const source = (relativePath: string) => fs.readFileSync(path.resolve(process.cwd(), 'src', relativePath), 'utf8');
 
 describe('x402 image scenario contract', () => {
+  it('keeps the fixed-price wallet option for existing Wan models only', () => {
+    const wan = source('pages/wan/Index.vue');
+    expect(wan).toContain("'config.model'");
+    expect(wan).toContain("setScenarioWalletAvailable('wan', model !== HAPPYWAN_PRIME && model !== WAN3_PRIME)");
+  });
+
   it('moves scenario-specific payment selection into the top-right status dialog', () => {
     const status = source('components/application/Status.vue');
     const selector = source('components/common/ScenarioPaymentMode.vue');
