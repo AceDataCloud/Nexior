@@ -2,10 +2,29 @@
   <div class="flex flex-col h-full">
     <div class="flex-1 overflow-y-auto p-5">
       <prompt-input class="mb-4" />
+      <label class="mb-4 flex items-center justify-between">
+        <span>{{ $t('omni.name.model') }}</span>
+        <el-select v-model="selectedModel" class="w-40">
+          <el-option v-for="model in models" :key="model" :label="model" :value="model" />
+        </el-select>
+      </label>
+      <label v-if="omni12 && config?.video_urls?.length" class="mb-4 flex items-center justify-between">
+        <span>{{ $t('veo.name.action') }}</span>
+        <el-select v-model="videoMode" class="w-40">
+          <el-option label="edit" value="edit" /><el-option label="extend" value="extend" />
+        </el-select>
+      </label>
+      <label
+        v-if="omni12 && (!config?.video_urls?.length || videoMode === 'extend')"
+        class="mb-4 flex items-center justify-between"
+      >
+        <span>{{ $t('omni.name.duration') }} (s)</span>
+        <el-input-number v-model="duration" :min="3" :max="config?.video_urls?.length ? 10 : 15" :precision="0" />
+      </label>
       <ratio-selector class="mb-4" />
       <resolution-selector class="mb-4" />
-      <reference-images-input class="mb-4" />
-      <video-input class="mb-4" />
+      <reference-images-input v-if="!omni12 || !config?.video_urls?.length" class="mb-4" />
+      <video-input v-if="!omni12 || !config?.image_urls?.length" class="mb-4" />
     </div>
     <div class="flex flex-col items-center justify-center px-5 pb-5">
       <scenario-payment-mode scenario="omni" />
@@ -21,7 +40,8 @@
 <script lang="ts">
 import { MagicIcon } from '@acedatacloud/core/icons/components';
 import { defineComponent } from 'vue';
-import { ElButton } from 'element-plus';
+import { ElButton, ElInputNumber, ElOption, ElSelect } from 'element-plus';
+import { OMNI_12_MODEL, OMNI_DEFAULT_MODEL, OMNI_MODELS } from '@/constants';
 import PromptInput from './config/PromptInput.vue';
 import ResolutionSelector from './config/ResolutionSelector.vue';
 import RatioSelector from './config/RatioSelector.vue';
@@ -37,6 +57,9 @@ export default defineComponent({
   name: 'OmniConfigPanel',
   components: {
     ElButton,
+    ElInputNumber,
+    ElOption,
+    ElSelect,
     MagicIcon,
     PromptInput,
     ResolutionSelector,
@@ -51,11 +74,48 @@ export default defineComponent({
     return { quoteTimer: 0, quoteRunId: 0 };
   },
   computed: {
+    models: () => OMNI_MODELS,
+    omni12(): boolean {
+      return this.selectedModel === OMNI_12_MODEL;
+    },
+    selectedModel: {
+      get(): string {
+        return this.config?.model || OMNI_DEFAULT_MODEL;
+      },
+      set(model: string) {
+        const config = { ...this.config, model };
+        if (model === OMNI_12_MODEL && config.image_urls?.length) delete config.video_urls;
+        if (model !== OMNI_12_MODEL && !['720p', '1080p'].includes(config.resolution || '720p'))
+          config.resolution = '720p';
+        if (model !== OMNI_12_MODEL && config.image_urls) config.image_urls = config.image_urls.slice(0, 4);
+        this.$store.commit('omni/setConfig', config);
+      }
+    },
+    duration: {
+      get(): number {
+        return this.config?.duration ?? 10;
+      },
+      set(duration: number) {
+        this.$store.commit('omni/setConfig', { ...this.config, duration });
+      }
+    },
+    videoMode: {
+      get(): string {
+        return this.config?.generation_type === 'extend' ? 'extend' : 'edit';
+      },
+      set(generation_type: string) {
+        this.$store.commit('omni/setConfig', {
+          ...this.config,
+          generation_type,
+          duration: Math.min(this.duration, 10)
+        });
+      }
+    },
     config() {
       return this.$store.state.omni?.config;
     },
     consumption() {
-      return getConsumption(this.config, this.service?.cost);
+      return getConsumption(buildOmniRequest(this.config), this.service?.cost);
     },
     service() {
       return this.$store.state.omni?.service;

@@ -1,4 +1,4 @@
-export type OmniResolution = '720p' | '1080p';
+export type OmniResolution = '360p' | '720p' | '1080p' | '4K';
 export type OmniRatio = '16:9' | '9:16';
 
 export interface IOmniConfig {
@@ -8,6 +8,8 @@ export interface IOmniConfig {
   video_urls?: string[];
   aspect_ratio?: OmniRatio;
   resolution?: OmniResolution;
+  duration?: number;
+  generation_type?: 'edit' | 'extend' | 'frame' | 'reference';
   callback_url?: string;
   async?: boolean;
 }
@@ -19,6 +21,8 @@ export interface IOmniGenerateRequest {
   video_urls?: string[];
   aspect_ratio?: OmniRatio;
   resolution?: OmniResolution;
+  duration?: number;
+  generation_type?: 'edit' | 'extend' | 'frame' | 'reference';
   callback_url?: string;
   async?: boolean;
 }

@@ -6,8 +6,9 @@ export const OMNI_SERVICE_ID = 'dda998fe-e11f-41b8-afa9-0a9b8420d60d';
 export const OMNI_LOGO = 'https://cdn.acedata.cloud/psfx0g.jpg';
 
 export const OMNI_MODEL_OMNI_FLASH = 'omni-flash';
+export const OMNI_12_MODEL = 'omni-1.2-flash';
 export const OMNI_DEFAULT_MODEL = OMNI_MODEL_OMNI_FLASH;
-export const OMNI_MODELS = [OMNI_MODEL_OMNI_FLASH];
+export const OMNI_MODELS = [OMNI_MODEL_OMNI_FLASH, OMNI_12_MODEL];
 
 export const OMNI_RATIO_16_9 = '16:9';
 export const OMNI_RATIO_9_16 = '9:16';

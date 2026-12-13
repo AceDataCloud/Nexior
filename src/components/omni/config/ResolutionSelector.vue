@@ -21,22 +21,19 @@
 <script lang="ts">
 import { defineComponent } from 'vue';
 import InfoIcon from '@/components/common/InfoIcon.vue';
-import { OMNI_DEFAULT_RESOLUTION, OMNI_RESOLUTION_720P, OMNI_RESOLUTION_1080P } from '@/constants';
+import { OMNI_12_MODEL, OMNI_DEFAULT_RESOLUTION } from '@/constants';
 
 export default defineComponent({
   name: 'OmniResolutionSelector',
   components: {
     InfoIcon
   },
-  data() {
-    return {
-      options: [
-        { value: OMNI_RESOLUTION_720P, label: '720p' },
-        { value: OMNI_RESOLUTION_1080P, label: '1080p' }
-      ]
-    };
-  },
   computed: {
+    options() {
+      const resolutions =
+        this.$store.state.omni?.config?.model === OMNI_12_MODEL ? ['360p', '720p', '1080p', '4K'] : ['720p', '1080p'];
+      return resolutions.map((value) => ({ value, label: value }));
+    },
     value: {
       get(): string | undefined {
         return this.$store.state.omni?.config?.resolution;

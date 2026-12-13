@@ -1,8 +1,13 @@
 <template>
   <div class="field">
     <h2 class="title font-bold">{{ $t('veo.name.model') }}</h2>
-    <el-select v-model="value" class="value" :placeholder="$t('veo.placeholder.select')" :disabled="isModelLocked">
-      <el-option v-for="model in options" :key="model" :label="model" :value="model" />
+    <el-select v-model="value" class="value" :placeholder="$t('veo.placeholder.select')">
+      <el-option
+        v-for="model in options"
+        :key="model"
+        :label="model === lite ? model : model + ' → Lite'"
+        :value="model"
+      />
     </el-select>
   </div>
 </template>
@@ -10,7 +15,7 @@
 <script lang="ts">
 import { defineComponent } from 'vue';
 import { ElSelect, ElOption } from 'element-plus';
-import { VEO_DEFAULT_MODEL } from '@/constants';
+import { VEO_DEFAULT_MODEL, VEO_LITE_MODEL } from '@/constants';
 import { VEO_GENERATION_MODELS, VEO_INGREDIENTS_MODEL } from '@/utils/veo/config';
 
 export default defineComponent({
@@ -20,12 +25,13 @@ export default defineComponent({
     ElOption
   },
   computed: {
-    isModelLocked() {
+    lite: () => VEO_LITE_MODEL,
+    isIngredients() {
       return this.$store.state.veo?.config?.action === 'ingredients2video';
     },
     options() {
-      if (this.isModelLocked) {
-        return [VEO_INGREDIENTS_MODEL];
+      if (this.isIngredients) {
+        return [VEO_LITE_MODEL, VEO_INGREDIENTS_MODEL];
       }
       return VEO_GENERATION_MODELS;
     },

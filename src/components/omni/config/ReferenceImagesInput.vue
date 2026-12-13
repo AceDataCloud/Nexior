@@ -51,12 +51,11 @@ import InfoIcon from '@/components/common/InfoIcon.vue';
 import ImagePreview from '@/components/common/ImagePreview.vue';
 import { pasteUploadMixin, dropUploadMixin, uploadTrackerMixin } from '@/utils';
 
-const MAX_REFERENCE_IMAGES = 4;
+import { OMNI_12_MODEL } from '@/constants';
 
 interface IData {
   fileList: UploadFiles;
   uploadUrl: string;
-  limit: number;
   suppressWatch: boolean;
 }
 
@@ -74,12 +73,14 @@ export default defineComponent({
     return {
       fileList: [],
       uploadUrl: getBaseUrlPlatform() + '/api/v1/files/',
-      limit: MAX_REFERENCE_IMAGES,
       // prevent feedback loops when syncing store -> fileList
       suppressWatch: false
     };
   },
   computed: {
+    limit(): number {
+      return this.$store.state.omni?.config?.model === OMNI_12_MODEL ? 10 : 4;
+    },
     headers() {
       return {
         Authorization: `Bearer ${this.$store.state.token.access}`
