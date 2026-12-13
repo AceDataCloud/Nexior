@@ -1,3 +1,4 @@
+import { withLocaleForNavigation } from '@acedatacloud/core/i18n';
 import { authOperator } from '@/operators/auth';
 import { getBaseUrlAuth } from './baseUrl';
 import { isFeatureEnabled } from './featureFlag';
@@ -35,7 +36,7 @@ export function buildAuthLoginUrl(targetUrl: string): string {
   const login = new URL('/auth/login/', getBaseUrlAuth());
   login.searchParams.set('redirect', redirect);
   if (isFeatureEnabled('mfa', true)) login.searchParams.set('features', 'mfa');
-  return withConnectorSite(login.toString());
+  return withLocaleForNavigation(withConnectorSite(login.toString()));
 }
 
 export async function withAuthFrontendSession(targetUrl: string): Promise<string> {

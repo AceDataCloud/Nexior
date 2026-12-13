@@ -6,7 +6,7 @@ import { routes, setupRouterGuards, setActiveRouter } from './router';
 import store from './store';
 import i18n, { setBrandSiteResolver, setI18nLanguage } from './i18n';
 import { I18N_DEFAULT_LOCALE } from '@/constants/i18n';
-import { getCookie, setCookie } from 'typescript-cookie';
+import { getBrowserLocale } from '@acedatacloud/core/i18n';
 import { handleChunkLoadError, initializeChunkLoadErrorHandler } from './utils/chunkLoadError';
 import { initTelemetry, setUser, captureError, trackVerifiedSubsiteLoaded } from './plugins/telemetry';
 import '@acedatacloud/core/styles.css';
@@ -21,8 +21,7 @@ import { vLoading } from 'element-plus';
 import CapabilityPresentation from '@/components/common/CapabilityPresentation.vue';
 import { getSurface, isNative, isDesktop, isMacOS, isWindows } from '@/utils/surface';
 import { resolveDeferredInviterId } from '@/utils/attribution';
-import { getDomain } from '@/utils';
-import { resolveBootLocaleCookie } from '@/utils/siteLocales';
+import { resolveSiteLocale } from '@/utils/siteLocales';
 import { syncFeaturesFromUrl } from '@/utils/featureFlag';
 import { initializeSiteAnalytics } from '@/utils/siteAnalytics';
 import { runVersionGate } from '@/utils/versionGate';
@@ -48,15 +47,6 @@ import {
 } from './utils/initializer';
 
 setBrandSiteResolver(() => store.state.site);
-
-const applyBootLocale = async (site?: Parameters<typeof resolveBootLocaleCookie>[1]) => {
-  const savedLocale = getCookie('LOCALE');
-  const { locale, shouldPersist } = resolveBootLocaleCookie(savedLocale, site);
-  if (!shouldPersist) return false;
-  await setI18nLanguage(locale);
-  setCookie('LOCALE', locale, { path: '/', domain: getDomain() });
-  return true;
-};
 
 // vite-ssg entry. At build it pre-renders the flag-allowlisted routes with
 // memory history; in the browser the same createApp hydrates/mounts the SPA.
@@ -129,16 +119,19 @@ export const createApp = ViteSSG(App, { routes, base: import.meta.env.BASE_URL }
     const { installMobileLocalExec } = await import('@/utils/mobileLocalExec');
     installMobileLocalExec();
   }
-  await initializeCookies();
-  // Normalize stale cookies before bootstrap requests use them as
-  // Accept-Language, then apply the site's locale policy after it loads.
-  await applyBootLocale();
+  const preference = await initializeCookies();
+  await setI18nLanguage(preference);
   await resolveDeferredInviterId();
   await initializeToken();
   if (isAccountTransitioning()) return;
   await initializeLocalizedBootstrap({
     initializeSite,
-    applySiteLocale: () => applyBootLocale(store.state.site),
+    applySiteLocale: async () => {
+      const locale = resolveSiteLocale(getBrowserLocale(), store.state.site);
+      if (locale === i18n.global.locale) return false;
+      await setI18nLanguage(locale);
+      return true;
+    },
     initializeUser,
     initializeConfig
   });
@@ -159,9 +152,9 @@ export const createApp = ViteSSG(App, { routes, base: import.meta.env.BASE_URL }
   });
   trackVerifiedSubsiteLoaded(store.state.site, window.location.hostname);
 
-  initializeCurrency();
+  initializeCurrency(String(i18n.global.locale));
   initializeTheme();
-  initializeExchangeRate();
+  initializeExchangeRate(String(i18n.global.locale));
   initializeTitle();
   initializeDescription();
   initializeKeywords();

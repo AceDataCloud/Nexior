@@ -6,7 +6,7 @@ import { IToken, Status } from '@/models';
 import { LOCALE_CURRENCY_MAPPING } from '@acedatacloud/core/constants';
 import { BASE_HOST_STUDIO } from '@/constants';
 import { isWechatBrowser } from './is';
-import { getLocale } from '@/i18n';
+import { initializeLocalePreference } from '@acedatacloud/core/i18n';
 
 import { getDomain } from './domain';
 
@@ -50,21 +50,7 @@ export const initializeCookies = async () => {
     });
   }
 
-  // set the locale to cookies
-  const lang = query.get('lang');
-  let locale = undefined;
-  if (lang) {
-    locale = getLocale(lang);
-  } else if (!getCookie('LOCALE')) {
-    locale = getLocale();
-  }
-  if (locale) {
-    console.debug('set LOCALE to cookies', locale);
-    setCookie('LOCALE', locale, {
-      path: '/',
-      domain: getDomain()
-    });
-  }
+  return initializeLocalePreference(query.get('lang'));
 };
 
 /**
@@ -224,8 +210,7 @@ export const initializeUser = async () => {
   console.debug('get user', user);
 };
 
-export const initializeCurrency = async () => {
-  const locale = getCookie('LOCALE');
+export const initializeCurrency = async (locale: string) => {
   console.debug('initialize currency', locale);
   const mapping = LOCALE_CURRENCY_MAPPING;
   let currency = 'usd';
@@ -236,8 +221,7 @@ export const initializeCurrency = async () => {
   await store.dispatch('setCurrency', currency);
 };
 
-export const initializeExchangeRate = async () => {
-  const locale = getCookie('LOCALE');
+export const initializeExchangeRate = async (locale: string) => {
   const mapping = LOCALE_CURRENCY_MAPPING;
   if (!locale || !mapping[locale]) {
     return;

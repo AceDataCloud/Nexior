@@ -1,4 +1,5 @@
 import store from '@/store';
+import { withLocaleForNavigation } from '@acedatacloud/core/i18n';
 import { getBaseUrlAuth, getBaseUrlStudio } from './baseUrl';
 import { getCookie } from 'typescript-cookie';
 import { authReturnPath } from './auth/returnPath';
@@ -43,7 +44,7 @@ export const loginRedirect = ({
     ...(inviterId ? { inviter_id: inviterId } : {}),
     ...(callbackUrl ? { redirect: callbackUrl } : {})
   };
-  const targetUrl = `${targetBaseUrl}?${new URLSearchParams(targetQuery).toString()}`;
+  const targetUrl = withLocaleForNavigation(`${targetBaseUrl}?${new URLSearchParams(targetQuery).toString()}`);
   window.location.href = addAccount
     ? `${authBaseUrl}/auth/logout?${new URLSearchParams({ redirect: targetUrl }).toString()}`
     : targetUrl;
