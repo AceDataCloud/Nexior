@@ -49,15 +49,18 @@ describe('Studio video model selectors', () => {
     expect(options.map(({ label }) => label)).toEqual(options.map(({ value }) => value));
   });
 
-  it('uses the public name for the locked Veo Ingredients model', () => {
+  it('offers both public Lite and legacy Ingredients IDs for reference generation', () => {
     const model = 'veo31-fast-ingredients';
     const { disabled, options, selected } = mountSelector(VeoModelSelector, {
       veo: { config: { action: 'ingredients2video', model } }
     });
 
-    expect(disabled).toBe(true);
+    expect(disabled).toBe(false);
     expect(selected).toBe(model);
-    expect(options).toEqual([{ label: model, value: model }]);
+    expect(options).toEqual([
+      { label: 'veo31-lite', value: 'veo31-lite' },
+      { label: model, value: model }
+    ]);
   });
 
   it('displays the language-independent Seedance names with their versioned values', () => {

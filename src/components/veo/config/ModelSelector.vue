@@ -1,13 +1,10 @@
 <template>
   <div class="field">
-    <h2 class="title font-bold">{{ $t('veo.name.model') }}</h2>
+    <h2 class="title font-bold">
+      {{ $t('veo.name.model') }}<small v-if="value && value !== lite" class="block font-normal">→ Veo 3.1 Lite</small>
+    </h2>
     <el-select v-model="value" class="value" :placeholder="$t('veo.placeholder.select')">
-      <el-option
-        v-for="model in options"
-        :key="model"
-        :label="model === lite ? model : model + ' → Lite'"
-        :value="model"
-      />
+      <el-option v-for="model in options" :key="model" :label="model" :value="model" />
     </el-select>
   </div>
 </template>
