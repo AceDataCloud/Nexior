@@ -1,8 +1,21 @@
 # Change Log - @acedatacloud/nexior
 
-<!-- This log was last generated on Sat, 12 Dec 2026 20:17:09 GMT and should not be manually modified. -->
+<!-- This log was last generated on Sun, 13 Dec 2026 20:17:51 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 3.393.0
+
+Sun, 13 Dec 2026 20:17:51 GMT
+
+### Minor changes
+
+- Add Veo 3.1 Lite and Gemini Omni 1.2 Flash video generation (dev@acedata.cloud)
+- Add HappyWan Prime and Wan 3 Prime to video generation (dev@acedata.cloud)
+
+### Patches
+
+- Share the selected language across Studio, Platform, and sign-in on branded domains. (dev@acedata.cloud)
 
 ## 3.392.0
 
