@@ -6,7 +6,7 @@ import { trackApiFailure } from '@/plugins/telemetry';
 import { createHttpClient } from '@acedatacloud/core/http';
 import type { AxiosInstance } from 'axios';
 import qs from 'qs';
-import { getCookie } from 'typescript-cookie';
+import { i18n } from '@/i18n';
 import { v4 as uuidv4 } from 'uuid';
 
 type AuthMode = 'required' | 'optional' | 'none';
@@ -18,7 +18,7 @@ const createClient = (mode: AuthMode): AxiosInstance => {
     getToken: () => (mode === 'none' ? undefined : store.getters.token?.access),
     getUserId: () => (mode === 'none' ? undefined : store.getters.user?.id),
     getFingerprint: () => store.getters.fingerprint,
-    getLocale: () => getCookie('LOCALE'),
+    getLocale: () => String(i18n.global.locale),
     paramsSerializer: (params) => qs.stringify(params, { arrayFormat: 'repeat' }),
     generateRequestId: () => uuidv4(),
     onUnauthorized: () => {

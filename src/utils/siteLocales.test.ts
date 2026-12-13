@@ -4,8 +4,6 @@ import {
   getSiteLocaleOptions,
   getSiteLocaleValues,
   getForcedLocale,
-  resolveBootLocale,
-  resolveBootLocaleCookie,
   resolveSiteLocale,
   serializeSiteLocales
 } from './siteLocales';
@@ -44,22 +42,13 @@ describe('site locale policy', () => {
 
 describe('boot locale', () => {
   it('keeps the saved locale when the site allows it', () => {
-    expect(resolveBootLocale('zh-CN', {})).toBe('zh-CN');
-    expect(resolveBootLocale('zh-CN', { language: 'en' })).toBe('zh-CN');
-    expect(resolveBootLocale('ja', { supported_locales: ['en', 'ja'] })).toBe('ja');
-  });
-
-  it('falls back to the default when no locale was saved', () => {
-    expect(resolveBootLocale(undefined, {})).toBe('en');
-  });
-
-  it('persists the fallback over a removed locale cookie', () => {
-    expect(resolveBootLocaleCookie('pl', {})).toEqual({ locale: 'en', shouldPersist: true });
-    expect(resolveBootLocaleCookie('ja', {})).toEqual({ locale: 'ja', shouldPersist: false });
+    expect(resolveSiteLocale('zh-CN', {})).toBe('zh-CN');
+    expect(resolveSiteLocale('zh-CN', { language: 'en' })).toBe('zh-CN');
+    expect(resolveSiteLocale('ja', { supported_locales: ['en', 'ja'] })).toBe('ja');
   });
 
   it('overrides a saved locale the site no longer offers', () => {
-    expect(resolveBootLocale('zh-CN', { language: 'ja', supported_locales: ['en', 'ja'] })).toBe('ja');
+    expect(resolveSiteLocale('zh-CN', { language: 'ja', supported_locales: ['en', 'ja'] })).toBe('ja');
   });
 });
 
@@ -77,7 +66,7 @@ describe('forced locale', () => {
   });
 
   it('outranks the saved locale at boot', () => {
-    expect(resolveBootLocale('zh-CN', { forced_locale: 'ja' })).toBe('ja');
+    expect(resolveSiteLocale('zh-CN', { forced_locale: 'ja' })).toBe('ja');
   });
 
   it('outranks the user choice and the site default', () => {

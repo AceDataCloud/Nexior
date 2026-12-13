@@ -5,7 +5,6 @@ import { getCookie } from 'typescript-cookie';
 import Locale from './Locale.vue';
 
 vi.mock('@/i18n', () => ({ setI18nLanguage: vi.fn().mockResolvedValue(undefined) }));
-vi.mock('@/utils', () => ({ getDomain: () => undefined }));
 
 describe('user/Locale', () => {
   it('refreshes translated site copy with the newly selected language cookie', async () => {
@@ -24,7 +23,7 @@ describe('user/Locale', () => {
         mocks: {
           $i18n: { locale: 'en' },
           $route: { query: {} },
-          $router: { push: vi.fn() },
+          $router: { replace: vi.fn() },
           $store: store
         }
       }
@@ -46,7 +45,7 @@ describe('user/Locale', () => {
         mocks: {
           $i18n: { locale: 'en' },
           $route: { query: {} },
-          $router: { push: () => undefined },
+          $router: { replace: () => undefined },
           $store: {
             getters: {
               site: { supported_locales: ['zh-CN', 'en', 'ja'] }

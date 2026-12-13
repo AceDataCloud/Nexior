@@ -19,8 +19,7 @@ import { ExpandDownIcon as ArrowDown } from '@acedatacloud/core/icons/components
 import { defineComponent } from 'vue';
 import { ElDropdown, ElDropdownMenu, ElDropdownItem, ElIcon } from 'element-plus';
 
-import { setCookie } from 'typescript-cookie';
-import { getDomain } from '@/utils';
+import { initializeLocalePreference } from '@acedatacloud/core/i18n';
 import { setI18nLanguage } from '@/i18n';
 import { getForcedLocale, getSiteLocaleOptions, resolveSiteLocale } from '@/utils/siteLocales';
 
@@ -70,16 +69,18 @@ export default defineComponent({
       await this.applyLocale(locale);
     },
     async onSelectLocale(locale: string) {
-      this.$router.push({ query: { ...this.$route.query, locale: undefined } });
+      initializeLocalePreference(locale);
+      const { query, hash } = this.$route;
+      if ('lang' in query || 'locale' in query) {
+        await this.$router.replace({
+          query: { ...query, lang: 'lang' in query ? locale : undefined, locale: undefined },
+          hash
+        });
+      }
       await this.applyLocale(locale);
     },
     async applyLocale(locale: string) {
       await setI18nLanguage(locale);
-      setCookie('LOCALE', locale, {
-        path: '/',
-        domain: getDomain()
-      });
-      // Site copy is resolved by the API using the LOCALE cookie.
       await this.$store.dispatch('getSite');
     }
   }
