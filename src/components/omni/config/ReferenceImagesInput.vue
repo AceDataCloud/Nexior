@@ -3,7 +3,9 @@
     <div class="field mb-[10px] flex min-h-8 w-full items-center justify-between gap-3">
       <div class="flex min-w-0 items-center">
         <h2 class="title m-0 text-[14px] font-bold">{{ $t('omni.name.referenceImages') }}</h2>
-        <info-icon :content="$t('omni.description.referenceImages')" />
+        <info-icon
+          :content="limit === 10 ? $t('omni.name.referenceImages') + ' (1–10)' : $t('omni.description.referenceImages')"
+        />
       </div>
       <el-upload
         ref="uploader"
@@ -51,12 +53,11 @@ import InfoIcon from '@/components/common/InfoIcon.vue';
 import ImagePreview from '@/components/common/ImagePreview.vue';
 import { pasteUploadMixin, dropUploadMixin, uploadTrackerMixin } from '@/utils';
 
-const MAX_REFERENCE_IMAGES = 4;
+import { OMNI_12_MODEL } from '@/constants';
 
 interface IData {
   fileList: UploadFiles;
   uploadUrl: string;
-  limit: number;
   suppressWatch: boolean;
 }
 
@@ -74,12 +75,14 @@ export default defineComponent({
     return {
       fileList: [],
       uploadUrl: getBaseUrlPlatform() + '/api/v1/files/',
-      limit: MAX_REFERENCE_IMAGES,
       // prevent feedback loops when syncing store -> fileList
       suppressWatch: false
     };
   },
   computed: {
+    limit(): number {
+      return this.$store.state.omni?.config?.model === OMNI_12_MODEL ? 10 : 4;
+    },
     headers() {
       return {
         Authorization: `Bearer ${this.$store.state.token.access}`

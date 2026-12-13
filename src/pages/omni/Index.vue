@@ -25,6 +25,7 @@ import ConfigPanel from '@/components/omni/ConfigPanel.vue';
 import RecentPanel from '@/components/omni/RecentPanel.vue';
 import { buildOmniRequest, omniOperator } from '@/operators/omni';
 import { instrumentGeneration } from '@/plugins/telemetry';
+import { OMNI_12_MODEL } from '@/constants';
 import { IOmniTask, Status } from '@/models';
 import { ElMessage, ElMessageBox } from 'element-plus';
 
@@ -164,7 +165,7 @@ export default defineComponent({
         return;
       }
       // Video editing (video_urls) requires at least one reference image upstream.
-      if (request.video_urls && !request.image_urls) {
+      if (request.model !== OMNI_12_MODEL && request.video_urls && !request.image_urls) {
         ElMessage.warning(this.$t('omni.message.videoRequiresImage'));
         return;
       }

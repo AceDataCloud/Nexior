@@ -169,3 +169,17 @@ it.each([
   expect(builder(config as never).prompt).toBe('video prompt');
   expect(config.prompt).toBe('  video prompt  ');
 });
+
+it('quotes Omni 1.2 edits from their source and extensions from added seconds', () => {
+  const config = { model: 'omni-1.2-flash', video_urls: ['https://example.com/boat.mp4'], duration: 7 };
+  expect(buildOmniRequest(config)).toEqual({
+    model: config.model,
+    video_urls: config.video_urls,
+    generation_type: 'edit',
+    async: true
+  });
+  expect(buildOmniRequest({ ...config, generation_type: 'extend' })).toMatchObject({
+    generation_type: 'extend',
+    duration: 7
+  });
+});

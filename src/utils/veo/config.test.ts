@@ -58,3 +58,13 @@ it('trims prompts without mutating config', () => {
   expect(buildVeoGenerateRequest(config).prompt).toBe('video prompt');
   expect(config.prompt).toBe('  video prompt  ');
 });
+
+it('retains the explicit Lite tariff for ingredients', () => {
+  expect(
+    buildVeoGenerateRequest({ action: 'ingredients2video', model: 'veo31-lite', image_urls: ['a', 'b', 'c'] })
+  ).toMatchObject({
+    model: 'veo31-lite',
+    action: 'ingredients2video',
+    image_urls: ['a', 'b', 'c']
+  });
+});
