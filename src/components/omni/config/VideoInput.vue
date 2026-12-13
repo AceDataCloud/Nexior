@@ -3,7 +3,13 @@
     <div class="field flex min-h-8 w-full items-center justify-between gap-3">
       <div class="flex min-w-0 items-center">
         <h2 class="title m-0 text-[14px] font-bold">{{ $t('omni.name.referenceVideo') }}</h2>
-        <info-icon :content="$t('omni.description.referenceVideo')" />
+        <info-icon
+          :content="
+            omni12
+              ? $t('omni.name.referenceVideo') + ' (1 MP4/MOV) · edit / extend'
+              : $t('omni.description.referenceVideo')
+          "
+        />
       </div>
       <el-upload
         ref="uploader"
@@ -36,6 +42,7 @@
 <script lang="ts">
 import { UploadIcon } from '@acedatacloud/core/icons/components';
 import { defineComponent } from 'vue';
+import { OMNI_12_MODEL } from '@/constants';
 import { ElButton, ElUpload, ElMessage, UploadFiles, UploadFile } from 'element-plus';
 import {
   getBaseUrlPlatform,
@@ -70,6 +77,9 @@ export default defineComponent({
     };
   },
   computed: {
+    omni12(): boolean {
+      return this.$store.state.omni?.config?.model === OMNI_12_MODEL;
+    },
     headers() {
       return {
         Authorization: `Bearer ${this.$store.state.token.access}`

@@ -3,7 +3,9 @@
     <div class="field mb-[10px] flex min-h-8 w-full items-center justify-between gap-3">
       <div class="flex min-w-0 items-center">
         <h2 class="title m-0 text-[14px] font-bold">{{ $t('omni.name.referenceImages') }}</h2>
-        <info-icon :content="$t('omni.description.referenceImages')" />
+        <info-icon
+          :content="limit === 10 ? $t('omni.name.referenceImages') + ' (1–10)' : $t('omni.description.referenceImages')"
+        />
       </div>
       <el-upload
         ref="uploader"

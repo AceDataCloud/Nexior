@@ -2,7 +2,7 @@
   <div class="resolution">
     <div class="header">
       <h2 class="title font-bold">{{ $t('omni.name.resolution') }}</h2>
-      <info-icon :content="$t('omni.description.resolution')" class="info" />
+      <info-icon :content="options.map((option) => option.label).join(' / ')" class="info" />
     </div>
     <div class="items">
       <div
