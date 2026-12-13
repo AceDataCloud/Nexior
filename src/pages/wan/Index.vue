@@ -22,7 +22,6 @@ import { showQuotaExhausted } from '@/utils/quotaExhausted';
 import { defineComponent } from 'vue';
 import Layout from '@/layouts/Wan.vue';
 import ConfigPanel from '@/components/wan/ConfigPanel.vue';
-import { HAPPYWAN_PRIME, WAN3_PRIME } from '@/constants/wan';
 import { buildWanRequest, wanOperator } from '@/operators/wan';
 import { instrumentGeneration } from '@/plugins/telemetry';
 import { Status } from '@/models';
@@ -32,7 +31,7 @@ import RecentPanel from '@/components/wan/RecentPanel.vue';
 import { IWanTask } from '@/models';
 import { taskHistoryMixin } from '@/utils/taskHistoryMixin';
 import { uploadTrackerProviderMixin, ensureNoPendingUpload, ensureLoggedIn } from '@/utils';
-import { isScenarioX402Enabled, scenarioPaymentState, setScenarioWalletAvailable } from '@/utils/x402/scenarioPayment';
+import { isScenarioX402Enabled, scenarioPaymentState } from '@/utils/x402/scenarioPayment';
 import {
   X402PaymentCancelledError,
   type X402PaymentQuote,
@@ -94,12 +93,6 @@ export default defineComponent({
     }
   },
   watch: {
-    'config.model': {
-      immediate: true,
-      handler(model?: string) {
-        setScenarioWalletAvailable('wan', model !== HAPPYWAN_PRIME && model !== WAN3_PRIME);
-      }
-    },
     walletMode: {
       async handler(value: boolean, oldValue: boolean | undefined) {
         if (oldValue === undefined || value === oldValue) return;
