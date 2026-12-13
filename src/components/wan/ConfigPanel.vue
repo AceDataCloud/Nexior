@@ -66,7 +66,7 @@ export default defineComponent({
       return this.$store.state.wan?.config;
     },
     consumption() {
-      return getConsumption(this.config, this.service?.cost);
+      return getConsumption(buildWanRequest(this.config), this.service?.cost);
     },
     service() {
       return this.$store.state.wan?.service;

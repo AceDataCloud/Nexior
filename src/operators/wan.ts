@@ -1,18 +1,18 @@
-import { HAPPYWAN_MODEL, isWanAllInOne } from '@/constants/wan';
+import { isHappyWan, isWanAllInOne } from '@/constants/wan';
 import { IWanConfig, IWanGenerateRequest, IWanGenerateResponse, IWanTaskResponse, IWanTasksResponse } from '@/models';
 import { BaseTaskOperator, ITaskListFilter } from './baseTaskOperator';
 
 export function buildWanRequest(config?: IWanConfig): IWanGenerateRequest {
   const request = { ...(config || {}), async: true } as IWanGenerateRequest & { media_text?: string };
   if (typeof request.prompt === 'string') request.prompt = request.prompt.trim();
-  if (request.model !== HAPPYWAN_MODEL) {
+  if (!isHappyWan(request.model)) {
     delete request.reference_task_type;
     delete request.output_format;
     delete request.return_last_frame;
   }
   if (isWanAllInOne(request.model)) {
     if (request.resolution) request.resolution = request.resolution.toUpperCase();
-    if (request.model === HAPPYWAN_MODEL) {
+    if (isHappyWan(request.model)) {
       delete request.seed;
       if (request.reference_task_type === 'edit' || request.reference_task_type === 'extend')
         request.ratio = 'adaptive';

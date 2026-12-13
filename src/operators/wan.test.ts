@@ -41,3 +41,15 @@ it('builds HappyWan editing requests from Studio controls', () => {
     async: true
   });
 });
+
+it.each(['happywan-prime', 'wan3.0-video-prime'])('preserves %s with typed media', (model) => {
+  const request = buildWanRequest({
+    model,
+    resolution: '480p',
+    media_text: 'first_frame=https://example.com/image.png',
+    output_format: 'mov'
+  });
+  expect(request.model).toBe(model);
+  expect(request.media?.[0].type).toBe('first_frame');
+  expect(request.output_format).toBe(model === 'happywan-prime' ? 'mov' : undefined);
+});
