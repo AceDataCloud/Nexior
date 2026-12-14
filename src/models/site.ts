@@ -52,6 +52,7 @@ export interface ISiteFeatures {
   seedance?: any;
   grokvideo?: any;
   omni?: any;
+  magi?: any;
   wan?: any;
   producer?: any;
   acemusic?: any;

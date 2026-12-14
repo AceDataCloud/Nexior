@@ -39,6 +39,7 @@ import qwenimage from './qwenimage';
 import seedance from './seedance';
 import grokvideo from './grokvideo';
 import omni from './omni';
+import magi from './magi';
 import serp from './serp';
 import wan from './wan';
 import fish from './fish';
@@ -67,6 +68,7 @@ import {
   ROUTE_SEEDANCE_INDEX,
   ROUTE_GROKVIDEO_INDEX,
   ROUTE_OMNI_INDEX,
+  ROUTE_MAGI_INDEX,
   ROUTE_LUMA_INDEX,
   ROUTE_HAILUO_INDEX,
   ROUTE_MINIMAX_INDEX,
@@ -144,6 +146,7 @@ const FEATURE_ROUTE_PRIORITY: Array<[string, string]> = [
   ['seedance', ROUTE_SEEDANCE_INDEX],
   ['grokvideo', ROUTE_GROKVIDEO_INDEX],
   ['omni', ROUTE_OMNI_INDEX],
+  ['magi', ROUTE_MAGI_INDEX],
   ['pixverse', ROUTE_PIXVERSE_INDEX],
   ['wan', ROUTE_WAN_INDEX],
   ['serp', ROUTE_SERP_INDEX],
@@ -202,6 +205,7 @@ export const routes = [
   seedance,
   grokvideo,
   omni,
+  magi,
   serp,
   wan,
   fish,

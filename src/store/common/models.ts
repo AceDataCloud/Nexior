@@ -25,6 +25,7 @@ import { IQwenImageState } from '../qwenimage/models';
 import { ISeedanceState } from '../seedance/models';
 import { IGrokVideoState } from '../grokvideo/models';
 import { IOmniState } from '../omni/models';
+import { IMagiState } from '../magi/models';
 import { ISerpState } from '../serp/models';
 import { IWanState } from '../wan/models';
 import { IFishState } from '../fish/models';
@@ -94,6 +95,7 @@ export interface IAppState {
   seedance: ISeedanceState;
   grokvideo: IGrokVideoState;
   omni: IOmniState;
+  magi: IMagiState;
   serp: ISerpState;
   wan: IWanState;
   fish: IFishState;

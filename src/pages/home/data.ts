@@ -19,6 +19,7 @@ import {
   ROUTE_HAILUO_INDEX,
   ROUTE_MINIMAX_INDEX,
   ROUTE_OMNI_INDEX,
+  ROUTE_MAGI_INDEX,
   ROUTE_POIVELLE_INDEX,
   ROUTE_DIGITALHUMAN_INDEX,
   ROUTE_WAN_INDEX,
@@ -219,6 +220,13 @@ export const HOME_CAPABILITY_DEFINITIONS = new Map<CapabilityKey, HomeCapability
     capability('hailuo', ROUTE_HAILUO_INDEX, 'Hailuo', 'intro.model.hailuo', ''),
     capability('minimax', ROUTE_MINIMAX_INDEX, 'MiniMax', 'intro.model.minimax', ''),
     capability('omni', ROUTE_OMNI_INDEX, 'Omni', 'intro.model.omni', ''),
+    capability(
+      'magi',
+      ROUTE_MAGI_INDEX,
+      'MAGI-2',
+      'intro.model.magi',
+      'https://cdn.acedata.cloud/uploads/fea3cc20-a9a4-5b5e-8de5-54a7f95e504b.jpg'
+    ),
     capability('maestro', ROUTE_MAESTRO_INDEX, 'Maestro', 'intro.model.maestro', ''),
     capability('poivelle', ROUTE_POIVELLE_INDEX, 'Poivelle', 'intro.model.poivelle', ''),
     capability('digitalhuman', ROUTE_DIGITALHUMAN_INDEX, 'Digital Human', 'intro.model.digitalhuman', ''),

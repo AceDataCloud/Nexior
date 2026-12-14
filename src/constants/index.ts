@@ -29,6 +29,7 @@ export * from './qwenimage';
 export * from './seedance';
 export * from './grokvideo';
 export * from './omni';
+export * from './magi';
 export * from './serp';
 export * from './wan';
 export * from './webextrator';

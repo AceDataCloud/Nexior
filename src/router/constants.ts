@@ -78,6 +78,7 @@ export const ROUTE_QWENIMAGE_INDEX = 'qwenimage-index';
 export const ROUTE_SEEDANCE_INDEX = 'seedance-index';
 export const ROUTE_GROKVIDEO_INDEX = 'grokvideo-index';
 export const ROUTE_OMNI_INDEX = 'omni-index';
+export const ROUTE_MAGI_INDEX = 'magi-index';
 
 export const ROUTE_SERP_INDEX = 'serp-index';
 
