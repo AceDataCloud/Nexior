@@ -6,6 +6,7 @@ import {
   findSavedChatModel,
   CHAT_MODEL_DEEPSEEK_V4_FLASH,
   CHAT_MODEL_DEEPSEEK_V4_PRO,
+  CHAT_MODEL_GPT_6_3_ASTRA,
   CHAT_MODEL_GPT_6_2_ASTRA,
   CHAT_MODEL_GPT_6_2_SOL,
   CHAT_MODEL_GPT_6_ASTRA,
@@ -34,8 +35,9 @@ import {
 } from './chat';
 
 describe('chat models', () => {
-  it('exposes GPT 6.2 before earlier tiers and makes Luna free', () => {
+  it('exposes GPT 6.3 before earlier tiers and makes Luna free', () => {
     expect(CHAT_MODEL_GROUP_CHATGPT.models.map((model) => model.name)).toEqual([
+      'gpt-6.3-astra',
       'gpt-6.2-astra',
       'gpt-6.2-sol',
       'gpt-6-astra',
@@ -53,7 +55,8 @@ describe('chat models', () => {
   });
 
   it('registers the new models in their provider groups', () => {
-    expect(CHAT_MODEL_GROUP_CHATGPT.models.slice(0, 7)).toEqual([
+    expect(CHAT_MODEL_GROUP_CHATGPT.models.slice(0, 8)).toEqual([
+      CHAT_MODEL_GPT_6_3_ASTRA,
       CHAT_MODEL_GPT_6_2_ASTRA,
       CHAT_MODEL_GPT_6_2_SOL,
       CHAT_MODEL_GPT_6_ASTRA,
@@ -64,6 +67,7 @@ describe('chat models', () => {
     ]);
     expect(CHAT_MODEL_GROUP_GROK.models[0]).toBe(CHAT_MODEL_GROK_4_7);
     for (const model of [
+      CHAT_MODEL_GPT_6_3_ASTRA,
       CHAT_MODEL_GPT_6_2_ASTRA,
       CHAT_MODEL_GPT_6_2_SOL,
       CHAT_MODEL_GPT_6_1_SOL,
