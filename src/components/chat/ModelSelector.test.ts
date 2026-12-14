@@ -10,6 +10,7 @@ import {
   CHAT_MODEL_GPT_5_6_TERRA,
   CHAT_MODEL_GPT_5_6_SOL_FAST,
   CHAT_MODEL_GPT_5_6_LUNA,
+  CHAT_MODEL_GPT_6_3_ASTRA,
   CHAT_MODEL_GPT_6_ASTRA,
   CHAT_MODEL_GPT_6_SOL,
   CHAT_API_ID,
@@ -19,6 +20,7 @@ import {
   CHAT_MODEL_GROUP_GEMINI
 } from '@/constants';
 import type { IChatModel } from '@/models';
+import { loadLocaleMessages } from '@/i18n';
 import { getEarlyAccessModels } from '@/operators/apiRequestAccess';
 
 vi.mock('@/operators/apiRequestAccess', () => ({ getEarlyAccessModels: vi.fn() }));
@@ -62,6 +64,21 @@ function mountSelector(
 }
 
 describe('ModelSelector', () => {
+  it('offers GPT-6.3 Astra and keeps it selected when restoring a conversation', async () => {
+    await loadLocaleMessages('en');
+    const { state, wrapper } = mountSelector(
+      persistedModel(CHAT_MODEL_GPT_6_3_ASTRA),
+      CHAT_MODEL_GROUP_CHATGPT,
+      undefined,
+      'astra-conversation'
+    );
+    await nextTick();
+
+    expect(wrapper.findAll('.item-name')[0].text()).toBe('GPT-6.3 Astra');
+    expect(wrapper.get('.trigger-name').text()).toBe('GPT-6.3 Astra');
+    expect(toRaw(state.chat.model)).toBe(CHAT_MODEL_GPT_6_3_ASTRA);
+  });
+
   it('restores a persisted selection to its canonical model object', async () => {
     const { dispatch, state, wrapper } = mountSelector(persistedModel(CHAT_MODEL_GPT_6_SOL));
     await nextTick();
