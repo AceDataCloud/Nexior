@@ -561,7 +561,7 @@ export const CHAT_MODEL_GROUP_GROK: IChatModelGroup = {
   name: 'grok',
   getDisplayName: () => i18n.global.t('chat.modelGroup.grok'),
   getDescription: () => i18n.global.t('chat.modelGroup.grokDescription'),
-  models: [CHAT_MODEL_GROK_4_7]
+  models: [CHAT_MODEL_GROK_4_7, CHAT_MODEL_GROK_4, CHAT_MODEL_GROK_3]
 };
 
 export const CHAT_MODEL_GROUP_GEMINI: IChatModelGroup = {
@@ -642,6 +642,8 @@ export const CHAT_MODELS: IChatModel[] = [
   CHAT_MODEL_DEEPSEEK_CHAT32,
   CHAT_MODEL_DEEPSEEK_REASONER,
   CHAT_MODEL_GROK_4_7,
+  CHAT_MODEL_GROK_4,
+  CHAT_MODEL_GROK_3,
   CHAT_MODEL_GEMINI_3_8_FLASH,
   CHAT_MODEL_GEMINI_4_ARGON,
   CHAT_MODEL_GEMINI_4_CARBON,
@@ -676,8 +678,6 @@ export const getDefaultChatModel = (group: IChatModelGroup): IChatModel => group
 
 export function findSavedChatModel(name?: string): IChatModel | undefined {
   const model = CHAT_MODELS.find((item) => item.name === name);
-  if (name === CHAT_MODEL_NAME_GROK_3) return CHAT_MODEL_GROK_3;
-  if (name === CHAT_MODEL_NAME_GROK_4) return CHAT_MODEL_GROK_4;
   if (model) return model;
   const legacyName = HISTORICAL_DEEPSEEK_NAMES.find((id) => id === name);
   if (!legacyName) return undefined;

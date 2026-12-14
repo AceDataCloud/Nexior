@@ -17,7 +17,7 @@
         :service="service"
         :note="pricingNote"
         :pricing-models="OPENAIIMAGE_MODELS"
-        pricing-model-default="dall-e-3"
+        pricing-model-default="gpt-image-2"
         :pricing-unit-aliases="{ n: 'image' }"
       />
       <el-button type="primary" class="btn w-full" round @click="onGenerate">

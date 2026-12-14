@@ -175,15 +175,10 @@ describe('chat model catalog invariants', () => {
     expect(CHAT_MODELS).toHaveLength(groupedModels.length);
   });
 
-  it.each(['grok-3', 'grok-4'])('keeps %s available only for saved chats', (name) => {
-    expect(findSavedChatModel(name)?.name).toBe(name);
-    expect(CHAT_MODELS.some((model) => model.name === name)).toBe(false);
-  });
-
   it('uses distinct human-readable names and descriptions', () => {
     const wireIds = new Set<string>(CHAT_MODELS.map((model) => model.name));
     const englishModelEntries = Object.entries(enChat).filter(
-      ([key]) => key.startsWith('model.') && !key.endsWith('Tag') && !/^model\.grok[34](Description)?$/.test(key)
+      ([key]) => key.startsWith('model.') && !key.endsWith('Tag')
     );
     const englishNames = englishModelEntries
       .filter(([key]) => !key.endsWith('Description'))
