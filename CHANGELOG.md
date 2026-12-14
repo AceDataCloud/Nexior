@@ -1,8 +1,16 @@
 # Change Log - @acedatacloud/nexior
 
-<!-- This log was last generated on Sun, 13 Dec 2026 20:17:51 GMT and should not be manually modified. -->
+<!-- This log was last generated on Mon, 14 Dec 2026 20:17:54 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 3.394.0
+
+Mon, 14 Dec 2026 20:17:54 GMT
+
+### Minor changes
+
+- Add GPT-6.3 Astra to the Studio chat model picker. (dev@acedata.cloud)
 
 ## 3.393.0
 
