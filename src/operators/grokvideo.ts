@@ -36,4 +36,4 @@ class GrokVideoOperator extends BaseTaskOperator<
   }
 }
 
-export const grokvideoOperator = new GrokVideoOperator();
+export const grokvideoOperator = /* @__PURE__ */ new GrokVideoOperator();

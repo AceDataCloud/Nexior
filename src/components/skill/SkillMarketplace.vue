@@ -268,7 +268,7 @@ import {
   type ISkillCatalogItem,
   type ISkillMarketplaceEntry
 } from '@/operators/skill';
-import { isSurfaceSupported } from '@/utils/skills/surfaceGate';
+import { isStudioSkillAvailable, isSurfaceSupported } from '@/utils/skills/surfaceGate';
 
 const props = defineProps<{ siteId?: string; compact?: boolean }>();
 const emit = defineEmits<{ installed: [id: string] }>();
@@ -372,7 +372,9 @@ async function load() {
     if (selectedSource.value === 'catalog') {
       const { data } = await skillCatalogOperator.list(params);
       if (id !== requestId) return;
-      items.value = data.items;
+      items.value = data.items.filter(
+        (item) => isStudioSkillAvailable(item.identifier) && isStudioSkillAvailable(item.slug)
+      );
       total.value = data.total;
       if (!namespace.value && !category.value && !params.q) catalogTotal.value = data.total;
       hasMore.value = false;
@@ -386,7 +388,7 @@ async function load() {
         collection: selectedSource.value === 'skills-sh' ? collection.value || 'all-time' : undefined
       });
       if (id !== requestId) return;
-      items.value = data.items;
+      items.value = data.items.filter((item) => isStudioSkillAvailable(item.slug));
       total.value = 0;
       hasMore.value = data.has_more;
     }

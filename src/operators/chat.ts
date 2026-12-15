@@ -37,6 +37,7 @@ function normalizeChatError(status: number, code?: string, message?: string): Ba
   return new BaseError(status || 500, code || ERROR_CODE_API_ERROR, message || 'An error occurred');
 }
 
+import { getSurface } from '@/utils/surface';
 import { activeWalletRail } from '@/utils/x402/evmWallet';
 
 class ChatOperator {
@@ -67,7 +68,7 @@ class ChatOperator {
             ...siteHeaders()
           },
           signal: options.signal,
-          body: JSON.stringify(data)
+          body: JSON.stringify({ ...data, client_surface: getSurface() })
         });
 
         // check response status

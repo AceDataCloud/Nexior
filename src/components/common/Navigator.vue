@@ -463,7 +463,7 @@ export default defineComponent({
           category: 'video'
         });
       }
-      if (this.$store?.state?.site?.features?.grokvideo?.enabled) {
+      if (isCapabilityAvailableOnBuild('grokvideo') && this.$store?.state?.site?.features?.grokvideo?.enabled) {
         result.push({
           route: { name: ROUTE_GROKVIDEO_INDEX },
           displayName: this.$t('common.nav.grokvideo'),

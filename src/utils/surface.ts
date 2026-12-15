@@ -1,9 +1,15 @@
+import { Capacitor } from '@capacitor/core';
 import { SURFACE_ANDROID, SURFACE_IOS, SURFACE_WEB, SURFACE_DESKTOP } from '@/constants/surface';
 
 type Surface = typeof SURFACE_WEB | typeof SURFACE_ANDROID | typeof SURFACE_IOS | typeof SURFACE_DESKTOP;
 
 export function getSurface(): Surface {
   const value = (import.meta.env.VITE_SURFACE as string | undefined) ?? SURFACE_WEB;
+  // One OTA bundle is shared by the two Capacitor shells.
+  if (value === 'mobile') {
+    const platform = Capacitor.getPlatform();
+    if (platform === SURFACE_ANDROID || platform === SURFACE_IOS) return platform;
+  }
   // NOTE: previously any unknown value silently coerced to 'web'. We now
   // recognize 'desktop' explicitly; everything else still falls back to web.
   if (value === SURFACE_IOS || value === SURFACE_ANDROID || value === SURFACE_DESKTOP) {
@@ -104,6 +110,10 @@ export function isPlayBuild(): boolean {
   return import.meta.env.VITE_PLAY_BUILD === 'true';
 }
 
+// Vite can remove the dedicated route and Vuex loader from packaged clients.
+export const INCLUDES_GROK_VIDEO = (import.meta.env.VITE_SURFACE || SURFACE_WEB) === SURFACE_WEB;
+
 export function isCapabilityAvailableOnBuild(capability: string): boolean {
+  if (capability === 'grokvideo') return INCLUDES_GROK_VIDEO;
   return !(isPlayBuild() && capability === 'nanobanana');
 }
