@@ -13,7 +13,6 @@ vi.mock('@/operators/skill', () => ({
   skillMarketplaceOperator: { list: api.externalList, install: api.externalInstall }
 }));
 vi.mock('@/i18n', () => ({ default: { global: { t: (key: string) => key, locale: 'en' } } }));
-vi.mock('@/utils/skills/surfaceGate', () => ({ isSurfaceSupported: () => true }));
 vi.mock('@/components/common/VueMarkdown.vue', () => ({ default: { template: '<div />' } }));
 vi.mock('@acedatacloud/core/components', () => ({
   MetaTag: { template: '<span><slot /></span>' },

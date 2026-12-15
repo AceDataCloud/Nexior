@@ -76,7 +76,7 @@ jobs:
           # native already has to be built with the flag on — see
           # docs/MOBILE_RELEASE.md §5.)
           VITE_LIVE_UPDATE_ENABLED: 'true'
-        run: npm run build
+        run: npm run build:mobile-ota
 
       - name: Zip dist/
         id: zip

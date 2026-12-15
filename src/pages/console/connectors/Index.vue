@@ -650,6 +650,7 @@
 </template>
 
 <script lang="ts">
+import { INCLUDES_GROK_VIDEO } from '@/utils/surface';
 import { MetaTag, StatusBadge } from '@acedatacloud/core/components';
 import { defineComponent } from 'vue';
 import {
@@ -1244,7 +1245,16 @@ export default defineComponent({
     selectedMcpTools(): IConnectionTool[] | null {
       const conn = this.selectedItem?.connection;
       if (!conn || conn.execution_type !== 'remote_mcp') return null;
-      return this.mcpToolsByConnection[conn.id] || null;
+      const tools = this.mcpToolsByConnection[conn.id];
+      if (!tools) return null;
+      if (
+        !INCLUDES_GROK_VIDEO &&
+        (conn.connector_identifier === 'acedatacloud/grok' ||
+          /^https:\/\/grok\.mcp\.acedata\.cloud(?:[/:?#]|$)/i.test(conn.server_url || ''))
+      ) {
+        return tools.filter((tool) => tool.name === 'grok_chat_completions');
+      }
+      return tools;
     },
     selectedMcpToolsLoading(): boolean {
       const conn = this.selectedItem?.connection;

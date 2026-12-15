@@ -37,7 +37,13 @@ def main():
 
     def api(method, path, **kwargs):
         response = session.request(method, base + path, timeout=60, **kwargs)
-        response.raise_for_status()
+        if not response.ok:
+            try:
+                error = response.json().get("error", {})
+            except ValueError:
+                error = {}
+            message = " ".join(str(error.get("message", response.reason)).split())[:500]
+            raise RuntimeError(f"Google Play {method} {path}: HTTP {response.status_code}: {message}")
         return response.json() if response.content else {}
 
     edit = api("POST", "/edits", json={})["id"]

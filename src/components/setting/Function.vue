@@ -54,6 +54,7 @@ import { EditIcon } from '@acedatacloud/core/icons/components';
 import SectionNotice from '@/components/setting/SectionNotice.vue';
 import CapabilityOverrideDialog from '@/components/setting/CapabilityOverrideDialog.vue';
 import { siteCapabilityOverrideOperator, siteOperator } from '@/operators';
+import { isCapabilityAvailableOnBuild } from '@/utils/surface';
 import { CAPABILITY_ICONS, CAPABILITY_KEYS, type CapabilityKey } from '@/constants/capabilities';
 import { CHAT_MODEL_GROUPS } from '@/constants/chat';
 import type { IChatModelGroup, ISite, ISiteCapabilityOverride } from '@/models';
@@ -84,7 +85,7 @@ export default defineComponent({
       return this.$store.getters.site || { features: {} };
     },
     featureKeys(): CapabilityKey[] {
-      return [...CAPABILITY_KEYS];
+      return CAPABILITY_KEYS.filter(isCapabilityAvailableOnBuild);
     },
     editingModelGroup(): IChatModelGroup | null {
       return CHAT_MODEL_GROUPS.find((group) => group.name === this.editingCapability) ?? null;

@@ -15,6 +15,7 @@
     "build:web": "cross-env VITE_SURFACE=web vue-tsc -b && vite build && node scripts/build-studio-examples.mjs",
     "build:android": "cross-env VITE_SURFACE=android vite build",
     "build:ios": "cross-env VITE_SURFACE=ios vite build",
+    "build:mobile-ota": "cross-env VITE_SURFACE=mobile vite build",
     "pack:android": "npm run build:android && npx cap copy android",
     "pack:ios": "npm run build:ios && npx cap copy ios",
     "build:electron": "cross-env VITE_SURFACE=desktop vue-tsc -b && cross-env VITE_SURFACE=desktop vite build",

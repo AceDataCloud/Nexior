@@ -46,7 +46,7 @@ const moduleLoaders: Record<string, () => Promise<{ default: AnyVuexModule }>> =
   seedream: () => import('./seedream'),
   qwenimage: () => import('./qwenimage'),
   seedance: () => import('./seedance'),
-  grokvideo: () => import('./grokvideo'),
+  ...((import.meta.env.VITE_SURFACE || 'web') === 'web' ? { grokvideo: () => import('./grokvideo') } : {}),
   omni: () => import('./omni'),
   serp: () => import('./serp'),
   wan: () => import('./wan'),

@@ -58,6 +58,7 @@ jobs:
       target-code: ${{ steps.ver.outputs.code }}
       ios-ok: ${{ steps.ios.outputs.ios_ok }}
       ios-reason: ${{ steps.ios.outputs.ios_reason }}
+      ios-error: ${{ steps.ios.outputs.ios_error }}
       android-ok: ${{ steps.android.outputs.android_ok }}
       android-reason: ${{ steps.android.outputs.android_reason }}
     steps:
@@ -84,6 +85,7 @@ jobs:
 
       - name: iOS review-state gate
         id: ios
+        if: github.event_name == 'schedule' || inputs.platforms != 'android'
         env:
           ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
@@ -95,7 +97,7 @@ jobs:
           python <<'PY'
           import base64, os, sys, time, requests, jwt
 
-          def write(ok, reason):
+          def write(ok, reason, *, error=False):
               # Single line, no shell metacharacters: this value is later
               # interpolated into echo steps, so keep it injection-safe.
               reason = ' '.join(str(reason).split())
@@ -103,6 +105,7 @@ jobs:
               with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
                   f.write(f"ios_ok={'true' if ok else 'false'}\n")
                   f.write(f"ios_reason={reason}\n")
+                  f.write(f"ios_error={str(error).lower()}\n")
               print(f"::notice::iOS gate -> ok={ok}: {reason}")
               sys.exit(0)
 
@@ -145,7 +148,7 @@ jobs:
               apps.raise_for_status()
               data = apps.json().get('data') or []
               if not data:
-                  write(False, f"no App Store Connect app for {os.environ['BUNDLE_ID']}")
+                  write(False, f"no App Store Connect app for {os.environ['BUNDLE_ID']}", error=True)
               app_id = data[0]['id']
 
               r = requests.get(
@@ -171,7 +174,14 @@ jobs:
                   write(False, f'package.json code {target} not newer than live {live_code} — nothing to ship')
               write(True, f'clean (live={live_code}, target={target})')
           except Exception as e:
-              write(False, f'gate check failed ({e!r}) — failing closed')
+              detail = str(e)
+              if isinstance(e, requests.HTTPError):
+                  try:
+                      error = e.response.json()["errors"][0]
+                      detail = f"{e.response.status_code} {error.get('code')}: {error.get('detail') or error.get('title')}"
+                  except (ValueError, KeyError, IndexError, TypeError):
+                      pass
+              write(False, f'Apple review check failed: {detail}', error=True)
           PY
 
       - name: Delegate Android review check to the shared release workflow
@@ -224,15 +234,18 @@ jobs:
           ANDROID_REASON: ${{ needs.android.outputs.reason || needs.gate.outputs.android-reason }}
           IOS_OK: ${{ needs.gate.outputs.ios-ok }}
           ANDROID_OK: ${{ needs.android.outputs.submitted }}
+          IOS_ERROR: ${{ needs.gate.outputs.ios-error }}
           IOS_RESULT: ${{ needs.ios.result }}
           ANDROID_RESULT: ${{ needs.android.result }}
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
         run: |
           badge() {  # $1=gate-ok  $2=job-result
-            if [ "$1" = "true" ] && [ "$2" = "success" ]; then echo "✅ dispatched";
+            if [ "$2" = "failure" ]; then echo "❌ failed";
+            elif [ "$1" = "true" ] && [ "$2" = "success" ]; then echo "✅ dispatched";
             elif [ "$1" = "true" ]; then echo "🧪 gate-ok (not dispatched)";
             else echo "⏭️ skipped"; fi
           }
+          if [ "$IOS_ERROR" = "true" ]; then IOS_RESULT=failure; fi
           {
             echo "### Auto Production Mobile — v$VERSION"
             [ "$DRY_RUN" = "true" ] && echo "_dry-run: gate evaluated, nothing dispatched._"
@@ -242,3 +255,4 @@ jobs:
             echo "| iOS      | $(badge "$IOS_OK" "$IOS_RESULT") | $IOS_REASON |"
             echo "| Android  | $(badge "$ANDROID_OK" "$ANDROID_RESULT") | $ANDROID_REASON |"
           } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$IOS_ERROR" = "true" ]; then exit 1; fi

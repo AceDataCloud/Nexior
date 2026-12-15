@@ -24,6 +24,8 @@
  * override is `baseURL`, which points at AuthBackend instead of
  * PlatformBackend for this single endpoint.
  */
+import { INCLUDES_GROK_VIDEO } from '@/utils/surface';
+import { t } from '@/i18n';
 import { httpClient } from '@/operators/common';
 import { getBaseUrlAuth } from '@/utils/baseUrl';
 import { getConnectorSiteOrigin } from '@/utils/authHandoff';
@@ -133,7 +135,10 @@ export async function getCatalogItem(catalogId: string): Promise<IConnectorCatal
       const response: AxiosResponse<IConnectorCatalogSummary> = await httpClient.get(`/connectors/${catalogId}/`, {
         baseURL: `${getBaseUrlAuth()}/api/v1`
       });
-      const item = response.data;
+      const item =
+        !INCLUDES_GROK_VIDEO && response.data.identifier === 'acedatacloud/grok'
+          ? { ...response.data, short_description: t('intro.model.grok') }
+          : response.data;
       cache.set(catalogId, item);
       return item;
     } catch (error) {

@@ -25,7 +25,7 @@ export const I18N_SCOPES = [
   'seedream',
   'qwenimage',
   'seedance',
-  'grokvideo',
+  ...((import.meta.env.VITE_SURFACE || 'web') === 'web' ? ['grokvideo'] : []),
   'omni',
   'hailuo',
   'minimax',

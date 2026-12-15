@@ -121,9 +121,7 @@ const FEATURE_ROUTE_PRIORITY: Array<[string, string]> = [
   ['kimi', ROUTE_KIMI_CONVERSATION_NEW],
   ['mimo', ROUTE_MIMO_CONVERSATION_NEW],
   ['midjourney', ROUTE_MIDJOURNEY_INDEX],
-  ...(isCapabilityAvailableOnBuild('nanobanana')
-    ? ([['nanobanana', ROUTE_NANOBANANA_INDEX]] as Array<[string, string]>)
-    : []),
+  ['nanobanana', ROUTE_NANOBANANA_INDEX],
   ['flux', ROUTE_FLUX_INDEX],
   ['seedream', ROUTE_SEEDREAM_INDEX],
   ['qwenimage', ROUTE_QWENIMAGE_INDEX],
@@ -153,7 +151,7 @@ const FEATURE_ROUTE_PRIORITY: Array<[string, string]> = [
 export const getDefaultRoute = (): { name: string } => {
   const features = (store.state.site?.features ?? {}) as Record<string, { enabled?: boolean } | undefined>;
   for (const [key, name] of FEATURE_ROUTE_PRIORITY) {
-    if (features[key]?.enabled) {
+    if (features[key]?.enabled && isCapabilityAvailableOnBuild(key)) {
       // IMPORTANT: must return { name } — returning a bare string makes
       // vue-router treat it as a *path*, which would navigate to e.g.
       // /chatgpt-conversation-new (the route name) instead of the actual
@@ -200,7 +198,8 @@ export const routes = [
   seedream,
   qwenimage,
   seedance,
-  grokvideo,
+  // Keep the build condition inline so Vite omits the lazy page from native bundles.
+  ...((import.meta.env.VITE_SURFACE || 'web') === 'web' ? [grokvideo] : []),
   omni,
   serp,
   wan,

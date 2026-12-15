@@ -19,7 +19,10 @@ export const i18n = createI18n({
 
 export const getLocale = getProductLocale;
 
-const messageLoaders = import.meta.glob('./**/*.json');
+const messageLoaders = {
+  ...import.meta.glob(['./**/*.json', '!./**/grokvideo.json']),
+  ...((import.meta.env.VITE_SURFACE || 'web') === 'web' ? import.meta.glob('./**/grokvideo.json') : {})
+};
 
 export const loadLocaleResource = async (name: string, locale: string) => {
   console.debug('loadLocaleResource', name, locale);

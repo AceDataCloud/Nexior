@@ -205,6 +205,7 @@
 import { ConfirmIcon, ExternalLinkIcon, GlobeIcon, MagicIcon, NextIcon } from '@acedatacloud/core/icons/components';
 import { defineComponent } from 'vue';
 import { ElButton } from 'element-plus';
+import { isCapabilityAvailableOnBuild } from '@/utils/surface';
 import { CAPABILITY_ICONS, CAPABILITY_KEYS, type CapabilityKey } from '@/constants/capabilities';
 import { getDefaultRoute } from '@/router';
 import { isMainOfficial, isReferralEntryVisible } from '@/utils';
@@ -395,7 +396,7 @@ export default defineComponent({
       return this.site?.origin === 'studio.acedata.cloud' || isMainOfficial() || isOfficialPreview;
     },
     capabilityCount(): number {
-      return this.site?.id ? this.capabilityCards.length : CAPABILITY_KEYS.length;
+      return this.site?.id ? this.capabilityCards.length : CAPABILITY_KEYS.filter(isCapabilityAvailableOnBuild).length;
     },
     isChineseLocale(): boolean {
       return String(this.$i18n.locale).toLowerCase() === 'zh-cn';
@@ -422,7 +423,9 @@ export default defineComponent({
       const availableKeys = this.isMainSite
         ? CAPABILITY_KEYS
         : CAPABILITY_KEYS.filter((key) => this.enabledFeatures[key]?.enabled);
-      const keys = availableKeys.filter((key) => !HOMEPAGE_EXCLUDED_CAPABILITIES.has(key));
+      const keys = availableKeys.filter(
+        (key) => isCapabilityAvailableOnBuild(key) && !HOMEPAGE_EXCLUDED_CAPABILITIES.has(key)
+      );
       return keys.map((key) => ({
         key,
         label: this.$t(`site.field.features${key.charAt(0).toUpperCase()}${key.slice(1)}`),
