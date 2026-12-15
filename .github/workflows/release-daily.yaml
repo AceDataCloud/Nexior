@@ -73,6 +73,7 @@ jobs:
       - name: Publish aggregated package version
         env:
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NEXIOR_NPM_PUBLISH_RECEIPT: ${{ runner.temp }}/nexior-published-package.json
         run: |
           set -euo pipefail
           git ls-remote --tags --refs origin 'refs/tags/@acedatacloud/nexior_v*' \
@@ -105,13 +106,13 @@ jobs:
           ')
 
           # A new tag pushed during this successful publish can precede npm's
-          # cached latest pointer. Verify its immutable public package before
+          # cached latest pointer. Verify its publisher receipt or immutable tarball before
           # assembling it. Pre-existing tags still require latest reconciliation.
           CONFIRMED_PUBLISH=false
           if node -e "process.exit(require('semver').gt(process.argv[1], process.argv[2]) ? 0 : 1)" "$LATEST_TAG_VERSION" "$NPM_LATEST" && \
-              bash scripts/verify_published_tag.sh "$PKG" "$LATEST_TAG_VERSION" "$RUNNER_TEMP/nexior-existing-tags"; then
+              bash scripts/verify_published_tag.sh "$PKG" "$LATEST_TAG_VERSION" "$RUNNER_TEMP/nexior-existing-tags" "$RUNNER_TEMP/nexior-published-package.json"; then
             CONFIRMED_PUBLISH=true
-            echo "::notice::Verified the new tag's public npm tarball at $LATEST_TAG_VERSION (latest reports $NPM_LATEST)."
+            echo "::notice::Verified the new npm publication at $LATEST_TAG_VERSION (latest reports $NPM_LATEST)."
           fi
 
           for ATTEMPT in $(seq 1 30); do
