@@ -7,7 +7,7 @@
  * (`@/utils/surface`) rather than re-sniffing the userAgent.
  */
 
-import { INCLUDES_GROK_VIDEO, getDesktopOS, isAndroid, isDesktop, isIOS, isWeb } from '../surface';
+import { getDesktopOS, isAndroid, isDesktop, isIOS, isWeb } from '../surface';
 
 /** Surface tokens the current runtime satisfies. */
 export function currentSurfaceTokens(): Set<string> {
@@ -49,8 +49,4 @@ export function isSurfaceSupported(surfaces: string[]): boolean {
   if (!known.length) return true;
   const current = currentSurfaceTokens();
   return known.some((s) => current.has(s));
-}
-
-export function isStudioSkillAvailable(slug: string): boolean {
-  return INCLUDES_GROK_VIDEO || !['grok-video', 'acedatacloud/grok-video'].includes(slug.toLowerCase());
 }

@@ -1,8 +1,6 @@
 import { AxiosResponse } from 'axios';
 import { httpClient } from './common';
 import { getBaseUrlAuth } from '@/utils/baseUrl';
-import { INCLUDES_GROK_VIDEO } from '@/utils/surface';
-import { t } from '@/i18n';
 import { getConnectorSiteOrigin } from '@/utils/authHandoff';
 import type { IBrowserDevice } from '@/models/browserDevice';
 
@@ -429,17 +427,6 @@ function withSiteOrigin<T extends { site_origin?: string }>(payload: T): T {
   return siteOrigin && !payload.site_origin ? { ...payload, site_origin: siteOrigin } : payload;
 }
 
-function presentConnector(item: IConnectorCatalogItem): IConnectorCatalogItem {
-  if (INCLUDES_GROK_VIDEO || item.identifier !== 'acedatacloud/grok') return item;
-  return {
-    ...item,
-    short_description: t('intro.model.grok'),
-    description: '',
-    tags: (item.tags || []).filter((tag) => tag !== 'video'),
-    suggestions: (item.suggestions || []).filter((suggestion) => suggestion.id === 'grok-chat')
-  };
-}
-
 class ConnectionOperator {
   key = 'connections';
 
@@ -506,16 +493,11 @@ class ConnectionOperator {
   // removed in Stage 3, so callers MUST hit `/connectors/` directly).
 
   async listCatalog(query: IConnectorCatalogListQuery = {}): Promise<AxiosResponse<IConnectorCatalogListResponse>> {
-    const response = await httpClient.get<IConnectorCatalogListResponse>('/connectors/', {
-      ...authApi(),
-      params: query
-    });
-    return { ...response, data: { ...response.data, items: response.data.items.map(presentConnector) } };
+    return httpClient.get(`/connectors/`, { ...authApi(), params: query });
   }
 
   async getCatalogItem(id: string): Promise<AxiosResponse<IConnectorCatalogItem>> {
-    const response = await httpClient.get<IConnectorCatalogItem>(`/connectors/${id}/`, authApi());
-    return { ...response, data: presentConnector(response.data) };
+    return httpClient.get(`/connectors/${id}/`, authApi());
   }
 
   async catalogCategories(): Promise<AxiosResponse<IConnectorCatalogCategoriesResponse>> {

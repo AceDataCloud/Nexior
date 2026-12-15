@@ -73,7 +73,11 @@ jobs:
       - name: Publish aggregated package version
         env:
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npm run release
+        run: |
+          set -euo pipefail
+          git ls-remote --tags --refs origin 'refs/tags/@acedatacloud/nexior_v*' \
+            | cut -f2 > "$RUNNER_TEMP/nexior-existing-tags"
+          npm run release
 
       - name: Reconcile latest tag and Release
         id: reconcile
@@ -100,7 +104,18 @@ jobs:
             process.stdout.write(versions.sort(semver.rcompare)[0])
           ')
 
+          # A new tag pushed during this successful publish can precede npm's
+          # cached latest pointer. Verify its immutable public package before
+          # assembling it. Pre-existing tags still require latest reconciliation.
+          CONFIRMED_PUBLISH=false
+          if node -e "process.exit(require('semver').gt(process.argv[1], process.argv[2]) ? 0 : 1)" "$LATEST_TAG_VERSION" "$NPM_LATEST" && \
+              bash scripts/verify_published_tag.sh "$PKG" "$LATEST_TAG_VERSION" "$RUNNER_TEMP/nexior-existing-tags"; then
+            CONFIRMED_PUBLISH=true
+            echo "::notice::Verified the new tag's public npm tarball at $LATEST_TAG_VERSION (latest reports $NPM_LATEST)."
+          fi
+
           for ATTEMPT in $(seq 1 30); do
+            [ "$CONFIRMED_PUBLISH" = false ] || break
             TAG_AHEAD=$(node -e "const s=require('semver'); console.log(s.gt(process.argv[1], process.argv[2]) ? '1' : '0')" "$LATEST_TAG_VERSION" "$NPM_LATEST")
             [ "$TAG_AHEAD" = "1" ] || break
             echo "::notice::Waiting for npm latest to reach $LATEST_TAG_VERSION ($ATTEMPT/30)."
@@ -108,7 +123,7 @@ jobs:
             NPM_LATEST=$(read_latest)
           done
 
-          if [ "$LATEST_TAG_VERSION" != "$NPM_LATEST" ]; then
+          if [ "$CONFIRMED_PUBLISH" = false ] && [ "$LATEST_TAG_VERSION" != "$NPM_LATEST" ]; then
             HIGHER=$(node -e "const s=require('semver'); console.log(s.gt(process.argv[1], process.argv[2]) ? '1' : '0')" "$NPM_LATEST" "$LATEST_TAG_VERSION")
             if [ "$HIGHER" != "1" ]; then
               echo "::error::Latest Git tag ($LATEST_TAG_VERSION) is ahead of npm latest ($NPM_LATEST)."
