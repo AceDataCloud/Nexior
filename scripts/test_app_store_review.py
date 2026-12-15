@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import Mock, patch
 
-from scripts.app_store_review import submit_for_review
+from scripts.app_store_review import check, submit_for_review
 
 
 def response(data=None, status=200, **extra):
@@ -15,6 +15,14 @@ def item(version):
 
 
 class ReviewTest(unittest.TestCase):
+    def test_apple_validation_reports_nested_missing_metadata(self):
+        rejected = response({}, 409)
+        rejected.json.return_value = {"errors": [{"code": "STATE_ERROR", "detail": "Cannot review",
+            "meta": {"associatedErrors": {"/v1/ageRatingDeclarations/ref": [
+                {"code": "ATTRIBUTE.REQUIRED", "detail": "Provide the missing age rating answer"}]}}}]}
+        with self.assertRaisesRegex(RuntimeError, "Provide the missing age rating answer"):
+            check(rejected)
+
     def test_prefers_existing_target_across_pages_over_empty_or_unrelated_drafts(self):
         session = Mock()
         session.get.side_effect = [

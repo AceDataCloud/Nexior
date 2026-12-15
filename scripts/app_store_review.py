@@ -6,7 +6,18 @@ ROOT = "https://api.appstoreconnect.apple.com/v1"
 
 def check(response):
     if not response.ok:
-        raise RuntimeError(f"App Store Connect {response.status_code}: {response.text[:600]}")
+        try:
+            errors = response.json().get("errors", [])
+        except ValueError:
+            errors = []
+        messages = []
+        for error in errors:
+            messages.append(f"{error.get('code')}: {error.get('detail') or error.get('title')}")
+            for resource, causes in (error.get("meta") or {}).get("associatedErrors", {}).items():
+                for cause in causes:
+                    messages.append(f"{resource} {cause.get('code')}: {cause.get('detail') or cause.get('title')}")
+        detail = " | ".join(messages) or response.text[:600]
+        raise RuntimeError(f"App Store Connect {response.status_code}: {detail[:4000]}")
     return response.json() if response.content else {}
 
 
