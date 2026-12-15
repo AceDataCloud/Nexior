@@ -101,7 +101,7 @@ jobs:
           fi
           python3 -m pip install --quiet 'pyjwt[crypto]==2.10.1' requests
           python3 <<'PY'
-          import base64, os, time, requests, jwt
+          import base64, os, sys, time, requests, jwt
           try:
               now = int(time.time())
               key_pem = base64.b64decode(os.environ['ASC_KEY_BASE64']).decode()
@@ -140,6 +140,8 @@ jobs:
                       print(f"Build {build_num} not yet uploaded — proceeding.")
                       should = 'true'
           except Exception as e:
+              if isinstance(e, requests.HTTPError) and e.response.status_code in {401, 403}:
+                  sys.exit(f"App Store Connect denied TestFlight access: {e.response.text[:400]}")
               print(f"::warning::TestFlight preflight check failed ({e!r}) — letting build proceed.")
               should = 'true'
           with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
@@ -335,6 +337,10 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
       - name: Set up Python
         uses: actions/setup-python@v6
         with:
@@ -422,8 +428,7 @@ jobs:
               time.sleep(30)
 
           if not build_id:
-              print('::warning::Timed out waiting for build to become VALID. Subsequent steps will skip.')
-              sys.exit(0)
+              sys.exit('Timed out waiting for a VALID TestFlight build for distribution.')
 
           out = os.environ['GITHUB_OUTPUT']
           with open(out, 'a') as fh:
@@ -619,7 +624,6 @@ jobs:
 
       - name: Submit build for App Store review
         if: ${{ steps.tf_wait.outputs.build-id != '' && (inputs.auto_submit_review || github.event_name == 'push') }}
-        continue-on-error: true
         env:
           ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
@@ -627,12 +631,6 @@ jobs:
           APP_ID: ${{ steps.tf_wait.outputs.app-id }}
           BUILD_ID: ${{ steps.tf_wait.outputs.build-id }}
           VERSION_NAME: ${{ needs.preflight.outputs.version-name }}
-        # Reuses any in-flight editable App Store version that matches our
-        # versionString (or creates one), attaches the new build, then files a
-        # review submission via the modern reviewSubmissions API. continue-on-error
-        # because review submission can fail for legitimate reasons (missing
-        # screenshots, no localized release notes, etc.) and we don't want
-        # those to fail the whole workflow — they require manual fixup.
         run: |
           python <<'PY'
           import base64, os, sys, time, requests, jwt
@@ -658,24 +656,8 @@ jobs:
               sys.exit(0)
 
           def die_hard(msg):
-              # Visible red step (the step is continue-on-error, so the job still
-              # proceeds) — used for real submit-path failures so a broken App
-              # Store submit can never masquerade as green again.
               print(f'::error::{msg}')
               sys.exit(1)
-
-          def all_pages(url, params):
-              out = []
-              while url:
-                  r = requests.get(url, params=params, headers=H(), timeout=30)
-                  if r.status_code != 200:
-                      print(f'::warning::List failed ({r.status_code}) for {url}: {r.text[:200]}')
-                      break
-                  j = r.json()
-                  out.extend(j.get('data') or [])
-                  url = (j.get('links') or {}).get('next')
-                  params = None
-              return out
 
           # 1) Find the single in-progress (editable) iOS App Store version.
           # Apple allows only ONE editable version at a time, so we must NOT
@@ -823,128 +805,8 @@ jobs:
               print(f'::warning::Could not list version localizations: '
                     f'{lr.status_code} {lr.text[:200]}')
 
-          # 2.6) Delete ONLY empty stale drafts (READY_FOR_REVIEW with zero
-          # items). The prior bug created empty drafts that block every new
-          # submit with 409; but a draft that already HAS items may be a
-          # legitimate manual/in-progress submission we must never destroy.
-          # Paginate so a large backlog is fully cleared.
-          drafts = all_pages(
-              'https://api.appstoreconnect.apple.com/v1/reviewSubmissions',
-              [('filter[app]', app_id), ('filter[platform]', 'IOS'),
-               ('filter[state]', 'READY_FOR_REVIEW'), ('include', 'items'),
-               ('limit', 200)],
-          )
-          for s in drafts:
-              rel_items = ((s.get('relationships') or {}).get('items') or {}).get('data') or []
-              if rel_items:
-                  print(f"Keeping draft {s['id']} — has {len(rel_items)} item(s).")
-                  continue
-              ds = requests.delete(
-                  f"https://api.appstoreconnect.apple.com/v1/reviewSubmissions/{s['id']}",
-                  headers=H(), timeout=30,
-              )
-              print(f"Removed empty stale draft {s['id']} -> {ds.status_code}")
-
-          # 3) Open a review submission for this app (one open submission per app/platform).
-          sub_payload = {
-              'data': {
-                  'type': 'reviewSubmissions',
-                  'attributes': {'platform': 'IOS'},
-                  'relationships': {'app': {'data': {'type': 'apps', 'id': app_id}}},
-              }
-          }
-          sr = requests.post(
-              'https://api.appstoreconnect.apple.com/v1/reviewSubmissions',
-              json=sub_payload, headers=H(), timeout=30,
-          )
-          if sr.status_code == 409:
-              # An open submission already exists; find it. Apple's API expects
-              # repeated filter[state] params, not a single comma-joined value.
-              ex = requests.get(
-                  'https://api.appstoreconnect.apple.com/v1/reviewSubmissions',
-                  params=[
-                      ('filter[app]', app_id),
-                      ('filter[platform]', 'IOS'),
-                      ('filter[state]', 'READY_FOR_REVIEW'),
-                      ('filter[state]', 'WAITING_FOR_REVIEW'),
-                      ('filter[state]', 'IN_REVIEW'),
-                      ('filter[state]', 'UNRESOLVED_ISSUES'),
-                      ('filter[state]', 'COMPLETING'),
-                  ],
-                  headers=H(), timeout=30,
-              )
-              if ex.status_code != 200 or not (ex.json().get('data') or []):
-                  die_hard(f'Review submission exists but cannot list it: {ex.status_code} {ex.text[:400]}')
-              submission_id = ex.json()['data'][0]['id']
-              print(f'Reusing existing review submission {submission_id}.')
-          elif sr.status_code in (200, 201):
-              submission_id = sr.json()['data']['id']
-              print(f'::notice::Created review submission {submission_id}.')
-          else:
-              die_hard(f'Failed to create review submission: {sr.status_code} {sr.text[:400]}')
-
-          # 4) Add our App Store version as a submission item.
-          item_payload = {
-              'data': {
-                  'type': 'reviewSubmissionItems',
-                  'relationships': {
-                      'reviewSubmission': {'data': {'type': 'reviewSubmissions', 'id': submission_id}},
-                      'appStoreVersion': {'data': {'type': 'appStoreVersions', 'id': version_id}},
-                  },
-              }
-          }
-          it = requests.post(
-              'https://api.appstoreconnect.apple.com/v1/reviewSubmissionItems',
-              json=item_payload, headers=H(), timeout=30,
-          )
-          if it.status_code == 409:
-              print(f'Version {version_id} already in submission. Skipped.')
-          elif it.status_code not in (200, 201):
-              die_hard(f'Failed to add submission item: {it.status_code} {it.text[:400]}')
-          else:
-              print(f'::notice::Added version {version_id} to submission {submission_id}.')
-
-          # 5) Submit.
-          fin = requests.patch(
-              f'https://api.appstoreconnect.apple.com/v1/reviewSubmissions/{submission_id}',
-              json={'data': {'type': 'reviewSubmissions', 'id': submission_id, 'attributes': {'submitted': True}}},
-              headers=H(), timeout=30,
-          )
-          if fin.status_code >= 400:
-              die_hard(f'Failed to submit for review: {fin.status_code} {fin.text[:400]}')
-
-          # 6) Verify the submission actually left READY_FOR_REVIEW. The submit
-          # PATCH above (2xx) is the authority; this is a best-effort confirm.
-          # State transition is eventually consistent, so poll a few times and
-          # treat a transient/unknown read as neutral — only warn if it is still
-          # DEFINITIVELY READY_FOR_REVIEW (missing metadata/screenshots froze
-          # past releases silently).
-          submitted_states = {
-              'WAITING_FOR_REVIEW', 'IN_REVIEW', 'UNRESOLVED_ISSUES', 'COMPLETING',
-          }
-          final_state = None
-          for attempt in range(3):
-              chk = requests.get(
-                  f'https://api.appstoreconnect.apple.com/v1/reviewSubmissions/{submission_id}',
-                  headers=H(), timeout=30,
-              )
-              if chk.status_code == 200:
-                  final_state = (chk.json().get('data', {}).get('attributes', {}) or {}).get('state')
-                  if final_state in submitted_states:
-                      break
-              if attempt < 2:
-                  time.sleep(5)
-          if final_state == 'READY_FOR_REVIEW':
-              # Hard-fail (visible red step) instead of a swallowed warning. A
-              # silent "still READY_FOR_REVIEW" is exactly how iOS releases froze
-              # unnoticed for days. continue-on-error keeps TestFlight intact.
-              print(f'::error::Review submission {submission_id} did NOT enter review '
-                    f'(still READY_FOR_REVIEW) — App Store submit FAILED. Check required '
-                    f'metadata (release notes / screenshots / age-rating) in App Store Connect.')
-              sys.exit(1)
-          elif final_state in submitted_states:
-              print(f'::notice::Submitted review {submission_id} — state now {final_state}.')
-          else:
-              print(f'::notice::Submitted review {submission_id} '
-                    f'(post-submit state unconfirmed: {final_state}).')
+          from scripts.app_store_review import submit_for_review
+          with requests.Session() as session:
+              session.headers.update(H())
+              submit_for_review(session, app_id, version_id)
           PY

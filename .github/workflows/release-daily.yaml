@@ -82,7 +82,14 @@ jobs:
         run: |
           set -euo pipefail
           PKG=$(node -p "require('./package.json').name")
-          NPM_LATEST=$(npm view "$PKG" version --prefer-online)
+          # Read the public dist-tag endpoint itself. npm view reads a cached
+          # package manifest that can still contain yesterday's dist-tags.
+          registry_url="https://registry.npmjs.org/-/package/${PKG/\//%2F}/dist-tags"
+          read_latest() {
+            curl --fail --silent --show-error --retry 2 --max-time 15 \
+              "$registry_url?release_check=$(date +%s)" | jq -er '.latest | strings | select(length > 0)'
+          }
+          NPM_LATEST=$(read_latest)
           TAGS=$(git ls-remote --tags --refs origin 'refs/tags/@acedatacloud/nexior_v*' \
             | sed 's#.*refs/tags/@acedatacloud/nexior_v##')
           LATEST_TAG_VERSION=$(printf '%s\n' "$TAGS" | node -e '
@@ -93,15 +100,12 @@ jobs:
             process.stdout.write(versions.sort(semver.rcompare)[0])
           ')
 
-          # The baseline query immediately before publishing caches npm metadata.
-          # Revalidate it and allow bounded registry propagation before comparing
-          # the newly pushed tag with the public dist-tag.
-          for ATTEMPT in $(seq 1 12); do
+          for ATTEMPT in $(seq 1 30); do
             TAG_AHEAD=$(node -e "const s=require('semver'); console.log(s.gt(process.argv[1], process.argv[2]) ? '1' : '0')" "$LATEST_TAG_VERSION" "$NPM_LATEST")
             [ "$TAG_AHEAD" = "1" ] || break
-            echo "::notice::Waiting for npm latest to reach $LATEST_TAG_VERSION ($ATTEMPT/12)."
-            sleep 5
-            NPM_LATEST=$(npm view "$PKG" version --prefer-online)
+            echo "::notice::Waiting for npm latest to reach $LATEST_TAG_VERSION ($ATTEMPT/30)."
+            sleep 10
+            NPM_LATEST=$(read_latest)
           done
 
           if [ "$LATEST_TAG_VERSION" != "$NPM_LATEST" ]; then
