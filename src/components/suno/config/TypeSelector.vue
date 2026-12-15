@@ -44,9 +44,9 @@ export default defineComponent({
   },
   data() {
     return {
-      options: SUNO_MODELS.map((value, index) => ({
+      options: SUNO_MODELS.map(({ value, description }) => ({
         value,
-        desc: this.$t(['suno.model.v6desc', 'suno.model.v6wilddesc', 'suno.model.v6minidesc'][index])
+        desc: this.$t(description)
       }))
     };
   },

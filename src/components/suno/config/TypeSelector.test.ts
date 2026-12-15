@@ -25,18 +25,24 @@ const mountSelector = (model = '') => {
 };
 
 describe('suno/config/TypeSelector', () => {
-  it('offers only the three v6 models', () => {
+  it('offers the active V6 and V6.1 models', () => {
     const { wrapper } = mountSelector('chirp-v6');
     const options = (wrapper.vm as unknown as { options: Array<{ value: string }> }).options;
 
-    expect(options.map((option) => option.value)).toEqual(['chirp-v6', 'chirp-v6-wild', 'chirp-v6-mini']);
+    expect(options.map((option) => option.value)).toEqual([
+      'chirp-v6',
+      'chirp-v6.1',
+      'chirp-v6.1-wild',
+      'chirp-v6-wild',
+      'chirp-v6-mini'
+    ]);
   });
 
   it('displays the public model identifiers in the picker', () => {
     const { wrapper } = mountSelector('chirp-v6');
     const options = wrapper.findAllComponents({ name: 'ElOption' });
 
-    expect(options).toHaveLength(3);
+    expect(options).toHaveLength(5);
     expect(options.map((option) => option.props('label'))).toEqual(options.map((option) => option.props('value')));
   });
 
