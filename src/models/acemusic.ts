@@ -26,6 +26,7 @@ export interface IAcemusicConfig {
   audio_id?: string;
   mashup_audio_ids?: string[];
   audio_influence?: number;
+  style_influence?: number;
   model: AcemusicModel;
   custom: boolean;
   prompt?: string;

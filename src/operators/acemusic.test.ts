@@ -112,6 +112,13 @@ describe('ACE Music API contract', () => {
     expect(mashup).not.toHaveProperty('audio_id');
     expect(mashup.audio_influence).toBe(72);
     expect(isAcemusicRequestValid(mashup)).toBe(true);
+    expect(isAcemusicRequestValid({ ...mashup, mashup_audio_ids: ['a', 'b', 'c'] })).toBe(true);
+    expect(isAcemusicRequestValid({ ...mashup, mashup_audio_ids: ['a', 'b', 'c', 'd'] })).toBe(false);
+    const draft = { model: 'acemusic-v1.1' as const, custom: true, style_influence: 45 };
+    expect(buildAcemusicAudioRequest(draft).style_influence).toBe(45);
+    expect(buildAcemusicAudioRequest({ ...draft, action: 'mashup' }).style_influence).toBe(45);
+    expect(buildAcemusicAudioRequest({ ...draft, model: 'acemusic-v1' })).not.toHaveProperty('style_influence');
+    expect(buildAcemusicAudioRequest({ ...draft, custom: false })).not.toHaveProperty('style_influence');
     expect(isAcemusicRequestValid({ ...mashup, mashup_audio_ids: ['one', 'one'] })).toBe(false);
     expect(isAcemusicRequestValid({ ...mashup, mashup_audio_ids: ['one'] })).toBe(false);
   });

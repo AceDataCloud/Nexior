@@ -24,6 +24,7 @@ export function buildAcemusicAudioRequest(config?: IAcemusicConfig): IAcemusicAu
       ...(config?.audio_id ? { audio_id: config.audio_id } : {}),
       async: true
     };
+  const styleInfluence = config?.style_influence !== undefined ? { style_influence: config.style_influence } : {};
   if (action === 'cover' || action === 'mashup')
     return {
       action,
@@ -33,6 +34,7 @@ export function buildAcemusicAudioRequest(config?: IAcemusicConfig): IAcemusicAu
       ...(config?.title?.trim() ? { title: config.title.trim() } : {}),
       ...(action === 'cover' ? { audio_id: config?.audio_id } : { mashup_audio_ids: config?.mashup_audio_ids || [] }),
       audio_influence: config?.audio_influence ?? 60,
+      ...styleInfluence,
       async: true
     };
   const common = {
@@ -42,7 +44,13 @@ export function buildAcemusicAudioRequest(config?: IAcemusicConfig): IAcemusicAu
     async: true as const
   };
   return common.custom
-    ? { ...common, lyric: config?.lyric?.trim(), title: config?.title?.trim(), style: config?.style?.trim() }
+    ? {
+        ...common,
+        lyric: config?.lyric?.trim(),
+        title: config?.title?.trim(),
+        style: config?.style?.trim(),
+        ...(common.model === 'acemusic-v1.1' ? styleInfluence : {})
+      }
     : {
         ...common,
         prompt: config?.prompt?.trim(),
@@ -65,7 +73,9 @@ export function isAcemusicRequestValid(request: IAcemusicAudioRequest): boolean 
       request.style &&
       (request.action === 'cover'
         ? request.audio_id
-        : request.mashup_audio_ids?.length === 2 && new Set(request.mashup_audio_ids).size === 2)
+        : request.mashup_audio_ids &&
+          [2, 3].includes(request.mashup_audio_ids.length) &&
+          new Set(request.mashup_audio_ids).size === request.mashup_audio_ids.length)
     );
   if (request.asset_id !== undefined || request.asset_type !== undefined) {
     return Boolean(
