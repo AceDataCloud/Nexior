@@ -1,8 +1,16 @@
 # Change Log - @acedatacloud/nexior
 
-<!-- This log was last generated on Tue, 15 Dec 2026 15:49:41 GMT and should not be manually modified. -->
+<!-- This log was last generated on Tue, 15 Dec 2026 16:13:31 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 3.395.1
+
+Tue, 15 Dec 2026 16:13:31 GMT
+
+### Patches
+
+- Keep the standalone Grok Video workbench web-only while preserving the general Studio chat connector and skills. (dev@acedata.cloud)
 
 ## 3.395.0
 
