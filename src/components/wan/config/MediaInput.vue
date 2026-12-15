@@ -6,21 +6,25 @@
     <el-input v-model="value" type="textarea" :rows="5" :placeholder="$t('wan.placeholder.media')" />
     <p class="text-xs mt-1 text-[var(--el-text-color-secondary)]">
       {{
-        happyWan
+        mediaTypes ||
+        (happyWan
           ? 'first_frame, last_frame, reference_image, reference_video, reference_audio'
-          : $t('wan.description.media')
+          : $t('wan.description.media'))
       }}
     </p>
   </div>
 </template>
 <script lang="ts">
 import { defineComponent } from 'vue';
-import { isHappyWan } from '@/constants/wan';
+import { isHappyWan, WAN_MEDIA_MODELS } from '@/constants/wan';
 import { ElInput } from 'element-plus';
 export default defineComponent({
   name: 'WanMediaInput',
   components: { ElInput },
   computed: {
+    mediaTypes(): string {
+      return (WAN_MEDIA_MODELS[this.$store.state.wan?.config?.model ?? ''] || []).join(', ');
+    },
     happyWan(): boolean {
       return isHappyWan(this.$store.state.wan?.config?.model);
     },

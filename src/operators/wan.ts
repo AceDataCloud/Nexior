@@ -1,4 +1,4 @@
-import { isHappyWan, isWanAllInOne } from '@/constants/wan';
+import { isHappyWan, isWanAllInOne, isWan27OrFlash } from '@/constants/wan';
 import { IWanConfig, IWanGenerateRequest, IWanGenerateResponse, IWanTaskResponse, IWanTasksResponse } from '@/models';
 import { BaseTaskOperator, ITaskListFilter } from './baseTaskOperator';
 
@@ -10,7 +10,7 @@ export function buildWanRequest(config?: IWanConfig): IWanGenerateRequest {
     delete request.output_format;
     delete request.return_last_frame;
   }
-  if (isWanAllInOne(request.model)) {
+  if (isWanAllInOne(request.model) || isWan27OrFlash(request.model)) {
     if (request.resolution) request.resolution = request.resolution.toUpperCase();
     if (isHappyWan(request.model)) {
       delete request.seed;
@@ -28,6 +28,11 @@ export function buildWanRequest(config?: IWanConfig): IWanGenerateRequest {
           return { type: index > 0 ? line.slice(0, index) : '', url: index > 0 ? line.slice(index + 1) : line };
         })
         .filter((item) => item.type && item.url);
+    if (isWan27OrFlash(request.model)) {
+      if (request.model === 'wan2.7-t2v') delete request.media;
+      if (request.model !== 'wan2.6-r2v-flash') delete request.audio;
+      if (request.ratio === 'adaptive' || request.model === 'wan2.7-i2v') delete request.ratio;
+    }
     delete request.action;
     delete request.image_url;
   }
