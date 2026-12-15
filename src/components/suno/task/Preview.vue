@@ -524,8 +524,9 @@ export default defineComponent({
       // "chirp-v5-5" -> "v5.5", "chirp-v3-0" -> "v3" (matches the model selector labels)
       const m = audio?.model;
       if (!m) return '';
-      const match = /v(\d+)(?:-(\d+))?(-plus)?/i.exec(m);
+      const match = /v(\d+)(?:[.-](\d+))?(-plus)?/i.exec(m);
       if (!match) return m;
+      if (m === 'chirp-v6.1-wild') return 'v6.1 Wild';
       if (m === 'chirp-v6-wild') return 'v6 Wild';
       if (m === 'chirp-v6-mini') return 'v6 Mini';
       const minor = match[2] && match[2] !== '0' ? '.' + match[2] : '';

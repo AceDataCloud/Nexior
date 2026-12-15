@@ -86,6 +86,14 @@ describe('suno/task/Preview', () => {
       expect(wrapper.find('.btn-delete').exists()).toBe(true);
     }
   });
+  it.each([
+    ['chirp-v6.1', 'v6.1'],
+    ['chirp-v6.1-wild', 'v6.1 Wild']
+  ])('shows the full version for %s', (model, label) => {
+    const { wrapper } = mountTask({ id: 'task-1', map: () => [], request: { model } });
+    expect(wrapper.find('.model-chip').text()).toBe(label);
+  });
+
   it('keeps failed tasks in the song layout with details hidden until requested', async () => {
     const { wrapper, commit } = mountTask({
       id: 'task-1',
