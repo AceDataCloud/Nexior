@@ -51,18 +51,23 @@ def submit_for_review(session, app_id, version_id):
             draft_id, has_version = draft_for_version(session, app_id, version_id)
         if not draft_id:
             draft_id = check(created)["data"]["id"]
+    add_conflict = None
     if not has_version:
         item = {"type": "reviewSubmissionItems", "relationships": {
             "reviewSubmission": {"data": {"type": "reviewSubmissions", "id": draft_id}},
             "appStoreVersion": {"data": {"type": "appStoreVersions", "id": version_id}},
         }}
         added = session.post(f"{ROOT}/reviewSubmissionItems", json={"data": item}, timeout=30)
-        if added.status_code != 409:
+        if added.status_code == 409:
+            add_conflict = added
+        else:
             check(added)
 
     # Read the selected draft again. A 409 or a concurrent manual edit must never
     # cause us to send a different version or another review item.
     if draft_items(session, draft_id) != [version_id]:
+        if add_conflict is not None:
+            check(add_conflict)  # A business-rule rejection is not an idempotent add.
         raise RuntimeError(f"Draft {draft_id} does not contain only App Store version {version_id}")
     url = f"{drafts_url}/{draft_id}"
     sent = session.patch(url, json={"data": {"type": "reviewSubmissions", "id": draft_id,

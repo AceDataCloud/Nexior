@@ -44,8 +44,8 @@ class ReviewTest(unittest.TestCase):
         session = Mock()
         session.get.side_effect = [response([{"id": "draft"}]), response([]),
                                    response([item("version"), {"relationships": {}}])]
-        session.post.return_value = response({}, 409)
-        with self.assertRaisesRegex(RuntimeError, "does not contain only"):
+        session.post.return_value = response({"detail": "Paid Apps Agreement must be updated"}, 409)
+        with self.assertRaisesRegex(RuntimeError, "Paid Apps Agreement must be updated"):
             submit_for_review(session, "app", "version")
         session.patch.assert_not_called()
 
