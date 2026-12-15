@@ -137,7 +137,7 @@ export const api = {
    * The 15-minute timeout matches the cloud path's loopback budget.
    */
   chat(body: Record<string, unknown>, siteOrigin?: string): Promise<ChatTurnResponse> {
-    return post(CONVERSATIONS_URL, { ...body, client_surface: 'desktop' }, siteOrigin, 15 * 60 * 1000);
+    return post(CONVERSATIONS_URL, body, siteOrigin, 15 * 60 * 1000);
   }
 };
 

@@ -1,6 +1,5 @@
 import { AxiosResponse } from 'axios';
 import { httpClient, optionalHttpClient } from './common';
-import { isStudioSkillAvailable } from '@/utils/skills/surfaceGate';
 import { getBaseUrlAuth } from '@/utils';
 
 /**
@@ -126,14 +125,7 @@ class SkillOperator {
 
   /** List the user's own uploads + every enabled global. */
   async list(siteId?: string): Promise<AxiosResponse<ISkill[]>> {
-    const response = await httpClient.get<ISkill[]>(`/${this.key}/`, {
-      ...authApi(),
-      params: siteId ? { site_id: siteId } : undefined
-    });
-    return {
-      ...response,
-      data: response.data.filter((skill) => isStudioSkillAvailable(skill.skill_identifier || skill.slug))
-    };
+    return httpClient.get(`/${this.key}/`, { ...authApi(), params: siteId ? { site_id: siteId } : undefined });
   }
 
   async get(id: string): Promise<AxiosResponse<ISkill>> {

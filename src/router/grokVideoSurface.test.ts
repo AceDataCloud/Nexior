@@ -20,7 +20,6 @@ describe('Grok Video availability', () => {
     const { routes, getDefaultRoute, ROUTE_GROKVIDEO_INDEX, ROUTE_NOT_FOUND } = await import('./index');
     const { LAZY_MODULE_NAMES } = await import('@/store/lazy');
     const { isCapabilityAvailableOnBuild } = await import('@/utils/surface');
-    const { isStudioSkillAvailable } = await import('@/utils/skills/surfaceGate');
     const { resolveShowcase } = await import('@/utils/showcase');
     const store = (await import('@/store')).default;
     const site = { features: { grokvideo: { enabled: true } } };
@@ -30,8 +29,6 @@ describe('Grok Video availability', () => {
     expect(getDefaultRoute().name === ROUTE_GROKVIDEO_INDEX).toBe(available);
     expect(LAZY_MODULE_NAMES.includes('grokvideo')).toBe(available);
     expect(isCapabilityAvailableOnBuild('grok')).toBe(true);
-    expect(isStudioSkillAvailable('acedatacloud/grok-video')).toBe(available);
-    expect(isStudioSkillAvailable('other-skill')).toBe(true);
     const example = {
       service: 'grok',
       data: {

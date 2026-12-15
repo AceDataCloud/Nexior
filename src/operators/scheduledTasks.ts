@@ -1,7 +1,5 @@
 import axios from 'axios';
 import { BASE_URL_API } from '@/constants';
-import { getSurface, isWeb } from '@/utils/surface';
-import { isStudioSkillAvailable } from '@/utils/skills/surfaceGate';
 import { currentSiteOrigin } from '@/utils';
 import { serviceAuthHeaders } from '@/utils/requestAuth';
 
@@ -414,7 +412,6 @@ class ScheduledTasksOperator {
       BASE,
       {
         action: connectionIds !== undefined ? 'trigger_selected' : 'trigger',
-        ...(!isWeb() ? { client_surface: getSurface() } : {}),
         id,
         ...(connectionIds !== undefined ? { connection_ids: connectionIds } : {})
       },
@@ -484,7 +481,7 @@ class ScheduledTasksOperator {
   ): Promise<IScheduledTask> {
     const { data } = await axios.post(
       BASE,
-      { action: 'instantiate_template', ...payload, ...(!isWeb() ? { created_surface: getSurface() } : {}) },
+      { action: 'instantiate_template', ...payload },
       { headers: headers(token) }
     );
     return data;
@@ -497,7 +494,7 @@ class ScheduledTasksOperator {
 
   async listAuthorizableSkills(token: string): Promise<IAuthorizableSkill[]> {
     const { data } = await axios.post(BASE, { action: 'retrieve_authorizable_skills' }, { headers: headers(token) });
-    return (data?.items ?? []).filter((skill: IAuthorizableSkill) => isStudioSkillAvailable(skill.slug));
+    return data?.items ?? [];
   }
 
   async listAuthorizableCapabilities(token: string): Promise<IAuthorizableCapabilities> {
