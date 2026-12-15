@@ -81,7 +81,7 @@
                   v-model="sourceAudios"
                   class="w-full"
                   multiple
-                  :multiple-limit="2"
+                  :multiple-limit="3"
                   filterable
                 >
                   <el-option
@@ -135,6 +135,21 @@
                 :max-rows="6"
                 class="mb-4"
               />
+              <div v-if="model === 'acemusic-v1.1'" class="scenario-option-row mb-4">
+                <label class="text-sm font-bold" :for="`acemusic-style-influence-${tab.name}`">
+                  {{ $t('acemusic.field.styleInfluence') }}
+                </label>
+                <div class="px-2.5">
+                  <el-slider
+                    :id="`acemusic-style-influence-${tab.name}`"
+                    v-model="styleInfluence"
+                    :min="1"
+                    :max="100"
+                    :step="1"
+                    :aria-label="$t('acemusic.field.styleInfluence')"
+                  />
+                </div>
+              </div>
               <div class="scenario-option-row mb-4">
                 <label class="text-sm font-bold" :for="`acemusic-title-${tab.name}`">{{
                   $t('acemusic.field.title')
@@ -309,6 +324,10 @@ const sourceAudios = computed({
 const audioInfluence = computed({
   get: () => config.value.audio_influence ?? 60,
   set: (value: number) => patch({ audio_influence: value })
+});
+const styleInfluence = computed({
+  get: () => config.value.style_influence ?? 80,
+  set: (value: number) => patch({ style_influence: value })
 });
 const setUploadUrl = (value: string) => patch({ audio_url: value });
 const assetTypes = computed(() =>
