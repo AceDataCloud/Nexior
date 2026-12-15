@@ -1,8 +1,21 @@
 # Change Log - @acedatacloud/nexior
 
-<!-- This log was last generated on Mon, 14 Dec 2026 20:17:54 GMT and should not be manually modified. -->
+<!-- This log was last generated on Tue, 15 Dec 2026 15:49:41 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 3.395.0
+
+Tue, 15 Dec 2026 15:49:41 GMT
+
+### Minor changes
+
+- Add ACE Music style influence and a third optional mashup reference. (dev@acedata.cloud)
+
+### Patches
+
+- Add Suno V6.1 and V6.1 Wild to the model picker and track previews. (dev@acedata.cloud)
+- Limit Grok Video to web browsers and restore app release workflows. (dev@acedata.cloud)
 
 ## 3.394.0
 
