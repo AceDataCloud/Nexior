@@ -70,7 +70,6 @@
             placement="top-start"
           >
             <el-button
-              v-show="actionMapping[action]"
               type="info"
               size="small"
               class="btn-action"
@@ -84,7 +83,7 @@
                 aria-hidden="true"
                 focusable="false"
               />
-              <template v-else>{{ actionMapping[action] }}</template>
+              <template v-else>{{ actionMapping[action] || action }}</template>
             </el-button>
           </el-tooltip>
           <api-code-button path="/midjourney/imagine" :body="modelValue?.request" />
@@ -593,8 +592,9 @@ export default defineComponent({
   methods: {
     getActionDescriptionWithPrice(action: string, mode?: string): string {
       // @ts-ignore
-      const baseDescription = this.descriptionMapping[action];
-      const price = getConsumption({ ...this.config, action: action, mode: mode }, this.service?.cost);
+      const baseDescription = this.descriptionMapping[action] || action;
+      const source = this.modelValue?.type === 'imagine' ? this.modelValue.request : undefined;
+      const price = getConsumption({ ...this.config, ...source, type: 'imagine', action, mode }, this.service?.cost);
       const unit = this.$t(`service.unit.${this.service?.unit || 'credits'}`);
       return `${baseDescription} (${price} ${unit})`;
     },
@@ -602,7 +602,8 @@ export default defineComponent({
       if (this.modelValue?.type === 'imagine') {
         this.$emit('custom', {
           action,
-          image_id: this.modelValue?.response?.image_id
+          image_id: this.modelValue?.response?.image_id,
+          source: this.modelValue.request
         });
       }
     },

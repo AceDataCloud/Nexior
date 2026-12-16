@@ -80,6 +80,8 @@ export interface IMidjourneyImagineRequest {
   async?: boolean;
   application_id?: string;
   version?: string;
+  thinking?: boolean;
+  draft?: boolean;
   hd?: boolean;
   quality?: string;
   style_reference?: boolean;

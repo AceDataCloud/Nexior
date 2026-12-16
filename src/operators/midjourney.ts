@@ -40,7 +40,7 @@ function buildFinalPrompt(config: IMidjourneyConfig): string {
   }
   if (config.chaos && config.advanced && !content.includes('--chaos ')) content += ` --chaos ${config.chaos}`;
   if (
-    config.version !== '8.1' &&
+    !['8.1', '9'].includes(config.version || '') &&
     config.quality &&
     !content.includes('--quality ') &&
     !content.includes('--q ') &&
@@ -88,15 +88,25 @@ export function buildMidjourneyImagineRequest(config: IMidjourneyConfig): IMidjo
   const isV81 = config.version === '8.1';
   const isV8 = config.version === '8' || isV81;
   const prompt = buildFinalPrompt(config);
+  const explicitVersion = prompt.match(/(?:^|\s)--v(?:ersion)?\s+(\d+(?:\.\d+)?)(?=\s|$)/i)?.[1];
+  const version =
+    explicitVersion || (config.version === '9' && config.model?.includes('niji') ? undefined : config.version);
+  const isV9 = version === '9';
   return {
     mode: config.mode || MIDJOURNEY_DEFAULT_MODE,
     prompt,
     action: MidjourneyImagineAction.GENERATE,
     translation: config.translation,
     async: true,
-    version: config.version,
-    hd: config.hd || false,
-    ...(!isV81 ? { quality: config.quality || MIDJOURNEY_DEFAULT_QUALITY } : {}),
+    version,
+    hd: !!config.hd || (isV9 && /(?:^|\s)--hd(?=\s|$)/i.test(prompt)),
+    ...(isV9
+      ? {
+          thinking: /(?:^|\s)--thinking(?!\s+0(?:\s|$))(?=\s|$)/i.test(prompt),
+          draft: /(?:^|\s)--draft(?=\s|$)/i.test(prompt)
+        }
+      : {}),
+    ...(!isV81 && !isV9 ? { quality: config.quality || MIDJOURNEY_DEFAULT_QUALITY } : {}),
     style_reference: prompt.includes('--sref'),
     moodboard: Boolean(isV8 && config.references?.length)
   };
@@ -104,8 +114,22 @@ export function buildMidjourneyImagineRequest(config: IMidjourneyConfig): IMidjo
 
 export function buildMidjourneyCustomRequest(
   config: IMidjourneyConfig,
-  payload: { image_id: string; action: MidjourneyImagineAction }
+  payload: { image_id: string; action: MidjourneyImagineAction; source?: IMidjourneyImagineRequest }
 ): IMidjourneyImagineRequest {
+  if (payload.source?.version === '9') {
+    const { version, mode, hd, thinking, draft } = payload.source;
+    return { image_id: payload.image_id, action: payload.action, async: true, version, mode, hd, thinking, draft };
+  }
+  // The selector can change after the source image was created.
+  if (config.version === '9' && payload.source) {
+    config = {
+      ...config,
+      version: payload.source.version,
+      mode: payload.source.mode,
+      hd: payload.source.hd,
+      quality: payload.source.quality
+    };
+  }
   const isV81 = config.version === '8.1';
   return {
     image_id: payload.image_id,
@@ -114,7 +138,7 @@ export function buildMidjourneyCustomRequest(
     async: true,
     version: config.version,
     hd: config.hd || false,
-    ...(!isV81 ? { quality: config.quality || MIDJOURNEY_DEFAULT_QUALITY } : {})
+    ...(!isV81 && config.version !== '9' ? { quality: config.quality || MIDJOURNEY_DEFAULT_QUALITY } : {})
   };
 }
 

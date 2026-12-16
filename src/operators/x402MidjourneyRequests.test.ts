@@ -16,6 +16,26 @@ vi.mock('./x402', async (importOriginal) => ({
 }));
 
 describe('Midjourney x402 requests', () => {
+  it('quotes the same V9 options that are submitted and inherits V9 follow-up parameters', () => {
+    const source = buildMidjourneyImagineRequest({
+      version: '9',
+      mode: 'relax',
+      prompt: 'a cat --hd --thinking',
+      quality: '2'
+    });
+    expect(source).toMatchObject({ version: '9', hd: true, thinking: true, draft: false });
+    expect(source).not.toHaveProperty('quality');
+    const custom = buildMidjourneyCustomRequest(
+      { version: '8.2', mode: 'fast' },
+      {
+        image_id: 'image-9',
+        action: MidjourneyImagineAction.UPSCALE1,
+        source
+      }
+    );
+    expect(custom).toMatchObject({ version: '9', mode: 'relax', hd: true, thinking: true, draft: false });
+  });
+
   it('builds V8.2 prompts with quality and structured metadata', () => {
     expect(buildMidjourneyImagineRequest({ prompt: 'cat', version: '8.2', quality: '2', mode: 'turbo' })).toMatchObject(
       {

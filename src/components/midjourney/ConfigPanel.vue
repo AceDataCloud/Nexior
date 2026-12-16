@@ -8,16 +8,16 @@
             <prompt-input class="mb-4" />
             <reference-image class="mb-4" />
             <ratio-selector class="mb-4" />
-            <quality-selector v-if="config?.version !== '8.1'" class="mb-4" />
+            <quality-selector v-if="!['8.1', '9'].includes(config?.version || '')" class="mb-4" />
             <version-selector v-if="!isNiji" class="mb-4" />
-            <hd-selector v-if="isV8 && !isNiji" class="mb-4" />
+            <hd-selector v-if="usesHd && !isNiji" class="mb-4" />
             <elements-selector class="mb-2" />
             <advanced-selector class="mb-2" />
             <div v-show="config?.advanced">
               <stylize-selector class="mb-2" />
               <weird-selector class="mb-2" />
               <chaos-selector class="mb-2" />
-              <image-weight-selector v-if="!isV8" class="mb-2" />
+              <image-weight-selector v-if="!usesHd" class="mb-2" />
               <style-selector class="mb-2" />
             </div>
           </div>
@@ -144,8 +144,8 @@ export default defineComponent({
     config() {
       return this.$store.state.midjourney.config;
     },
-    isV8(): boolean {
-      return ['8', '8.1', '8.2'].includes(this.config?.version || '');
+    usesHd(): boolean {
+      return ['8', '8.1', '8.2', '9'].includes(this.config?.version || '');
     },
     isNiji(): boolean {
       return !!this.config?.model?.includes('niji');
@@ -163,7 +163,10 @@ export default defineComponent({
       }
     },
     consumption() {
-      return getConsumption(this.config, this.service?.cost);
+      return getConsumption(
+        this.type === 'imagine' ? buildMidjourneyImagineRequest(this.config) : this.config,
+        this.service?.cost
+      );
     },
     service() {
       return this.$store.state.midjourney?.service;
