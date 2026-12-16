@@ -7,11 +7,39 @@ import sys
 import time
 from urllib.parse import quote
 
-import jwt
-import requests
+def release_list_quota(response):
+    if response.status_code not in (403, 429):
+        return False
+    if response.status_code == 429:
+        return True
+    try:
+        error = response.json().get("error") or {}
+    except (AttributeError, ValueError):
+        return False
+    return isinstance(error, dict) and "listing releases quota exceeded" in str(error.get("message", "")).lower()
+
+
+def list_track_releases(session, url):
+    # This read is safe to repeat inside the same edit. A rejected app or an
+    # expired edit must still fail immediately; never retry uploads or commits.
+    for delay in (60, 180, 600, 900):
+        response = session.get(url, timeout=60)
+        if not release_list_quota(response):
+            return response
+        retry_after = response.headers.get("Retry-After", "")
+        if retry_after.isdigit():
+            if int(retry_after) > 900:
+                return response
+            delay = max(delay, int(retry_after))
+        print(f"Google Play release-list quota reached; retrying the same read in {delay}s.", flush=True)
+        time.sleep(delay)
+    return session.get(url, timeout=60)
 
 
 def main():
+    import jwt
+    import requests
+
     mode = sys.argv[1]
     if mode not in {"check", "publish"}:
         raise ValueError("Expected check or publish")
@@ -36,7 +64,10 @@ def main():
     base = f"https://androidpublisher.googleapis.com/androidpublisher/v3/applications/{os.environ['PACKAGE_NAME']}"
 
     def api(method, path, **kwargs):
-        response = session.request(method, base + path, timeout=60, **kwargs)
+        if method == "GET" and path.endswith("/releases"):
+            response = list_track_releases(session, base + path)
+        else:
+            response = session.request(method, base + path, timeout=60, **kwargs)
         if not response.ok:
             try:
                 error = response.json().get("error", {})
@@ -100,8 +131,9 @@ def main():
             if name == "production" and rollout < 1:
                 release.update(status="inProgress", userFraction=rollout)
             api("PUT", f"/edits/{edit}/tracks/{quote(name, safe='')}", json={"track": name, "releases": [release]})
-        if releases() is None:  # Another submission may have started during upload.
-            return
+        # Play invalidates this edit if another edit is committed or the
+        # Console changes the app. Committing the same guarded edit detects
+        # that race without spending a second release-list quota per track.
         stage = os.environ.get("CHANGES_NOT_SENT_FOR_REVIEW") == "true"
         api("POST", f"/edits/{edit}:commit", params={"changesNotSentForReview": "true"} if stage else {})
         result.update(submitted=not stage, reason=f"Version {target} {'staged' if stage else 'sent for review'}; rollout={rollout}")
