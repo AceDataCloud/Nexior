@@ -54,8 +54,11 @@
       </div>
       <!-- response success -->
       <div v-if="modelValue?.response?.success === true" :class="{ content: true, full: full }">
+        <div v-if="v9Images.length" class="mb-4 grid grid-cols-2 gap-2">
+          <image-wrapper v-for="(image, index) in v9Images" :key="index" :src="image" :raw-src="image" />
+        </div>
         <image-wrapper
-          v-if="modelValue?.response?.raw_image_url"
+          v-if="!v9Images.length && modelValue?.response?.raw_image_url"
           :src="modelValue?.response?.image_url"
           :raw-src="modelValue?.response?.raw_image_url"
           class="mb-4"
@@ -579,6 +582,10 @@ export default defineComponent({
     };
   },
   computed: {
+    v9Images(): string[] {
+      if (this.modelValue?.type !== 'imagine' || this.modelValue.request?.version !== '9') return [];
+      return this.modelValue.response?.sub_image_urls?.filter(Boolean) || [];
+    },
     application() {
       return this.$store.state.midjourney.application;
     },

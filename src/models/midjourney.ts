@@ -114,6 +114,7 @@ export interface IMidjourneyImagineResponse {
   image_url: string;
   trace_id: string;
   raw_image_url: string;
+  sub_image_urls?: string[];
   actions: MidjourneyImagineAction[];
   error?: {
     code?: string;
