@@ -1,8 +1,16 @@
 # Change Log - @acedatacloud/nexior
 
-<!-- This log was last generated on Tue, 15 Dec 2026 16:13:31 GMT and should not be manually modified. -->
+<!-- This log was last generated on Thu, 17 Dec 2026 20:15:00 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 3.395.2
+
+Thu, 17 Dec 2026 20:15:00 GMT
+
+### Patches
+
+- Add opt-in Midjourney V9 image generation in Studio. (dev@acedata.cloud)
 
 ## 3.395.1
 
