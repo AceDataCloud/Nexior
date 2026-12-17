@@ -54,11 +54,8 @@
       </div>
       <!-- response success -->
       <div v-if="modelValue?.response?.success === true" :class="{ content: true, full: full }">
-        <div v-if="v9Images.length" class="mb-4 grid grid-cols-2 gap-2">
-          <image-wrapper v-for="(image, index) in v9Images" :key="index" :src="image" :raw-src="image" />
-        </div>
         <image-wrapper
-          v-if="!v9Images.length && modelValue?.response?.raw_image_url"
+          v-if="modelValue?.response?.raw_image_url"
           :src="modelValue?.response?.image_url"
           :raw-src="modelValue?.response?.raw_image_url"
           class="mb-4"
@@ -73,6 +70,7 @@
             placement="top-start"
           >
             <el-button
+              v-show="actionMapping[action]"
               type="info"
               size="small"
               class="btn-action"
@@ -86,7 +84,7 @@
                 aria-hidden="true"
                 focusable="false"
               />
-              <template v-else>{{ actionMapping[action] || action }}</template>
+              <template v-else>{{ actionMapping[action] }}</template>
             </el-button>
           </el-tooltip>
           <api-code-button path="/midjourney/imagine" :body="modelValue?.request" />
@@ -582,10 +580,6 @@ export default defineComponent({
     };
   },
   computed: {
-    v9Images(): string[] {
-      if (this.modelValue?.type !== 'imagine' || this.modelValue.request?.version !== '9') return [];
-      return this.modelValue.response?.sub_image_urls?.filter(Boolean) || [];
-    },
     application() {
       return this.$store.state.midjourney.application;
     },
@@ -599,7 +593,7 @@ export default defineComponent({
   methods: {
     getActionDescriptionWithPrice(action: string, mode?: string): string {
       // @ts-ignore
-      const baseDescription = this.descriptionMapping[action] || action;
+      const baseDescription = this.descriptionMapping[action];
       const source = this.modelValue?.type === 'imagine' ? this.modelValue.request : undefined;
       const price = getConsumption({ ...this.config, ...source, type: 'imagine', action, mode }, this.service?.cost);
       const unit = this.$t(`service.unit.${this.service?.unit || 'credits'}`);

@@ -19,7 +19,7 @@ describe('ImageWrapper spacing ownership', () => {
   it('keeps the Midjourney image-to-actions boundary caller-owned', () => {
     const source = readSource('../midjourney/tasks/TaskItem.vue');
     const imagineResultImage = source.match(
-      /<image-wrapper\s+v-if="(?:!v9Images\.length && )?modelValue\?\.response\?\.raw_image_url"(?<markup>[\s\S]*?)\/>/u
+      /<image-wrapper\s+v-if="modelValue\?\.response\?\.raw_image_url"(?<markup>[\s\S]*?)\/>/u
     )?.groups?.markup;
 
     expect(imagineResultImage).toBeDefined();
