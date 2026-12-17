@@ -29,6 +29,7 @@ export default defineComponent({
   data() {
     return {
       options: [
+        { value: '9', label: '9' },
         {
           value: '8.2',
           label: '8.2'
@@ -94,7 +95,9 @@ export default defineComponent({
         this.$store.commit('midjourney/setConfig', {
           ...config,
           version: val,
-          ...(val === '8.1' ? { quality: undefined, mode: config.mode === 'turbo' ? 'fast' : config.mode } : {})
+          ...(['8.1', '9'].includes(val)
+            ? { quality: undefined, mode: config.mode === 'turbo' ? 'fast' : config.mode }
+            : {})
         });
       }
     }
@@ -104,7 +107,7 @@ export default defineComponent({
       immediate: true,
       handler(val: string) {
         const config = this.$store.state.midjourney.config;
-        if (val === '8.1' && (config.quality || config.mode === 'turbo')) {
+        if (['8.1', '9'].includes(val) && (config.quality || config.mode === 'turbo')) {
           this.value = val;
         }
       }

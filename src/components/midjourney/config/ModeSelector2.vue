@@ -91,11 +91,11 @@ export default defineComponent({
     type(): string {
       return this.$store.state.midjourney.config.type || 'imagine';
     },
-    isV81Imagine(): boolean {
-      return this.type === 'imagine' && this.version === '8.1';
+    limitedSpeedImagine(): boolean {
+      return this.type === 'imagine' && ['8.1', '9'].includes(this.version);
     },
     options() {
-      return this.isV81Imagine ? this.allOptions.filter((option) => option.value !== 'turbo') : this.allOptions;
+      return this.limitedSpeedImagine ? this.allOptions.filter((option) => option.value !== 'turbo') : this.allOptions;
     },
     activeOption() {
       return this.options.find((option) => option.value === this.value);
@@ -113,7 +113,7 @@ export default defineComponent({
     }
   },
   watch: {
-    isV81Imagine: {
+    limitedSpeedImagine: {
       immediate: true,
       handler(val: boolean) {
         if (val && this.value === 'turbo') {
