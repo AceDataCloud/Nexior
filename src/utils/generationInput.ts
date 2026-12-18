@@ -68,10 +68,16 @@ export function getGenerationInputError(
       return hasPrompt || hasMeaningfulText(request.image_url) ? undefined : 'generationInputRequired';
     case 'pika':
       return hasPrompt || hasMediaList(request.image_url) ? undefined : 'generationInputRequired';
-    case 'wan':
+    case 'wan': {
+      if (request.model === 'wan2.7-t2v') return hasPrompt ? undefined : 'generationInputRequired';
+      if (request.model === 'wan2.7-i2v' || request.model === 'wan2.7-videoedit')
+        return hasMediaList(request.media) ? undefined : 'generationInputRequired';
+      if (request.model === 'wan2.7-r2v' || request.model === 'wan2.6-r2v-flash')
+        return hasPrompt && hasMediaList(request.media) ? undefined : 'generationInputRequired';
       return hasPrompt || hasMeaningfulText(request.image_url) || hasMediaList(request.media)
         ? undefined
         : 'generationInputRequired';
+    }
     case 'kling':
       if (request.action === 'image2video') {
         return hasMeaningfulText(request.start_image_url) ? undefined : 'generationInputRequired';

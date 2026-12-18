@@ -16,7 +16,14 @@
 <script lang="ts">
 import { defineComponent } from 'vue';
 import { ElSelect, ElOption } from 'element-plus';
-import { HAPPYWAN_MODEL, HAPPYWAN_PRIME, WAN3_PRIME, WAN_DEFAULT_MODEL } from '@/constants';
+import {
+  HAPPYWAN_MODEL,
+  HAPPYWAN_PRIME,
+  WAN3_PRIME,
+  WAN_DEFAULT_MODEL,
+  WAN_MEDIA_MODELS,
+  isWan27OrFlash
+} from '@/constants';
 
 export default defineComponent({
   name: 'ModelSelector',
@@ -50,6 +57,7 @@ export default defineComponent({
           value: 'wan3.0-video',
           description: this.$t('wan.button.modelWan3')
         },
+        ...Object.keys(WAN_MEDIA_MODELS).map((value) => ({ value, description: value })),
         { value: HAPPYWAN_MODEL, description: 'HappyWan Standard' },
         { value: HAPPYWAN_PRIME, description: 'HappyWan Prime' },
         { value: WAN3_PRIME, description: 'Wan 3 Prime' }
@@ -62,6 +70,16 @@ export default defineComponent({
       set(val: string) {
         this.$store.commit('wan/setConfig', {
           ...this.$store.state.wan?.config,
+          ...(isWan27OrFlash(val)
+            ? {
+                resolution: this.$store.state.wan?.config?.resolution?.toLowerCase() === '1080p' ? '1080p' : '720p',
+                duration: val === 'wan2.7-videoedit' ? 0 : 5,
+                ratio: undefined,
+                audio: false,
+                media_text: '',
+                media: undefined
+              }
+            : {}),
           model: val
         });
       }
