@@ -137,6 +137,7 @@ import {
   ROUTE_PIKA_INDEX,
   ROUTE_MINIMAX_INDEX,
   ROUTE_OMNI_INDEX,
+  ROUTE_MAGI_INDEX,
   ROUTE_WAN_INDEX,
   ROUTE_PRODUCER_INDEX,
   ROUTE_ACEMUSIC_INDEX,
@@ -167,6 +168,7 @@ import {
   SEEDANCE_LOGO,
   GROKVIDEO_LOGO,
   OMNI_LOGO,
+  MAGI_LOGO,
   SUNO_LOGO,
   LUMA_LOGO,
   HAILUO_LOGO,
@@ -226,6 +228,7 @@ const NAV_CAPABILITY_BY_ROUTE: Partial<Record<string, CapabilityKey>> = {
   [ROUTE_PIKA_INDEX]: 'pika',
   [ROUTE_MINIMAX_INDEX]: 'minimax',
   [ROUTE_OMNI_INDEX]: 'omni',
+  [ROUTE_MAGI_INDEX]: 'magi',
   [ROUTE_LUMA_INDEX]: 'luma',
   [ROUTE_HAILUO_INDEX]: 'hailuo',
   [ROUTE_KLING_INDEX]: 'kling',
@@ -478,6 +481,15 @@ export default defineComponent({
           displayName: this.$t('common.nav.omni'),
           logo: OMNI_LOGO,
           routes: [ROUTE_OMNI_INDEX],
+          category: 'video'
+        });
+      }
+      if (this.$store?.state?.site?.features?.magi?.enabled) {
+        result.push({
+          route: { name: ROUTE_MAGI_INDEX },
+          displayName: this.$t('common.nav.magi'),
+          logo: MAGI_LOGO,
+          routes: [ROUTE_MAGI_INDEX],
           category: 'video'
         });
       }

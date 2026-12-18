@@ -23,6 +23,7 @@ import qwenimageState from '../qwenimage/state';
 import seedanceState from '../seedance/state';
 import grokvideoState from '../grokvideo/state';
 import omniState from '../omni/state';
+import magiState from '../magi/state';
 import serpState from '../serp/state';
 import wanState from '../wan/state';
 import fishState from '../fish/state';
@@ -80,6 +81,7 @@ export default (): IRootState => {
     seedance: seedanceState(),
     grokvideo: grokvideoState(),
     omni: omniState(),
+    magi: magiState(),
     serp: serpState(),
     wan: wanState(),
     fish: fishState(),

@@ -48,6 +48,7 @@ const moduleLoaders: Record<string, () => Promise<{ default: AnyVuexModule }>> =
   seedance: () => import('./seedance'),
   ...((import.meta.env.VITE_SURFACE || 'web') === 'web' ? { grokvideo: () => import('./grokvideo') } : {}),
   omni: () => import('./omni'),
+  magi: () => import('./magi'),
   serp: () => import('./serp'),
   wan: () => import('./wan'),
   fish: () => import('./fish'),
