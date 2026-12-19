@@ -95,28 +95,25 @@
                   :class="{ 'list-item': true, active: selectedKey === item.key }"
                   @click="onSelect(item)"
                 >
-                  <span
-                    class="list-item-icon"
-                    :class="{ 'has-account-avatar': item.connection && connectionAvatar(item.connection) }"
-                  >
+                  <span class="list-item-icon">
+                    <img
+                      v-if="item.faviconUrl"
+                      class="list-provider-icon"
+                      :src="item.faviconUrl"
+                      :alt="item.name"
+                      @error="onFaviconError(item)"
+                    />
+                    <desktop-icon v-else-if="item.browserSession" :size="24" aria-hidden="true" focusable="false" />
+                    <connection-icon v-else :size="24" aria-hidden="true" focusable="false" />
                     <el-avatar
                       v-if="item.connection && connectionAvatar(item.connection)"
                       class="list-account-avatar"
                       :src="connectionAvatar(item.connection)"
-                      :size="24"
+                      :size="14"
+                      aria-hidden="true"
                     >
                       {{ connectionAccountInitial(item.connection) }}
                     </el-avatar>
-                    <span class="list-provider-icon">
-                      <img
-                        v-if="item.faviconUrl"
-                        :src="item.faviconUrl"
-                        :alt="item.name"
-                        @error="onFaviconError(item)"
-                      />
-                      <desktop-icon v-else-if="item.browserSession" :size="16" aria-hidden="true" focusable="false" />
-                      <connection-icon v-else :size="16" aria-hidden="true" focusable="false" />
-                    </span>
                   </span>
                   <span class="list-item-content" :class="{ 'has-account': item.accountLabel }">
                     <span class="list-item-name">{{ item.name }}</span>
@@ -2384,39 +2381,21 @@ html.dark .connectors-shell {
   color: var(--el-text-color-regular);
   flex-shrink: 0;
   transition: color 0.15s;
+}
 
-  img {
-    width: 20px;
-    height: 20px;
-    border-radius: 4px;
-    object-fit: contain;
-  }
+.list-provider-icon {
+  width: 100%;
+  height: 100%;
+  border-radius: 4px;
+  object-fit: contain;
+}
 
-  &.has-account-avatar {
-    width: 26px;
-    height: 26px;
-
-    .list-provider-icon {
-      position: absolute;
-      right: -2px;
-      bottom: -2px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 13px;
-      height: 13px;
-      border: 1px solid var(--el-bg-color);
-      border-radius: 4px;
-      background: var(--el-bg-color);
-
-      img,
-      svg {
-        width: 11px;
-        height: 11px;
-        border-radius: 2px;
-      }
-    }
-  }
+.list-account-avatar {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  box-shadow: 0 0 0 1px var(--el-bg-color);
+  font-size: 9px;
 }
 
 .list-item-content {
