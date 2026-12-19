@@ -1,11 +1,5 @@
 <template>
-  <el-dialog
-    :model-value="visible"
-    :title="$t('application.title.buyService')"
-    :width="dialogWidth"
-    center
-    @close="$emit('hide')"
-  >
+  <el-dialog :model-value="visible" :title="$t('application.title.buyService')" :width="dialogWidth" center>
     <!-- Mobile browser outside WeChat: render the Native QR plus a guide telling the -->
     <!-- user to save / screenshot it, then open WeChat -> Scan -> Album to pay. Still -->
     <!-- expose Copy Link as a fallback for users who prefer URL-based hand-off.       -->
@@ -86,15 +80,17 @@
 </template>
 
 <script lang="ts">
+import { orderOperator } from '@/operators';
 import { defineComponent } from 'vue';
 import { ElDialog, ElRow, ElCol, ElButton, ElMessage } from 'element-plus';
 import QrCode from 'vue-qrcode';
 import copy from 'copy-to-clipboard';
 import { CopyIcon, SuccessIcon } from '@acedatacloud/core/icons/components';
-import { IOrder } from '@/models';
+import { IOrder, IOrderDetailResponse, OrderState } from '@/models';
 import { isInWeChat, isMobileBrowser } from '@/utils/wechat';
 
 interface IData {
+  refreshTimer: number | undefined;
   copied: boolean;
   copiedTimer: number | undefined;
 }
@@ -121,9 +117,10 @@ export default defineComponent({
       default: false
     }
   },
-  emits: ['hide'],
+  emits: ['hide', 'update:modelValue'],
   data(): IData {
     return {
+      refreshTimer: undefined,
       copied: false,
       copiedTimer: undefined
     };
@@ -152,12 +149,44 @@ export default defineComponent({
       return '500px';
     }
   },
+  mounted() {
+    this.onRefresh();
+  },
   unmounted() {
+    if (this.refreshTimer) {
+      clearTimeout(this.refreshTimer);
+    }
     if (this.copiedTimer) {
       clearTimeout(this.copiedTimer);
     }
   },
   methods: {
+    onRefresh() {
+      if (this.modelValue.state === OrderState.FINISHED) return;
+      if (!this.modelValue.id) {
+        console.error('id does not exist');
+        return;
+      }
+      orderOperator
+        .refresh(this.modelValue.id)
+        .then(({ data: data }: { data: IOrderDetailResponse }) => {
+          // if not paid, check for next loop
+          if (data.state !== OrderState.PAID && data.state !== OrderState.FINISHED) {
+            this.refreshTimer = window.setTimeout(() => {
+              this.onRefresh();
+            }, 2000);
+          } else {
+            // paid, just notify parent, and hide the dialog
+            this.$emit('hide');
+          }
+          this.$emit('update:modelValue', data);
+        })
+        .catch(() => {
+          this.refreshTimer = window.setTimeout(() => {
+            this.onRefresh();
+          }, 2000);
+        });
+    },
     async onCopyLink() {
       const url = this.payPageUrl;
       if (!url) {

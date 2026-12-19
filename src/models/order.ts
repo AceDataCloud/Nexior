@@ -26,7 +26,6 @@ export interface IOrder {
   user_id?: number;
   created_at?: string;
   updated_at?: string;
-  expired_at?: string | null;
   application?: IApplication;
   application_id?: string;
   application_ids?: string[];

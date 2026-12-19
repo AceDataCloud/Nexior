@@ -1,11 +1,5 @@
 <template>
-  <el-dialog
-    :model-value="visible"
-    :title="$t('application.title.buyService')"
-    width="500px"
-    center
-    @close="$emit('hide')"
-  >
+  <el-dialog :model-value="visible" :title="$t('application.title.buyService')" width="500px" center>
     <p class="text-center">
       {{ $t('order.message.buyInExternalUrl') }}
     </p>
@@ -13,9 +7,14 @@
 </template>
 
 <script lang="ts">
+import { orderOperator } from '@/operators';
 import { defineComponent } from 'vue';
 import { ElDialog } from 'element-plus';
-import { IOrder } from '@/models';
+import { IOrder, IOrderDetailResponse, OrderState } from '@/models';
+
+interface IData {
+  refreshTimer: number | undefined;
+}
 
 export default defineComponent({
   name: 'PaypalPayOrderDialog',
@@ -33,7 +32,12 @@ export default defineComponent({
       default: false
     }
   },
-  emits: ['hide'],
+  emits: ['hide', 'update:modelValue'],
+  data(): IData {
+    return {
+      refreshTimer: undefined
+    };
+  },
   watch: {
     visible: {
       handler(val) {
@@ -41,6 +45,40 @@ export default defineComponent({
           window.open(this.modelValue.pay_url, '_blank');
         }
       }
+    }
+  },
+  mounted() {
+    this.onRefresh();
+  },
+  unmounted() {
+    if (this.refreshTimer) {
+      clearTimeout(this.refreshTimer);
+    }
+  },
+  methods: {
+    onRefresh() {
+      if (this.modelValue.state === OrderState.FINISHED) return;
+      if (!this.modelValue.id) {
+        console.error('id does not exist');
+        return;
+      }
+      orderOperator
+        .refresh(this.modelValue.id)
+        .then(({ data: data }: { data: IOrderDetailResponse }) => {
+          if (data.state !== OrderState.PAID && data.state !== OrderState.FINISHED) {
+            setTimeout(() => {
+              this.onRefresh();
+            }, 2000);
+          } else {
+            this.$emit('hide');
+          }
+          this.$emit('update:modelValue', data);
+        })
+        .catch(() => {
+          setTimeout(() => {
+            this.onRefresh();
+          }, 5000);
+        });
     }
   }
 });

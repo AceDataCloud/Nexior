@@ -47,8 +47,8 @@ class OrderService {
     return await httpClient.put(`/${this.key}/${id}`, data);
   }
 
-  async refresh(id: string, payerId?: string): Promise<AxiosResponse<IOrderDetailResponse>> {
-    return await httpClient.post(`/${this.key}/${id}/refresh/`, payerId ? { payer_id: payerId } : undefined);
+  async refresh(id: string): Promise<AxiosResponse<IOrderDetailResponse>> {
+    return await httpClient.post(`/${this.key}/${id}/refresh/`);
   }
 
   async pay(id: string, data: IOrderPayRequest): Promise<AxiosResponse<IOrderPayResponse>> {

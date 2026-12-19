@@ -81,27 +81,13 @@
             <el-row v-if="order?.state === OrderState.PAID || order?.state === OrderState.FINISHED" class="mb-5">
               <el-col :span="16" :offset="4">
                 <el-divider border-style="dashed" />
-                <el-alert
-                  :title="
-                    $t(order.state === OrderState.FINISHED ? 'order.message.paidSuccessfully' : 'order.state.paid')
-                  "
-                  :type="order.state === OrderState.FINISHED ? 'success' : 'info'"
-                  show-icon
-                  :closable="false"
-                />
+                <el-alert :title="$t('order.message.paidSuccessfully')" type="success" show-icon :closable="false" />
               </el-col>
             </el-row>
-            <el-row v-if="order?.state === OrderState.EXPIRED || order?.state === OrderState.REFUNDED" class="mb-5">
+            <el-row v-if="order?.state === OrderState.EXPIRED" class="mb-5">
               <el-col :span="16" :offset="4">
                 <el-divider border-style="dashed" />
-                <el-alert
-                  :title="
-                    $t(order.state === OrderState.REFUNDED ? 'order.state.refunded' : 'order.message.orderExpired')
-                  "
-                  :type="order.state === OrderState.REFUNDED ? 'info' : 'error'"
-                  show-icon
-                  :closable="false"
-                />
+                <el-alert :title="$t('order.message.orderExpired')" type="error" show-icon :closable="false" />
               </el-col>
             </el-row>
             <el-row v-if="order?.state === OrderState.FAILED" class="mb-5">
@@ -123,7 +109,7 @@
                 </el-alert>
               </el-col>
             </el-row>
-            <el-row v-if="order?.state === OrderState.PENDING && !pastDeadline && !confirmationRequired">
+            <el-row v-if="order?.state === OrderState.PENDING">
               <el-col :span="16" :offset="4">
                 <el-divider border-style="dashed" />
                 <div
@@ -196,68 +182,59 @@
                     <span class="payname">{{ $t('order.title.paypal') }}</span>
                   </div>
                 </div>
-                <div v-if="showPayment && (!order?.pay_way || (isIos && payWay === PayWay.Apple))">
+                <div v-if="showPayment && (!order?.pay_way || payWay === PayWay.Apple)">
                   <el-button :loading="prepaying" round type="primary" size="large" class="btn-pay" @click="onPay">{{
                     $t('common.button.pay')
                   }}</el-button>
                 </div>
-                <div v-else-if="showPayment && !isIos && order?.pay_way !== PayWay.Apple">
+                <div v-else-if="showPayment && !(isIos && order?.pay_way === PayWay.Airwallex)">
                   <el-button type="primary" round size="large" class="btn-repay" @click="onRepay">{{
                     $t('common.button.repay')
                   }}</el-button>
                 </div>
               </el-col>
             </el-row>
-            <el-row v-if="showConfirmation" class="mb-5">
-              <el-col :span="16" :offset="4">
-                <el-button :loading="!!confirmation" :disabled="prepaying" @click="onConfirm">
-                  {{ $t('common.button.refresh') }}
-                </el-button>
-              </el-col>
-            </el-row>
           </el-card>
         </el-col>
       </el-row>
-      <el-row :key="id">
+      <el-row>
         <el-col :span="24">
           <wechat-pay-order
             v-if="order && payWay === PayWay.WechatPay"
-            :model-value="order"
+            v-model="order"
             :visible="paying"
-            @hide="stopOrderPolling"
+            @hide="paying = false"
           />
           <stripe-pay-order
             v-if="order && (payWay === PayWay.Stripe || payWay === PayWay.Card)"
-            :model-value="order"
+            v-model="order"
             :visible="paying"
-            @confirm="pollPayment"
-            @hide="stopOrderPolling"
+            @hide="paying = false"
           />
           <alipay-pay-order
             v-if="order && payWay === PayWay.AliPay"
-            :model-value="order"
+            v-model="order"
             :visible="paying"
-            @hide="stopOrderPolling"
+            @hide="paying = false"
           />
           <paypal-pay-order
             v-if="order && payWay === PayWay.PayPal"
-            :model-value="order"
+            v-model="order"
             :visible="paying"
-            @hide="stopOrderPolling"
+            @hide="paying = false"
           />
           <x402-pay-order
             v-if="order && payWay === PayWay.X402"
             v-model="order"
             :session="x402Session"
             :visible="paying"
-            @hide="stopOrderPolling"
+            @hide="paying = false"
           />
           <apple-pay-order
             v-if="order && payWay === PayWay.Apple"
-            :model-value="order"
+            v-model="order"
             :visible="paying"
-            @verified="startOrderPolling(0)"
-            @hide="stopOrderPolling"
+            @hide="paying = false"
           />
         </el-col>
       </el-row>
@@ -270,7 +247,6 @@ import { RouterLink } from 'vue-router';
 import { ROUTE_CONSOLE_ORDER_LIST } from '@/router';
 import { MetaTag, BackNavigation } from '@acedatacloud/core/components';
 import { defineComponent } from 'vue';
-import { isAxiosError } from 'axios';
 import { orderOperator } from '@/operators/order';
 import {
   ElRow,
@@ -282,8 +258,7 @@ import {
   ElDescriptionsItem,
   ElButton,
   ElCard,
-  ElEmpty,
-  ElMessage
+  ElEmpty
 } from 'element-plus';
 import WechatPayOrder from '@/components/order/WechatPay.vue';
 import StripePayOrder from '@/components/order/StripePay.vue';
@@ -308,11 +283,6 @@ import { isX402Challenge, resolveX402PaymentError, type X402ErrorPresentation } 
 
 const POLL_INTERVAL_MS = 7000;
 const POLL_INITIAL_DELAY_MS = 2000;
-const MAX_ORDER_POLL_ATTEMPTS = 18;
-
-function awaitingPayment(state?: OrderState): boolean {
-  return state === OrderState.PENDING || state === OrderState.PAID;
-}
 
 enum PayWay {
   WechatPay = 'WechatPay',
@@ -335,13 +305,6 @@ interface IData {
   paying: boolean;
   showPayWays: boolean;
   prepaying: boolean;
-  confirmationRequired: boolean;
-  confirmation?: Promise<IOrderDetailResponse>;
-  orderVersion: number;
-  polling: boolean;
-  pollAttempts: number;
-  pollVersion: number;
-  pollTimer?: number;
 }
 
 export default defineComponent({
@@ -378,14 +341,7 @@ export default defineComponent({
       showPayWays: true,
       loading: false,
       paying: false,
-      prepaying: false,
-      confirmationRequired: false,
-      confirmation: undefined,
-      orderVersion: 0,
-      polling: false,
-      pollAttempts: 0,
-      pollVersion: 0,
-      pollTimer: undefined
+      prepaying: false
     };
   },
   computed: {
@@ -405,32 +361,7 @@ export default defineComponent({
       return isIOS();
     },
     id() {
-      return this.$route.params?.id?.toString() || '';
-    },
-    accountToken(): string | undefined {
-      return this.$store.getters.token?.access;
-    },
-    paypalPayerId(): string | undefined {
-      const { PayerID, paymentId } = this.$route.query;
-      return this.order?.pay_way === PayWay.PayPal &&
-        typeof PayerID === 'string' &&
-        (!paymentId || paymentId === this.order.pay_id)
-        ? PayerID
-        : undefined;
-    },
-    pastDeadline(): boolean {
-      return !!this.order?.expired_at && Date.parse(this.order.expired_at) < Date.now();
-    },
-    showConfirmation(): boolean {
-      const order = this.order;
-      if (!order || order.state === OrderState.REFUNDED) return false;
-      if (this.confirmationRequired) return true;
-      if (order.state === OrderState.FINISHED) return false;
-      return (
-        this.pastDeadline ||
-        order.state === OrderState.PAID ||
-        (!!order.pay_way && order.pay_way !== PayWay.X402 && order.pay_way !== PayWay.Apple)
-      );
+      return this.$route.params?.id?.toString();
     },
     redirect() {
       return this.$route.query?.redirect;
@@ -605,8 +536,10 @@ export default defineComponent({
     }
   },
   watch: {
-    id: 'onFetchData',
-    accountToken: 'onFetchData',
+    paying(val: boolean) {
+      if (val) this.startOrderPolling();
+      else this.stopOrderPolling();
+    },
     order: {
       handler(val, oldVal) {
         if (val?.state === OrderState.PAID || val?.state === OrderState.FINISHED) {
@@ -621,14 +554,11 @@ export default defineComponent({
             });
           }
           this.x402Session = undefined;
-          if (val.state === OrderState.FINISHED && this.redirect && oldVal?.state !== OrderState.FINISHED) {
-            const version = this.orderVersion;
-            setTimeout(() => {
-              if (version === this.orderVersion && this.order?.state === OrderState.FINISHED && this.redirect) {
-                window.location.replace(this.redirect.toString());
-              }
-            }, 2000);
-          }
+          setTimeout(() => {
+            if (this.redirect) {
+              window.location.replace(this.redirect?.toString());
+            }
+          }, 2000);
           return;
         }
         if (val?.state && val.state !== OrderState.PENDING && val.state !== OrderState.FAILED) {
@@ -643,14 +573,14 @@ export default defineComponent({
       }
     }
   },
+  created() {
+    (this as any)._orderRefreshTimer = undefined;
+  },
   mounted() {
-    document.addEventListener('visibilitychange', this.visibilityChanged);
-    void this.onFetchData();
+    this.onFetchData();
   },
   beforeUnmount() {
-    this.orderVersion++;
     this.stopOrderPolling();
-    document.removeEventListener('visibilitychange', this.visibilityChanged);
   },
   methods: {
     getPriceString,
@@ -680,126 +610,67 @@ export default defineComponent({
     payWayTagType(_payWay: string): 'success' | 'info' {
       return 'info';
     },
-    confirmOrder(id: string): Promise<IOrderDetailResponse> {
-      // Manual confirmation, a native completion and the timer can coincide.
-      if (this.confirmation) return this.confirmation;
-      const request = orderOperator
-        .refresh(id, this.paypalPayerId)
-        .then(({ data }) => data)
-        .finally(() => {
-          if (this.confirmation === request) this.confirmation = undefined;
-        });
-      this.confirmation = request;
-      return request;
-    },
-    async onConfirm() {
-      const version = this.orderVersion;
-      try {
-        const data = await this.confirmOrder(this.id);
-        if (version !== this.orderVersion) return;
-        this.order = data;
-        this.confirmationRequired = false;
-        if (!awaitingPayment(data.state)) this.stopOrderPolling();
-      } catch {
-        if (version === this.orderVersion) ElMessage.error(this.$t('order.message.updateFailed'));
-      }
-    },
-    startOrderPolling(delay = POLL_INITIAL_DELAY_MS) {
-      this.pollVersion++;
-      clearTimeout(this.pollTimer);
-      this.polling = true;
-      this.pollAttempts = 0;
-      if (!document.hidden) this.pollTimer = window.setTimeout(this.pollPayment, delay);
-    },
-    async pollPayment() {
-      if (!this.polling || document.hidden) return;
-      clearTimeout(this.pollTimer);
-      // A newer tick waiting for the same request takes over scheduling.
-      const version = ++this.pollVersion;
-      if (!this.confirmation) this.pollAttempts++;
-      try {
-        const data = await this.confirmOrder(this.id);
-        if (version !== this.pollVersion) return;
-        this.order = data;
-        this.confirmationRequired = false;
-        if (!awaitingPayment(data.state)) {
-          this.stopOrderPolling();
+    startOrderPolling(delay = 0) {
+      this.stopOrderPolling();
+      const poll = async () => {
+        if (this.order?.state === OrderState.FINISHED) {
+          this.paying = false;
           return;
         }
-      } catch (error) {
-        if (version !== this.pollVersion) return;
-        if (isAxiosError(error) && [401, 403, 404].includes(error.response?.status || 0)) {
-          this.stopOrderPolling();
-          return;
+        try {
+          const { data } = await orderOperator.refresh(this.id);
+          this.order = data;
+          if (
+            data?.state === OrderState.PAID ||
+            data?.state === OrderState.FINISHED ||
+            data?.state === OrderState.FAILED ||
+            data?.state === OrderState.EXPIRED
+          ) {
+            this.paying = false;
+            this.stopOrderPolling();
+            return;
+          }
+        } catch {}
+        if (this.paying) {
+          (this as any)._orderRefreshTimer = window.setTimeout(poll, POLL_INTERVAL_MS);
         }
-      }
-      if (this.pollAttempts >= MAX_ORDER_POLL_ATTEMPTS) {
-        this.stopOrderPolling();
-        return;
-      }
-      const delay = POLL_INTERVAL_MS * (this.pollAttempts < 4 ? 1 : this.pollAttempts < 8 ? 2 : 4);
-      this.pollTimer = window.setTimeout(this.pollPayment, delay);
+      };
+      (this as any)._orderRefreshTimer = window.setTimeout(poll, delay);
     },
     stopOrderPolling() {
-      this.pollVersion++;
-      this.polling = false;
-      this.paying = false;
-      clearTimeout(this.pollTimer);
-    },
-    visibilityChanged() {
-      if (!this.polling) return;
-      this.pollVersion++;
-      clearTimeout(this.pollTimer);
-      if (!document.hidden) void this.pollPayment();
-    },
-    async onFetchData() {
-      const version = ++this.orderVersion;
-      this.stopOrderPolling();
-      this.order = undefined;
-      this.confirmation = undefined;
-      this.confirmationRequired = false;
-      this.x402Session = undefined;
-      this.payWay = isIOS() ? PayWay.Apple : PayWay.WechatPay;
-      this.prepaying = false;
-      this.loading = true;
-      const id = this.id;
-      try {
-        if (!id || !this.accountToken) return;
-        const { data } = await orderOperator.get(id);
-        if (version !== this.orderVersion || !('user_id' in data)) return;
-        this.order = data;
-        if (data.pay_way) this.payWay = data.pay_way as PayWay;
-        const paypalReturn = !!this.paypalPayerId;
-        const airwallexReturn = data.pay_way === PayWay.Airwallex && this.$route.query.airwallex_return === 'success';
-        const pending = data.state === OrderState.PENDING;
-        if (
-          (pending && this.pastDeadline) ||
-          (awaitingPayment(data.state) && (paypalReturn || airwallexReturn)) ||
-          (airwallexReturn && data.state === OrderState.FINISHED)
-        ) {
-          this.confirmationRequired = true;
-          await this.onConfirm();
-          if (version === this.orderVersion && airwallexReturn && !this.confirmationRequired) {
-            const query = { ...this.$route.query };
-            delete query.airwallex_return;
-            void this.$router.replace({ query, hash: this.$route.hash });
-          }
-          if (version !== this.orderVersion || this.confirmationRequired) return;
-          if ((paypalReturn || airwallexReturn) && awaitingPayment(this.order?.state)) this.startOrderPolling();
-          return;
-        }
-        if (isIOS() && pending && (!data.pay_way || data.pay_way === PayWay.Apple)) {
-          const quote = await orderOperator.pay(id, { pay_way: PayWay.Apple });
-          if (version === this.orderVersion) this.order = quote.data;
-        }
-      } catch {
-        if (version === this.orderVersion) this.order = undefined;
-      } finally {
-        if (version === this.orderVersion) this.loading = false;
+      const t = (this as any)._orderRefreshTimer as number | undefined;
+      if (t) {
+        clearTimeout(t);
+        (this as any)._orderRefreshTimer = undefined;
       }
     },
+    onFetchData() {
+      this.loading = true;
+      const id = this.id;
+      orderOperator
+        .get(id)
+        .then((response) => {
+          if (!('user_id' in response.data)) throw new Error('Authenticated order detail required');
+          return response.data.state === OrderState.FINISHED ? response : orderOperator.refresh(id);
+        })
+        .then(async ({ data }: { data: IOrderDetailResponse }) => {
+          if (isIOS() && data.state === OrderState.PENDING) {
+            this.order = (await orderOperator.pay(this.id, { pay_way: PayWay.Apple })).data;
+            this.payWay = PayWay.Apple;
+          } else {
+            this.order = data;
+          }
+          if (!isIOS() && data.pay_way) {
+            this.payWay = data.pay_way as PayWay;
+          }
+          this.loading = false;
+        })
+        .catch(() => {
+          this.order = undefined;
+          this.loading = false;
+        });
+    },
     onRepay() {
-      if (this.confirmation || this.confirmationRequired || this.prepaying) return;
       if (this.payWay === PayWay.Apple || this.order?.pay_way === PayWay.Airwallex) {
         this.onPay();
         return;
@@ -808,15 +679,13 @@ export default defineComponent({
         this.x402Session = undefined;
       }
       this.paying = true;
-      if (this.payWay !== PayWay.X402) this.startOrderPolling(0);
+      this.startOrderPolling();
     },
     selectedPayWay(): PayWay {
       if (this.order?.pay_way === PayWay.Airwallex) return PayWay.Airwallex;
       return this.payWay === PayWay.Card ? PayWay.Airwallex : this.payWay || PayWay.WechatPay;
     },
     onPay() {
-      if (this.prepaying || this.confirmation || this.confirmationRequired || this.pastDeadline) return;
-      const version = this.orderVersion;
       this.prepaying = true;
       if (this.payWay === PayWay.X402) {
         this.x402Session = undefined;
@@ -840,7 +709,6 @@ export default defineComponent({
       orderOperator
         .pay(this.id, payload as unknown as IOrderPayRequest)
         .then(async ({ data }: { data: IOrderPayResponse }) => {
-          if (version !== this.orderVersion) return;
           this.prepaying = false;
           const { payment, ...orderData } = data;
           if (orderData?.id) {
@@ -848,7 +716,7 @@ export default defineComponent({
             this.payWay = (orderData.pay_way || this.payWay) as PayWay;
           }
           if (selectedPayWay === PayWay.Airwallex && payment) {
-            this.startOrderPolling();
+            this.paying = true;
             await redirectToAirwallexCheckout(payment);
             return;
           }
@@ -860,21 +728,17 @@ export default defineComponent({
           }
           if ((this.order && this.order.price && this.order.price > 0) || this.payWay === PayWay.X402) {
             this.paying = true;
-            if (this.payWay !== PayWay.Apple && this.payWay !== PayWay.X402) this.startOrderPolling();
-          } else {
-            // Free orders are fulfilled by pay(); its response can still contain the pre-payment row.
-            this.confirmationRequired = true;
-            await this.onConfirm();
+            this.startOrderPolling(POLL_INITIAL_DELAY_MS);
           }
         })
         .catch((error: any) => {
-          if (version !== this.orderVersion) return;
           this.prepaying = false;
-          this.stopOrderPolling();
+          this.paying = false;
           const session = error?.response?.data;
           if (this.payWay === PayWay.X402 && isX402Challenge(error)) {
             this.x402Session = session;
             this.paying = true;
+            this.startOrderPolling(POLL_INITIAL_DELAY_MS);
             return;
           }
         });

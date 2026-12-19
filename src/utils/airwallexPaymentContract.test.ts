@@ -35,10 +35,11 @@ describe('Airwallex card routing contract', () => {
     expect(consolePage).toContain('OrderState.FINISHED');
   });
 
-  it('keeps Airwallex out of Stripe dialogs', () => {
+  it('keeps existing payment polling behavior and Airwallex out of Stripe dialogs', () => {
     for (const path of ['src/pages/console/order/Detail.vue', 'src/pages/order/Pay.vue']) {
       const page = source(path);
       expect(page).toContain('payWay === PayWay.Stripe || payWay === PayWay.Card');
+      expect(page).not.toContain('MAX_ORDER_POLL_ATTEMPTS');
       expect(page).not.toContain('payWay === PayWay.Airwallex)"');
     }
   });
