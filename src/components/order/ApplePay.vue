@@ -1,5 +1,11 @@
 <template>
-  <el-dialog :model-value="visible" :title="$t('application.title.buyService')" width="500px" center>
+  <el-dialog
+    :model-value="visible"
+    :title="$t('application.title.buyService')"
+    width="500px"
+    center
+    @close="$emit('hide')"
+  >
     <p class="text-center">
       {{ statusText }}
     </p>
@@ -9,8 +15,7 @@
 <script lang="ts">
 import { defineComponent } from 'vue';
 import { ElDialog, ElMessage } from 'element-plus';
-import { orderOperator } from '@/operators';
-import { IOrder, IOrderDetailResponse, OrderState } from '@/models';
+import { IOrder } from '@/models';
 import { purchaseAndVerify } from '@/utils';
 
 interface IData {
@@ -37,7 +42,7 @@ export default defineComponent({
       default: false
     }
   },
-  emits: ['hide', 'update:modelValue'],
+  emits: ['hide', 'verified'],
   data(): IData {
     return {
       refreshTimer: undefined,
@@ -117,29 +122,7 @@ export default defineComponent({
         this.$emit('hide');
         return;
       }
-      // Verified server-side; poll once to pick up the FINISHED state + balance.
-      this.onRefresh();
-    },
-    onRefresh() {
-      if (!this.modelValue.id || this.disposed || !this.visible) {
-        return;
-      }
-      const orderId = this.modelValue.id;
-      orderOperator
-        .refresh(orderId)
-        .then(({ data }: { data: IOrderDetailResponse }) => {
-          if (this.disposed || !this.visible || this.modelValue.id !== orderId) return;
-          this.$emit('update:modelValue', data);
-          if (data.state !== OrderState.PAID && data.state !== OrderState.FINISHED) {
-            this.refreshTimer = window.setTimeout(() => this.onRefresh(), 2000);
-          } else {
-            this.$emit('hide');
-          }
-        })
-        .catch(() => {
-          if (this.disposed || !this.visible || this.modelValue.id !== orderId) return;
-          this.refreshTimer = window.setTimeout(() => this.onRefresh(), 5000);
-        });
+      this.$emit('verified');
     }
   }
 });

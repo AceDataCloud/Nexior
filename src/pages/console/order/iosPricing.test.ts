@@ -2,8 +2,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushPromises } from '@vue/test-utils';
 
-const { ios, refresh, pay } = vi.hoisted(() => ({ ios: vi.fn(), refresh: vi.fn(), pay: vi.fn() }));
-vi.mock('@/operators/order', () => ({ orderOperator: { refresh, pay } }));
+const { ios, get, pay } = vi.hoisted(() => ({ ios: vi.fn(), get: vi.fn(), pay: vi.fn() }));
+vi.mock('@/operators/order', () => ({ orderOperator: { get, pay } }));
 vi.mock('@/utils', () => ({
   isIOS: ios,
   isAndroid: () => false,
@@ -23,11 +23,15 @@ vi.mock('@/utils/airwallexCheckout', () => ({ redirectToAirwallexCheckout: vi.fn
 
 import Detail from './Detail.vue';
 
-const legacyOrder = { id: 'order-id', state: 'Pending', price: 13.5, discount: 0.1 };
+const legacyOrder = { id: 'order-id', user_id: 1, state: 'Pending', price: 13.5, discount: 0.1 };
 const appleOrder = { ...legacyOrder, price: 18.99, discount: 0, pay_way: 'AppleIAP' };
 
 const context = () => ({
   id: 'order-id',
+  accountToken: 'test-token',
+  orderVersion: 0,
+  $route: { query: {} },
+  stopOrderPolling: vi.fn(),
   order: undefined,
   loading: false,
   prepaying: false,
@@ -41,7 +45,7 @@ describe('iOS order pricing before native payment', () => {
   beforeEach(() => {
     vi.resetAllMocks();
     ios.mockReturnValue(true);
-    refresh.mockResolvedValue({ data: legacyOrder });
+    get.mockResolvedValue({ data: legacyOrder });
     pay.mockResolvedValue({ data: appleOrder });
   });
 
@@ -55,7 +59,7 @@ describe('iOS order pricing before native payment', () => {
   });
 
   it('does not reprice historical finished orders or web pending orders', async () => {
-    refresh.mockResolvedValueOnce({ data: { ...legacyOrder, state: 'Finished' } });
+    get.mockResolvedValueOnce({ data: { ...legacyOrder, state: 'Finished' } });
     Detail.methods!.onFetchData.call(context() as never);
     await flushPromises();
     ios.mockReturnValue(false);

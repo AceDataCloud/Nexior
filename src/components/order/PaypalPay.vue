@@ -1,5 +1,11 @@
 <template>
-  <el-dialog :model-value="visible" :title="$t('application.title.buyService')" width="500px" center>
+  <el-dialog
+    :model-value="visible"
+    :title="$t('application.title.buyService')"
+    width="500px"
+    center
+    @close="$emit('hide')"
+  >
     <p class="text-center">
       {{ $t('order.message.buyInExternalUrl') }}
     </p>
@@ -7,14 +13,9 @@
 </template>
 
 <script lang="ts">
-import { orderOperator } from '@/operators';
 import { defineComponent } from 'vue';
 import { ElDialog } from 'element-plus';
-import { IOrder, IOrderDetailResponse, OrderState } from '@/models';
-
-interface IData {
-  refreshTimer: number | undefined;
-}
+import { IOrder } from '@/models';
 
 export default defineComponent({
   name: 'PaypalPayOrderDialog',
@@ -32,12 +33,7 @@ export default defineComponent({
       default: false
     }
   },
-  emits: ['hide', 'update:modelValue'],
-  data(): IData {
-    return {
-      refreshTimer: undefined
-    };
-  },
+  emits: ['hide'],
   watch: {
     visible: {
       handler(val) {
@@ -45,39 +41,6 @@ export default defineComponent({
           window.open(this.modelValue.pay_url, '_blank');
         }
       }
-    }
-  },
-  mounted() {
-    this.onRefresh();
-  },
-  unmounted() {
-    if (this.refreshTimer) {
-      clearTimeout(this.refreshTimer);
-    }
-  },
-  methods: {
-    onRefresh() {
-      if (!this.modelValue.id) {
-        console.error('id does not exist');
-        return;
-      }
-      orderOperator
-        .refresh(this.modelValue.id)
-        .then(({ data: data }: { data: IOrderDetailResponse }) => {
-          if (data.state !== OrderState.PAID) {
-            setTimeout(() => {
-              this.onRefresh();
-            }, 2000);
-          } else {
-            this.$emit('hide');
-          }
-          this.$emit('update:modelValue', data);
-        })
-        .catch(() => {
-          setTimeout(() => {
-            this.onRefresh();
-          }, 5000);
-        });
     }
   }
 });

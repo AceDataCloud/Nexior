@@ -1,5 +1,12 @@
 <template>
-  <el-dialog :model-value="visible" :title="$t('order.title.x402')" :width="dialogWidth" top="8vh" class="x402-dialog">
+  <el-dialog
+    :model-value="visible"
+    :title="$t('order.title.x402')"
+    :width="dialogWidth"
+    top="8vh"
+    class="x402-dialog"
+    @close="$emit('hide')"
+  >
     <section class="x402-content">
       <header class="x402-intro">
         <el-icon :size="20" class="x402-intro-icon"
