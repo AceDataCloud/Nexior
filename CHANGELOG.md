@@ -1,8 +1,18 @@
 # Change Log - @acedatacloud/nexior
 
-<!-- This log was last generated on Thu, 17 Dec 2026 20:15:00 GMT and should not be manually modified. -->
+<!-- This log was last generated on Sat, 19 Dec 2026 20:12:58 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 3.395.3
+
+Sat, 19 Dec 2026 20:12:58 GMT
+
+### Patches
+
+- Show the platform logo as the main connector list icon with the account photo in the lower-right corner. (dev@acedata.cloud)
+- Skip automatic payment refresh for completed orders. (dev@acedata.cloud)
+- Recover saved Studio logins when possible and remove expired sessions without leaving the account switcher. (dev@acedata.cloud)
 
 ## 3.395.2
 
