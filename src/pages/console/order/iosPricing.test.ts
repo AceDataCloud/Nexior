@@ -2,8 +2,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushPromises } from '@vue/test-utils';
 
-const { ios, refresh, pay } = vi.hoisted(() => ({ ios: vi.fn(), refresh: vi.fn(), pay: vi.fn() }));
-vi.mock('@/operators/order', () => ({ orderOperator: { refresh, pay } }));
+const { ios, get, refresh, pay } = vi.hoisted(() => ({ ios: vi.fn(), get: vi.fn(), refresh: vi.fn(), pay: vi.fn() }));
+vi.mock('@/operators/order', () => ({ orderOperator: { get, refresh, pay } }));
 vi.mock('@/utils', () => ({
   isIOS: ios,
   isAndroid: () => false,
@@ -23,7 +23,7 @@ vi.mock('@/utils/airwallexCheckout', () => ({ redirectToAirwallexCheckout: vi.fn
 
 import Detail from './Detail.vue';
 
-const legacyOrder = { id: 'order-id', state: 'Pending', price: 13.5, discount: 0.1 };
+const legacyOrder = { id: 'order-id', user_id: 'owner', state: 'Pending', price: 13.5, discount: 0.1 };
 const appleOrder = { ...legacyOrder, price: 18.99, discount: 0, pay_way: 'AppleIAP' };
 
 const context = () => ({
@@ -41,6 +41,7 @@ describe('iOS order pricing before native payment', () => {
   beforeEach(() => {
     vi.resetAllMocks();
     ios.mockReturnValue(true);
+    get.mockResolvedValue({ data: legacyOrder });
     refresh.mockResolvedValue({ data: legacyOrder });
     pay.mockResolvedValue({ data: appleOrder });
   });
@@ -50,14 +51,16 @@ describe('iOS order pricing before native payment', () => {
     Detail.methods!.onFetchData.call(ctx as never);
     await flushPromises();
     expect(pay).toHaveBeenCalledWith('order-id', { pay_way: 'AppleIAP' });
+    expect(refresh).toHaveBeenCalledOnce();
     expect(ctx.order).toEqual(appleOrder);
     expect(ctx.loading).toBe(false);
   });
 
   it('does not reprice historical finished orders or web pending orders', async () => {
-    refresh.mockResolvedValueOnce({ data: { ...legacyOrder, state: 'Finished' } });
+    get.mockResolvedValueOnce({ data: { ...legacyOrder, state: 'Finished' } });
     Detail.methods!.onFetchData.call(context() as never);
     await flushPromises();
+    expect(refresh).not.toHaveBeenCalled();
     ios.mockReturnValue(false);
     Detail.methods!.onFetchData.call(context() as never);
     await flushPromises();

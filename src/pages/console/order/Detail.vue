@@ -613,6 +613,10 @@ export default defineComponent({
     startOrderPolling(delay = 0) {
       this.stopOrderPolling();
       const poll = async () => {
+        if (this.order?.state === OrderState.FINISHED) {
+          this.paying = false;
+          return;
+        }
         try {
           const { data } = await orderOperator.refresh(this.id);
           this.order = data;
@@ -642,8 +646,13 @@ export default defineComponent({
     },
     onFetchData() {
       this.loading = true;
+      const id = this.id;
       orderOperator
-        .refresh(this.id)
+        .get(id)
+        .then((response) => {
+          if (!('user_id' in response.data)) throw new Error('Authenticated order detail required');
+          return response.data.state === OrderState.FINISHED ? response : orderOperator.refresh(id);
+        })
         .then(async ({ data }: { data: IOrderDetailResponse }) => {
           if (isIOS() && data.state === OrderState.PENDING) {
             this.order = (await orderOperator.pay(this.id, { pay_way: PayWay.Apple })).data;

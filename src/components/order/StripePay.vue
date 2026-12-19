@@ -106,6 +106,7 @@ export default defineComponent({
       await Stripe.presentPaymentSheet();
     },
     onRefresh() {
+      if (this.modelValue.state === OrderState.FINISHED) return;
       if (!this.modelValue.id) {
         console.error('id does not exist');
         return;
@@ -114,7 +115,7 @@ export default defineComponent({
         .refresh(this.modelValue.id)
         .then(({ data: data }: { data: IOrderDetailResponse }) => {
           // if not paid, check for next loop
-          if (data.state !== OrderState.PAID) {
+          if (data.state !== OrderState.PAID && data.state !== OrderState.FINISHED) {
             setTimeout(() => {
               this.onRefresh();
             }, 2000);

@@ -57,6 +57,7 @@ export default defineComponent({
   },
   methods: {
     onRefresh() {
+      if (this.modelValue.state === OrderState.FINISHED) return;
       if (!this.modelValue.id) {
         console.error('id does not exist');
         return;
@@ -64,7 +65,7 @@ export default defineComponent({
       orderOperator
         .refresh(this.modelValue.id)
         .then(({ data: data }: { data: IOrderDetailResponse }) => {
-          if (data.state !== OrderState.PAID) {
+          if (data.state !== OrderState.PAID && data.state !== OrderState.FINISHED) {
             setTimeout(() => {
               this.onRefresh();
             }, 2000);
