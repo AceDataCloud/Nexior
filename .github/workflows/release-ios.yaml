@@ -358,9 +358,8 @@ jobs:
           BUNDLE_ID: com.acedatacloud.nexior
           VERSION_NAME: ${{ needs.preflight.outputs.version-name }}
           BUILD_NUMBER: ${{ needs.preflight.outputs.version-code }}
-        # ASC takes ~5–20 min to finish processing an uploaded build before
-        # it can be added to a beta group or attached to an App Store version.
-        # Polls every 30s for up to 25 min, then sets build-id as a step output.
+        # Apple can still show Processing more than 25 minutes after accepting
+        # an IPA. Keep the existing upload and wait for its VALID build ID.
         run: |
           python <<'PY'
           import base64, json, os, sys, time, requests, jwt
@@ -395,10 +394,10 @@ jobs:
           app_id = app_data[0]['id']
           print(f'::notice::App ID: {app_id}')
 
-          deadline = time.time() + 25 * 60
+          deadline = time.monotonic() + 90 * 60
           build_id = None
           last_state = None
-          while time.time() < deadline:
+          while time.monotonic() < deadline:
               r = requests.get(
                   'https://api.appstoreconnect.apple.com/v1/builds',
                   params={
@@ -425,7 +424,7 @@ jobs:
                           sys.exit(f'::error::Build processing failed (state={state})')
               else:
                   print(f'::warning::ASC /v1/builds {r.status_code}: {r.text[:200]}')
-              time.sleep(30)
+              time.sleep(60)
 
           if not build_id:
               sys.exit('Timed out waiting for a VALID TestFlight build for distribution.')
