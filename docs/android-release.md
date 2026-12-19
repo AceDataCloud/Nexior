@@ -33,7 +33,7 @@ active Play track when resolving the photo/video permissions policy warning.
 
 Android checks Google Play every day at 09:00 Asia/Shanghai. If any track is `IN_REVIEW`, it waits; otherwise it submits a newer version, updating beta and production together in one review with 100% production rollout by default. The 05:47 schedule only runs iOS, so an earlier Android beta review cannot block production each day. Manual Android releases use the same check.
 
-`scripts/play_release.py` reads Google's [release lifecycle summaries](https://developers.google.com/android-publisher/api-ref/rest/v3/applications.tracks.releases/list), checks again before committing, and stops on API errors. Play runs are serialized. The production policy hold still applies. Use `dry_run=true` to check the decision without uploading or submitting.
+`scripts/play_release.py` reads Google's [release lifecycle summaries](https://developers.google.com/android-publisher/api-ref/rest/v3/applications.tracks.releases/list), checks every track when opening the publishing edit, and retries quota-limited release-list reads with bounded backoff. A concurrent change invalidates the edit and prevents the commit. Play runs are serialized. The production policy hold still applies. Use `dry_run=true` to check the decision without uploading or submitting.
 
 ## Pipeline overview
 
@@ -59,7 +59,7 @@ src/constants/mobile.ts        (MOBILE_APP_VERSION)
        ├── recheck review state and reuse an existing bundle when possible
        ├── upload a new Play AAB if needed
        ├── update beta and, when requested, production in one edit
-       ├── recheck for a review started during upload
+       ├── keep the same edit so a concurrent store change invalidates the commit
        └── commit once (automatic review; 100% production by default)
 ```
 
