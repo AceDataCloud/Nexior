@@ -75,7 +75,6 @@ import { useStore } from 'vuex';
 import { t } from '@/i18n';
 import { ElMessage, ElPopover } from 'element-plus';
 import { Check, ChevronRight, Plus } from '@lucide/vue';
-import axios from 'axios';
 import defaultAvatar from '@/assets/images/avatar.png';
 import { rememberAccount } from '@/utils/auth/accountSessions';
 import type { IRootState } from '@/store/common/models';
@@ -120,16 +119,14 @@ async function select(id: string) {
   }
   busy.value = true;
   try {
-    await store.dispatch('switchAccount', id);
-    close();
-  } catch (error) {
-    if (axios.isAxiosError(error) && error.response?.status === 401) {
+    const result = await store.dispatch('switchAccount', id);
+    if (result === 'expired') {
       ElMessage.warning(t('common.account.expired'));
-      busy.value = false;
-      await add();
     } else {
-      ElMessage.error(t('common.account.switchFailed'));
+      close();
     }
+  } catch {
+    ElMessage.error(t('common.account.switchFailed'));
   } finally {
     busy.value = false;
   }

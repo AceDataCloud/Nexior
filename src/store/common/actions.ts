@@ -10,6 +10,7 @@ import { ActionContext } from 'vuex';
 import { createFingerprintResolver } from '@acedatacloud/core/fingerprint';
 import { IRootState } from './models';
 import {
+  authOperator,
   userOperator,
   ssoOperator,
   siteOperator,
@@ -279,14 +280,62 @@ export const addAccount = async ({ commit, dispatch }: ActionContext<IRootState,
   await dispatch('login', { redirect: '/', addAccount: true });
 };
 
+async function renewSavedAccountToken(refresh: string): Promise<IToken | undefined> {
+  try {
+    const { data } = await authOperator.refreshToken({ refresh_token: refresh });
+    if (!data?.access_token) throw new Error('Invalid refresh response');
+    return { access: data.access_token, refresh: data.refresh_token || refresh };
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      const { status, data } = error.response || {};
+      if (
+        status === 401 ||
+        (status === 403 && data?.code === 'user_restricted') ||
+        (status === 403 && data?.code === 'permission_denied' && data.detail === 'user is inactive') ||
+        (status === 404 && data?.code === 'not_found')
+      ) {
+        return undefined;
+      }
+    }
+    throw error;
+  }
+}
+
 export const switchAccount = async ({ state, commit }: ActionContext<IRootState, IRootState>, id: string) => {
   if (id === state.user?.id) return;
   const account = state.accounts.find((item) => item.user.id === id);
   if (!account) return;
-  const user = await validateAccountToken(account.token);
+  let token = account.token;
+  const activeAccess = state.token.access;
+  const checkSelection = () => {
+    const saved = state.accounts.find((item) => item.user.id === id);
+    if (
+      !saved ||
+      saved.token.access !== token.access ||
+      saved.token.refresh !== token.refresh ||
+      state.token.access !== activeAccess
+    ) {
+      throw new Error('Saved login changed during switch');
+    }
+  };
+  let user: IUser;
+  try {
+    user = await validateAccountToken(token);
+  } catch (error) {
+    if (!axios.isAxiosError(error) || error.response?.status !== 401) throw error;
+    checkSelection();
+    const renewed = token.refresh ? await renewSavedAccountToken(token.refresh) : undefined;
+    checkSelection();
+    // Rotation may invalidate the old refresh token even if the next profile request fails.
+    commit('updateSavedAccountToken', { id, token: renewed });
+    if (!renewed) return 'expired';
+    token = renewed;
+    user = await validateAccountToken(renewed);
+  }
+  checkSelection();
   if (user.id !== id) throw new Error('Account identity mismatch');
   commit('rememberCurrentAccount');
-  activateAccount(state, { user, token: account.token });
+  activateAccount(state, { user, token });
 };
 
 export const login = async (

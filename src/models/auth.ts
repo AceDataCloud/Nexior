@@ -4,7 +4,10 @@ export interface IToken {
   expiration?: number;
 }
 
-export interface ITokenResponse extends IToken {}
+export interface IRefreshTokenResponse {
+  access_token: string;
+  refresh_token?: string;
+}
 
 export interface IOAuthTokenRequest {
   code: string;

@@ -86,4 +86,15 @@ describe('saved account sessions', () => {
     expect(window.location.replace).toHaveBeenCalledWith('https://studio.example/');
     expect(isAccountTransitioning()).toBe(true);
   });
+
+  it('adopts removed or renewed saved logins without navigating a tab that kept its active account', async () => {
+    const { followAccountChange } = await import('./accountSessions');
+    const renewed = { ...b, token: { access: 'new-access', refresh: 'new-refresh' } };
+    for (const accounts of [[a, renewed], [a], []]) {
+      const event = { key: 'vuex', storageArea: localStorage, newValue: JSON.stringify({ token: a.token, accounts }) };
+      expect(followAccountChange(event as StorageEvent, a.token.access)).toEqual(accounts);
+    }
+    expect(window.location.replace).not.toHaveBeenCalled();
+    expect(localStorage.setItem).not.toHaveBeenCalled();
+  });
 });
