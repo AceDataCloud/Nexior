@@ -116,7 +116,13 @@ const store = createStore({
 });
 
 if (!import.meta.env.SSR) {
-  window.addEventListener('storage', (event) => followAccountChange(event, store.state.token?.access));
+  window.addEventListener('storage', (event) => {
+    const accounts = followAccountChange(event, store.state.token?.access);
+    if (accounts && JSON.stringify(accounts) !== JSON.stringify(store.state.accounts)) {
+      // Adopt the already persisted list without echoing the rest of this tab's state back to storage.
+      store.replaceState({ ...store.state, accounts });
+    }
+  });
 }
 
 setFeatureConfigReader(() => store.getters.config);

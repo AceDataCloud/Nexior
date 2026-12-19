@@ -63,11 +63,16 @@ export function activateAccount(state: Record<string, any>, account: SavedAccoun
 }
 
 /** Other tabs share the persisted session and must discard their old in-memory identity too. */
-export function followAccountChange(event: StorageEvent, currentAccess?: string): void {
+export function followAccountChange(event: StorageEvent, currentAccess?: string): SavedAccount[] | undefined {
   if (event.storageArea !== localStorage || (event.key !== 'vuex' && event.key !== null)) return;
   try {
-    const access = event.newValue ? JSON.parse(event.newValue)?.token?.access : undefined;
-    if (access === currentAccess || transitioning) return;
+    if (transitioning) return;
+    const saved = event.newValue ? JSON.parse(event.newValue) : null;
+    if (saved?.token?.access === currentAccess) {
+      // The selected account can expire or renew while this tab stays signed in as the same user.
+      if (Array.isArray(saved?.accounts)) return saved.accounts;
+      return;
+    }
     transitioning = true;
     cancelAddingAccount();
     window.location.replace(new URL('/', window.location.href).href);
