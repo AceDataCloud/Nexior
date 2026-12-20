@@ -7,9 +7,12 @@ import Composer from './Composer.vue';
 import SidePanel from './SidePanel.vue';
 import ConnectorStrip from './ConnectorStrip.vue';
 import Distribution from '@/pages/distribution/Index.vue';
-import { listEnabledConnectors } from './connectorCatalogCache';
+import { listComposerConnectors } from './connectorCatalogCache';
 
-vi.mock('./connectorCatalogCache', () => ({ listEnabledConnectors: vi.fn() }));
+vi.mock('./connectorCatalogCache', () => ({
+  listComposerConnectors: vi.fn(),
+  clearComposerConnectorsCache: vi.fn()
+}));
 
 const originalLocation = window.location;
 const wrappers: VueWrapper[] = [];
@@ -42,10 +45,16 @@ const global = {
 beforeEach(() => {
   vi.stubEnv('VITE_SURFACE', 'web');
   push.mockReset();
-  vi.mocked(listEnabledConnectors)
+  vi.mocked(listComposerConnectors)
     .mockReset()
     .mockResolvedValue([
-      { id: 'connector-1', identifier: 'drive', name: 'Drive', icon_url: 'https://example.com/drive.png' }
+      {
+        id: 'connector-1',
+        identifier: 'google/drive',
+        name: 'Drive',
+        icon_url: 'https://example.com/drive.png',
+        installed: true
+      }
     ]);
   vi.spyOn(distributionStatusOperator, 'initialize').mockResolvedValue(undefined as never);
   vi.spyOn(distributionStatusOperator, 'getAll').mockResolvedValue({ data: { items: [] } } as never);
@@ -86,7 +95,7 @@ describe('official chat tool entry points', () => {
     expect(sidebar.text().includes('chat.artifacts.navTitle')).toBe(allowed);
     expect(connectors.find('.connector-strip').exists()).toBe(allowed);
     expect(distribution.find('.automation-card').exists()).toBe(allowed);
-    expect(listEnabledConnectors).toHaveBeenCalledTimes(allowed ? 1 : 0);
+    expect(listComposerConnectors).toHaveBeenCalledTimes(allowed ? 1 : 0);
 
     // Normal tenant chat and account features stay available.
     expect(composer.text()).toContain('chat.composer.addFiles');
@@ -104,7 +113,7 @@ describe('official chat tool entry points', () => {
     } else {
       document.dispatchEvent(new Event('visibilitychange'));
       await connectors.vm.loadConnectors(true);
-      expect(listEnabledConnectors).not.toHaveBeenCalled();
+      expect(listComposerConnectors).not.toHaveBeenCalled();
     }
   });
 });

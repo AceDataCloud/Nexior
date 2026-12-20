@@ -1,17 +1,38 @@
 <template>
-  <!-- Compact strip of the user's enabled (ACTIVE-connection) connector icons.
-       Self-contained + placement-agnostic — the parent decides where it sits.
-       Display-first: clicking any chip (or the +N overflow) opens the
-       connections manager. Renders nothing when there are no active
-       connections or the user is logged out. -->
-  <div v-if="showOfficialTools && visibleConnectors.length > 0" class="connector-strip">
-    <el-tooltip v-for="c in visibleConnectors" :key="c.id" effect="dark" :content="c.name" placement="top">
-      <span class="connector-chip" role="button" @click="onOpen">
-        <img class="connector-icon" :src="c.icon_url" :alt="c.name" loading="lazy" />
-      </span>
+  <div v-if="showOfficialTools && strip.visible.length" class="connector-strip">
+    <el-tooltip
+      v-for="connector in strip.visible"
+      :key="connector.id"
+      :content="chipLabel(connector)"
+      :trigger="['hover', 'focus']"
+      :trigger-keys="[]"
+      placement="top"
+    >
+      <button
+        type="button"
+        class="connector-chip"
+        :class="{ 'connector-suggested': !connector.installed }"
+        :aria-label="chipLabel(connector)"
+        @click="onOpen(connector.installed ? undefined : connector.identifier)"
+      >
+        <img class="connector-icon" :src="connector.icon_url" alt="" loading="lazy" />
+      </button>
     </el-tooltip>
-    <el-tooltip v-if="overflowCount > 0" effect="dark" :content="$t('chat.composer.connections')" placement="top">
-      <span class="connector-chip connector-more" role="button" @click="onOpen"> +{{ overflowCount }} </span>
+    <el-tooltip
+      v-if="strip.overflow"
+      :content="$t('chat.composer.connections')"
+      :trigger="['hover', 'focus']"
+      :trigger-keys="[]"
+      placement="top"
+    >
+      <button
+        type="button"
+        class="connector-chip connector-more"
+        :aria-label="`${$t('chat.composer.connections')} +${strip.overflow}`"
+        @click="onOpen()"
+      >
+        +{{ strip.overflow }}
+      </button>
     </el-tooltip>
   </div>
 </template>
@@ -19,11 +40,9 @@
 <script lang="ts">
 import { defineComponent } from 'vue';
 import { ElTooltip } from 'element-plus';
-import { listEnabledConnectors, type IEnabledConnector } from './connectorCatalogCache';
+import { clearComposerConnectorsCache, listComposerConnectors, type IComposerConnector } from './connectorCatalogCache';
 import { isMainOfficial, isWeb, openConnectionsManager } from '@/utils';
 
-// Show at most this many connector chips; beyond it the last slot becomes a
-// "+N" overflow chip so the row never exceeds MAX_CONNECTORS items.
 const MAX_CONNECTORS = 5;
 
 export default defineComponent({
@@ -33,10 +52,7 @@ export default defineComponent({
   },
   data() {
     return {
-      enabledConnectors: [] as IEnabledConnector[],
-      // Monotonic load id — only the most recent loadConnectors() may write
-      // state, so an older same-user fetch resolving after a newer force
-      // refresh can't overwrite it with stale icons.
+      connectors: [] as IComposerConnector[],
       loadSeq: 0
     };
   },
@@ -44,53 +60,40 @@ export default defineComponent({
     showOfficialTools(): boolean {
       return isMainOfficial() || !isWeb();
     },
-    visibleConnectors(): IEnabledConnector[] {
-      if (this.enabledConnectors.length <= MAX_CONNECTORS) {
-        return this.enabledConnectors;
-      }
-      return this.enabledConnectors.slice(0, MAX_CONNECTORS - 1);
-    },
-    overflowCount(): number {
-      if (this.enabledConnectors.length <= MAX_CONNECTORS) {
-        return 0;
-      }
-      return this.enabledConnectors.length - (MAX_CONNECTORS - 1);
+    strip(): { visible: IComposerConnector[]; overflow: number } {
+      const count = this.connectors.length;
+      const overflow = this.connectors[0]?.installed && count > MAX_CONNECTORS ? count - (MAX_CONNECTORS - 1) : 0;
+      return { visible: this.connectors.slice(0, overflow ? MAX_CONNECTORS - 1 : MAX_CONNECTORS), overflow };
     },
     userId(): string | null {
       return this.$store.getters.user?.id ?? null;
     }
   },
   watch: {
-    // Login / logout / account switch — clear immediately so one account's
-    // icons never linger for the next user, then reload.
     userId() {
-      this.enabledConnectors = [];
+      this.connectors = [];
       void this.loadConnectors(true);
     }
   },
   mounted() {
     if (!this.showOfficialTools) return;
     void this.loadConnectors();
-    // The user manages connections in another tab (auth.acedata.cloud);
-    // refetch when they return so connects/disconnects reflect without a
-    // full reload.
     document.addEventListener('visibilitychange', this.onVisibilityChange);
   },
   beforeUnmount() {
     document.removeEventListener('visibilitychange', this.onVisibilityChange);
   },
   methods: {
+    chipLabel(connector: IComposerConnector): string {
+      return connector.installed ? connector.name : this.$t('connection.method.dialogTitle', { name: connector.name });
+    },
     async loadConnectors(force = false) {
       if (!this.showOfficialTools) return;
-      // listEnabledConnectors() never throws (returns [] on error / when
-      // logged out) so the strip just stays hidden rather than breaking.
       const requestedUserId = this.userId;
       const seq = ++this.loadSeq;
-      const list = await listEnabledConnectors(requestedUserId, force);
-      // Drop a stale resolution: a newer load has since started (e.g. a force
-      // refresh) or the user switched / logged out while this was in flight.
+      const list = await listComposerConnectors(requestedUserId, force);
       if (seq === this.loadSeq && this.userId === requestedUserId) {
-        this.enabledConnectors = list;
+        this.connectors = list;
       }
     },
     onVisibilityChange() {
@@ -98,8 +101,10 @@ export default defineComponent({
         void this.loadConnectors(true);
       }
     },
-    onOpen() {
-      openConnectionsManager(undefined, this.$router);
+    onOpen(identifier?: string) {
+      // The manager is a same-tab route. Fetch fresh statuses when chat remounts.
+      clearComposerConnectorsCache();
+      openConnectionsManager(identifier, this.$router);
     }
   }
 });
@@ -115,6 +120,8 @@ export default defineComponent({
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    box-sizing: border-box;
+    padding: 0;
     width: 20px;
     height: 20px;
     border-radius: 50%;
@@ -129,11 +136,18 @@ export default defineComponent({
       transform: translateY(-1px);
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
     }
+    &:focus-visible {
+      outline: 2px solid var(--el-color-primary);
+      outline-offset: 2px;
+    }
     .connector-icon {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
+    }
+    &.connector-suggested .connector-icon {
+      opacity: 0.48;
     }
     &.connector-more {
       font-size: 9px;
