@@ -90,7 +90,7 @@
                 order.id === id &&
                 (order.state === OrderState.PAID || order.state === OrderState.FINISHED || order.invoice)
               "
-              class="mb-5"
+              class="order-invoice-section"
             >
               <el-col :xs="24" :sm="{ span: 16, offset: 4 }">
                 <el-divider border-style="dashed" />
@@ -765,6 +765,9 @@ export default defineComponent({
 <style lang="scss" scoped>
 .el-card {
   min-height: 500px;
+}
+.order-invoice-section :deep(.el-divider--horizontal) {
+  margin-block: 0 16px;
 }
 .order {
   padding-top: 50px;

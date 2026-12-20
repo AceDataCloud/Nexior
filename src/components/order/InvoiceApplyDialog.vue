@@ -2,7 +2,8 @@
   <el-dialog
     :model-value="modelValue"
     :title="$t('invoice.title.apply')"
-    width="min(520px, calc(100% - 24px))"
+    class="invoice-apply-dialog"
+    width="min(560px, calc(100% - 24px))"
     align-center
     append-to-body
     :show-close="!submitting"
@@ -15,10 +16,7 @@
       <p>{{ loadError }}</p>
       <el-button @click="refresh++">{{ $t('common.button.refresh') }}</el-button>
     </div>
-    <el-form v-else-if="preview" label-position="top" :disabled="submitting">
-      <el-form-item :label="$t('invoice.field.region')">
-        {{ $t(`invoice.tab.${region}`) }}
-      </el-form-item>
+    <el-form v-else-if="preview" class="invoice-form" label-position="top" :disabled="submitting">
       <el-form-item :label="$t('invoice.field.billingProfile')">
         <el-select v-if="profiles.length" v-model="profileId" :placeholder="$t('invoice.field.billingProfile')">
           <el-option v-for="profile in profiles" :key="profile.id" :value="profile.id" :label="profileLabel(profile)" />
@@ -31,8 +29,8 @@
           <el-button link @click="refresh++">{{ $t('common.button.refresh') }}</el-button>
         </div>
       </el-form-item>
-      <template v-if="region === 'china'">
-        <el-form-item :label="$t('invoice.field.invoiceType')">
+      <div v-if="region === 'china'" class="invoice-options">
+        <el-form-item class="type-field" :label="$t('invoice.field.invoiceType')">
           <el-radio-group v-model="invoiceType">
             <el-radio-button value="general">{{ $t('invoice.type.general') }}</el-radio-button>
             <el-radio-button value="special" :disabled="!selectedProfile?.tax_number || taxNumberTooLong">
@@ -40,19 +38,28 @@
             </el-radio-button>
           </el-radio-group>
         </el-form-item>
-        <el-form-item v-if="invoiceType === 'general'" :label="$t('invoice.field.itemType')">
+        <el-form-item v-if="invoiceType === 'general'" class="item-field" :label="$t('invoice.field.itemType')">
           <el-select v-model="itemType">
             <el-option value="technical_service" :label="$t('invoice.item.technical_service')" />
             <el-option value="information_system_service" :label="$t('invoice.item.information_system_service')" />
           </el-select>
         </el-form-item>
-        <el-form-item :label="$t('invoice.field.taxRate')">{{ $t('invoice.message.taxRateFixed') }}</el-form-item>
-      </template>
-      <el-form-item :label="$t('invoice.field.amount')">
-        <strong dir="auto">
-          {{ preview.estimated ? '≈ ' : '' }}{{ Number(preview.amount).toFixed(2) }} {{ preview.currency }}
-        </strong>
-      </el-form-item>
+      </div>
+      <dl class="invoice-summary">
+        <div>
+          <dt>{{ $t('invoice.field.region') }}</dt>
+          <dd>{{ $t(`invoice.tab.${region}`) }}</dd>
+        </div>
+        <div class="summary-amount">
+          <dt>{{ $t('invoice.field.amount') }}</dt>
+          <dd>
+            <strong dir="ltr">
+              {{ preview.estimated ? '≈ ' : '' }}{{ Number(preview.amount).toFixed(2) }} {{ preview.currency }}
+            </strong>
+            <small v-if="region === 'china'">{{ $t('invoice.message.taxRateFixed') }}</small>
+          </dd>
+        </div>
+      </dl>
     </el-form>
     <template #footer>
       <el-button :disabled="submitting" @click="emit('update:modelValue', false)">
@@ -200,6 +207,72 @@ async function submit() {
 </script>
 
 <style scoped>
+:global(.el-dialog.invoice-apply-dialog) {
+  --el-dialog-padding-primary: clamp(16px, 4vw, 24px);
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 32px);
+}
+:global(.invoice-apply-dialog .el-dialog__body) {
+  overflow-y: auto;
+}
+:global(.invoice-apply-dialog .el-dialog__title) {
+  font-weight: 600;
+}
+.invoice-form {
+  display: grid;
+  gap: 18px;
+}
+.invoice-form :deep(.el-form-item) {
+  margin-bottom: 0;
+  min-width: 0;
+}
+.invoice-form :deep(.el-form-item__label) {
+  margin-bottom: 6px;
+}
+.invoice-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.type-field {
+  flex: 1 1 max-content;
+}
+.item-field {
+  flex: 1 1 192px;
+}
+.invoice-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  align-items: flex-start;
+  gap: 16px;
+  overflow-wrap: anywhere;
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: var(--el-border-radius-base);
+  background: var(--el-fill-color-light);
+}
+.invoice-summary dt,
+.invoice-summary small {
+  color: var(--el-text-color-regular);
+  font-size: 12px;
+}
+.invoice-summary dd {
+  margin: 3px 0 0;
+  line-height: 1.4;
+  color: var(--el-text-color-primary);
+}
+.summary-amount {
+  text-align: end;
+}
+.summary-amount strong {
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.summary-amount small {
+  display: block;
+  margin-top: 2px;
+}
 .profile-actions {
   width: 100%;
   color: var(--el-text-color-secondary);
@@ -208,5 +281,25 @@ async function submit() {
   margin: 4px 0;
   font-size: 13px;
   line-height: 1.5;
+}
+@media (max-width: 540px) {
+  .invoice-form,
+  .invoice-options {
+    display: grid;
+    gap: 14px;
+  }
+  .type-field :deep(.el-radio-group) {
+    display: inline-grid;
+    align-items: stretch;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 100%;
+  }
+  .type-field :deep(.el-radio-button__inner) {
+    display: grid;
+    align-items: center;
+    height: 100%;
+    padding-inline: 8px;
+    white-space: normal;
+  }
 }
 </style>

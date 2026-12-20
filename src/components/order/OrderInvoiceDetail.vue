@@ -1,23 +1,25 @@
 <template>
   <div class="invoice-row">
-    <span>{{ $t('invoice.title.invoice') }}</span>
-    <span v-if="loading">{{ $t('common.status.loading') }}</span>
-    <template v-else-if="loadFailed">
-      <span role="alert">{{ $t('invoice.message.loadFailed') }}</span>
-      <el-button size="small" @click="refresh()">{{ $t('common.button.refresh') }}</el-button>
-    </template>
-    <template v-else>
-      <span v-if="automationLabel" role="status">{{ $t(automationLabel) }}</span>
-      <invoice-status v-else-if="invoice" :invoice="invoice" />
-      <span v-else-if="!region">{{ $t('invoice.message.notEligible') }}</span>
-      <el-button v-if="canApply" type="primary" size="small" @click="showApply = true">
-        {{ $t(invoice ? 'invoice.button.reapply' : 'invoice.button.apply') }}
-      </el-button>
-      <el-button v-if="canCancel" size="small" :loading="cancelling" @click="cancel">
-        {{ $t('invoice.button.cancel') }}
-      </el-button>
-      <el-button v-if="pollingPaused" size="small" @click="refresh()">{{ $t('common.button.refresh') }}</el-button>
-    </template>
+    <span class="invoice-label">{{ $t('invoice.title.invoice') }}</span>
+    <div class="invoice-actions">
+      <span v-if="loading">{{ $t('common.status.loading') }}</span>
+      <template v-else-if="loadFailed">
+        <span role="alert">{{ $t('invoice.message.loadFailed') }}</span>
+        <el-button size="small" @click="refresh()">{{ $t('common.button.refresh') }}</el-button>
+      </template>
+      <template v-else>
+        <span v-if="automationLabel" role="status">{{ $t(automationLabel) }}</span>
+        <invoice-status v-else-if="invoice" :invoice="invoice" />
+        <span v-else-if="!region">{{ $t('invoice.message.notEligible') }}</span>
+        <el-button v-if="canApply" size="small" @click="showApply = true">
+          {{ $t(invoice ? 'invoice.button.reapply' : 'invoice.button.apply') }}
+        </el-button>
+        <el-button v-if="canCancel" size="small" :loading="cancelling" @click="cancel">
+          {{ $t('invoice.button.cancel') }}
+        </el-button>
+        <el-button v-if="pollingPaused" size="small" @click="refresh()">{{ $t('common.button.refresh') }}</el-button>
+      </template>
+    </div>
   </div>
   <el-alert
     v-if="!loadFailed && invoice?.status === 'Failed'"
@@ -152,9 +154,22 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .invoice-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+}
+.invoice-label {
+  line-height: 24px;
+}
+.invoice-actions {
   display: flex;
+  min-height: 24px;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+}
+.invoice-actions :deep(.el-button + .el-button) {
+  margin-inline-start: 0;
 }
 </style>
