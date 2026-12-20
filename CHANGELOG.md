@@ -1,8 +1,25 @@
 # Change Log - @acedatacloud/nexior
 
-<!-- This log was last generated on Sat, 19 Dec 2026 20:12:58 GMT and should not be manually modified. -->
+<!-- This log was last generated on Sun, 20 Dec 2026 20:19:07 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 3.396.0
+
+Sun, 20 Dec 2026 20:19:07 GMT
+
+### Minor changes
+
+- Show softly colored connector suggestions in the chat composer when no connections are active. (dev@acedata.cloud)
+- Apply for invoices and view issued invoices from Studio orders. (dev@acedata.cloud)
+- Browse, search and install skills from ClawHub in the Studio skill marketplace. (dev@acedata.cloud)
+
+### Patches
+
+- Align Studio generation tabs, media upload controls and form fields across image, video and audio tools. (dev@acedata.cloud)
+- Share the Studio appearance with Platform and Auth across reloads, custom domains and sign-in. (dev@acedata.cloud)
+- Improve skill marketplace cards with distinct light and dark surfaces and more compact skill details. (dev@acedata.cloud)
+- Restore the four order summary cards and match order actions to the compact application list buttons. (dev@acedata.cloud)
 
 ## 3.395.3
 
