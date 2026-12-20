@@ -1,4 +1,5 @@
 import { IApplication } from './application';
+import type { IOrderInvoice } from './invoice';
 import { IPackage } from './api';
 
 export enum OrderState {
@@ -39,6 +40,8 @@ export interface IOrder {
   alipay_url?: string;
   pay_way?: string;
   metadata?: Record<string, any>;
+  invoice?: IOrderInvoice | null;
+  invoice_automation?: { automatic: boolean; state: string } | null;
 }
 
 export interface IOrderPayRequest {

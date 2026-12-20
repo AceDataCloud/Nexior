@@ -1,71 +1,31 @@
 <template>
-  <el-row class="panel">
-    <el-col :span="24">
-      <el-row>
-        <el-col :span="24">
-          <h2 class="title">{{ $t('common.title.allOrders') }}</h2>
-        </el-col>
-      </el-row>
+  <section class="orders-page">
+    <header class="orders-heading">
+      <h2>{{ $t('common.title.allOrders') }}</h2>
+      <el-button :loading="exporting" @click="onExport">
+        <export-icon :size="'1em' as any" aria-hidden="true" focusable="false" />
+        {{ $t('order.button.export') }}
+      </el-button>
+    </header>
 
-      <!-- Summary Cards -->
-      <el-row :gutter="15" class="card-gap card-section-gap">
-        <el-col :md="6" :sm="12" :xs="24">
-          <el-card shadow="never" class="item-mini">
-            <el-skeleton v-if="summaryLoading" />
-            <div v-else class="card-content">
-              <div class="icon-wrapper">
-                <receipt-icon class="icon" :size="'1em' as any" aria-hidden="true" focusable="false" />
-              </div>
-              <p class="description">{{ $t('order.title.totalOrders') }}</p>
-              <p class="value">{{ summary.total_count }}</p>
-            </div>
-          </el-card>
-        </el-col>
-        <el-col :md="6" :sm="12" :xs="24">
-          <el-card shadow="never" class="item-mini">
-            <el-skeleton v-if="summaryLoading" />
-            <div v-else class="card-content">
-              <div class="icon-wrapper">
-                <money-icon class="icon" :size="'1em' as any" aria-hidden="true" focusable="false" />
-              </div>
-              <p class="description">{{ $t('order.title.totalSpent') }}</p>
-              <p class="value">{{ getPriceString({ value: summary.total_spent }) }}</p>
-            </div>
-          </el-card>
-        </el-col>
-        <el-col :md="6" :sm="12" :xs="24">
-          <el-card shadow="never" class="item-mini">
-            <el-skeleton v-if="summaryLoading" />
-            <div v-else class="card-content">
-              <div class="icon-wrapper">
-                <success-icon class="icon" :size="'1em' as any" aria-hidden="true" focusable="false" />
-              </div>
-              <p class="description">{{ $t('order.title.finishedOrders') }}</p>
-              <p class="value">{{ summary.state_counts?.Finished || 0 }}</p>
-            </div>
-          </el-card>
-        </el-col>
-        <el-col :md="6" :sm="12" :xs="24">
-          <el-card shadow="never" class="item-mini">
-            <el-skeleton v-if="summaryLoading" />
-            <div v-else class="card-content">
-              <div class="icon-wrapper">
-                <time-icon class="icon" :size="'1em' as any" aria-hidden="true" focusable="false" />
-              </div>
-              <p class="description">{{ $t('order.title.pendingOrders') }}</p>
-              <p class="value">{{ summary.state_counts?.Pending || 0 }}</p>
-            </div>
-          </el-card>
-        </el-col>
-      </el-row>
+    <dl class="order-summary">
+      <div v-for="item in summaryItems" :key="item.label" class="summary-item">
+        <dt>{{ $t(item.label) }}</dt>
+        <dd>
+          <el-skeleton v-if="summaryLoading" :rows="0" animated />
+          <template v-else>{{ item.value }}</template>
+        </dd>
+        <component :is="item.icon" class="summary-icon" :size="16" aria-hidden="true" />
+      </div>
+    </dl>
 
-      <!-- Filters -->
-      <div class="filter-row mb-3">
+    <div class="order-surface">
+      <div class="order-filters">
         <el-select
           v-model="filterState"
           clearable
-          :placeholder="$t('order.field.allStates')"
-          class="filter-select"
+          :aria-label="$t('order.field.state')"
+          :placeholder="$t('order.field.state')"
           @change="onFilterChange"
         >
           <el-option v-for="s in stateOptions" :key="s.value" :label="s.label" :value="s.value" />
@@ -73,8 +33,8 @@
         <el-select
           v-model="filterPayWay"
           clearable
-          :placeholder="$t('order.field.allPayWays')"
-          class="filter-select"
+          :aria-label="$t('order.field.payWay')"
+          :placeholder="$t('order.field.payWay')"
           @change="onFilterChange"
         >
           <el-option v-for="p in payWayOptions" :key="p.value" :label="p.label" :value="p.value" />
@@ -88,106 +48,84 @@
           :end-placeholder="$t('usage.placeholder.endDate')"
           @change="onFilterChange"
         />
-        <el-button type="primary" plain :loading="exporting" @click="onExport">
-          <export-icon class="mr-1" :size="'1em' as any" aria-hidden="true" focusable="false" />
-          {{ $t('order.button.export') }}
-        </el-button>
+      </div>
+      <div v-loading="loading" :aria-busy="loading">
+        <table v-if="orders.length" class="order-table" :aria-label="$t('common.title.allOrders')">
+          <thead>
+            <tr>
+              <th scope="col" class="order-info">{{ $t('common.entity.order') }}</th>
+              <th scope="col" class="order-amount">{{ $t('order.field.price') }}</th>
+              <th scope="col" class="order-state">{{ $t('order.field.state') }}</th>
+              <th scope="col" class="order-method">{{ $t('order.field.payWay') }}</th>
+              <th scope="col" class="order-date">{{ $t('order.field.createdAt') }}</th>
+              <th scope="col" class="order-invoice">{{ $t('invoice.title.invoice') }}</th>
+              <th scope="col" class="order-action">{{ $t('order.field.actions') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="order in orders" :key="order.id">
+              <td class="order-info">
+                <div v-if="order.description" class="order-description">{{ order.description }}</div>
+                <div v-if="order.id" class="order-id">
+                  <span :title="order.id">{{ order.id }}</span>
+                  <copy-to-clipboard :content="order.id" />
+                </div>
+              </td>
+              <td class="order-amount">{{ getPriceString({ value: order.price }) }}</td>
+              <td class="order-state">
+                <status-badge :tone="stateTagType(order.state || '')" density="compact">
+                  {{ stateLabel(order.state || '') }}
+                </status-badge>
+              </td>
+              <td class="order-method">{{ payWayLabel(order.pay_way) }}</td>
+              <td class="order-date">
+                <time :datetime="order.created_at">
+                  <span>{{ $dayjs.format(order.created_at, 'YYYY-MM-DD') }}</span>
+                  <span>{{ $dayjs.format(order.created_at, 'HH:mm:ss') }}</span>
+                </time>
+              </td>
+              <td class="order-invoice">
+                <invoice-status v-if="order.invoice" :invoice="order.invoice" />
+                <el-button
+                  v-else-if="invoiceRegionForOrder(order)"
+                  type="primary"
+                  size="small"
+                  @click="openInvoiceDialog(order)"
+                >
+                  {{ $t('invoice.button.apply') }}
+                </el-button>
+                <span v-else class="not-applicable">—</span>
+              </td>
+              <td class="order-action">
+                <el-button
+                  v-if="order.id"
+                  :type="isPendingAction(order.state || '') ? 'primary' : undefined"
+                  size="small"
+                  @click="goToDetail(order.id)"
+                >
+                  {{ $t(isPendingAction(order.state || '') ? 'order.button.continuePay' : 'order.button.checkDetail') }}
+                </el-button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <el-skeleton v-else-if="loading" :rows="3" animated class="orders-loading" />
+        <el-empty v-else :description="$t('common.message.noData')" />
       </div>
 
-      <!-- Table -->
-      <el-row>
-        <el-col :span="24">
-          <el-card shadow="never">
-            <el-table
-              v-loading="loading"
-              :data="orders"
-              stripe
-              :empty-text="$t('common.message.noData')"
-              class="min-h-[calc(100vh-450px)] mb-[20px]"
-            >
-              <el-table-column prop="id" :label="$t('order.field.id')" class-name="text-center" width="200px">
-                <template #default="scope">
-                  <span class="key">{{ scope.row.id }}</span>
-                  <span class="cursor-pointer">
-                    <copy-to-clipboard :content="scope.row.id" class="inline-block" />
-                  </span>
-                </template>
-              </el-table-column>
-              <el-table-column :label="$t('order.field.price')" width="110px" align="center">
-                <template #default="scope">
-                  <span class="price">{{ getPriceString({ value: scope.row?.price }) }}</span>
-                </template>
-              </el-table-column>
-              <el-table-column
-                :label="$t('order.field.description')"
-                min-width="220px"
-                class-name="hidden md:table-cell"
-                label-class-name="hidden md:table-cell"
-              >
-                <template #default="scope">
-                  <span class="description">{{ scope.row.description }}</span>
-                </template>
-              </el-table-column>
-              <el-table-column prop="state" :label="$t('order.field.state')" width="130px" align="center">
-                <template #default="scope">
-                  <status-badge :tone="stateTagType(scope.row.state)" class="mx-1" density="compact">
-                    {{ stateLabel(scope.row.state) }}
-                  </status-badge>
-                </template>
-              </el-table-column>
-              <el-table-column
-                :label="$t('order.field.payWay')"
-                width="120px"
-                align="center"
-                class-name="hidden md:table-cell"
-                label-class-name="hidden md:table-cell"
-              >
-                <template #default="scope">
-                  <span class="text-gray-500">{{ payWayLabel(scope.row.pay_way) }}</span>
-                </template>
-              </el-table-column>
-              <el-table-column
-                :label="$t('order.field.createdAt')"
-                width="200px"
-                class-name="hidden sm:table-cell"
-                label-class-name="hidden sm:table-cell"
-              >
-                <template #default="scope">
-                  <span class="created-at">{{ $dayjs.format(scope.row.created_at) }}</span>
-                </template>
-              </el-table-column>
-              <el-table-column min-width="130px" fixed="right">
-                <template #default="scope">
-                  <div class="flex items-center justify-center flex-wrap">
-                    <el-button
-                      v-if="isPendingAction(scope.row.state)"
-                      type="primary"
-                      size="small"
-                      @click="goToDetail(scope.row.id)"
-                    >
-                      {{ $t('order.button.continuePay') }}
-                    </el-button>
-                    <el-button v-else size="small" @click="goToDetail(scope.row.id)">
-                      {{ $t('order.button.checkDetail') }}
-                    </el-button>
-                  </div>
-                </template>
-              </el-table-column>
-            </el-table>
-          </el-card>
-        </el-col>
-      </el-row>
+      <div v-if="total" class="orders-pagination">
+        <pagination :current-page="page" :page-size="limit" :total="total" @change="onPageChange" />
+      </div>
+    </div>
 
-      <!-- Pagination -->
-      <el-row>
-        <el-col :span="10" :offset="14">
-          <div class="float-right">
-            <pagination :current-page="page" :page-size="limit" :total="total" @change="onPageChange" />
-          </div>
-        </el-col>
-      </el-row>
-    </el-col>
-  </el-row>
+    <invoice-apply-dialog
+      v-if="invoiceOrder"
+      v-model="invoiceDialogVisible"
+      :order-id="invoiceOrder.id"
+      :region="invoiceOrder.region"
+      @applied="onInvoiceApplied"
+    />
+  </section>
 </template>
 
 <script lang="ts">
@@ -197,23 +135,18 @@ import { defineComponent } from 'vue';
 import { orderOperator, IOrderSummary } from '@/operators/order';
 import { Pagination } from '@acedatacloud/core/components';
 import CopyToClipboard from '@/components/common/CopyToClipboard.vue';
-import {
-  ElRow,
-  ElCol,
-  ElTable,
-  ElTableColumn,
-  ElButton,
-  ElCard,
-  ElSelect,
-  ElOption,
-  ElDatePicker,
-  ElSkeleton
-} from 'element-plus';
+import { ElButton, ElSelect, ElOption, ElDatePicker, ElSkeleton, ElEmpty } from 'element-plus';
 import { IOrder, IOrderListResponse, OrderState } from '@/models';
+import InvoiceApplyDialog from '@/components/order/InvoiceApplyDialog.vue';
+import InvoiceStatus from '@/components/order/InvoiceStatus.vue';
+import type { IInvoice, InvoiceRegion } from '@/models/invoice';
+import { invoiceRegionForOrder } from '@/utils/invoice';
 import { getPriceString } from '@/utils';
 
 interface IData {
   orders: IOrder[];
+  invoiceDialogVisible: boolean;
+  invoiceOrder?: { id: string; region: InvoiceRegion };
   loading: boolean;
   total: number | undefined;
   limit: number;
@@ -233,6 +166,8 @@ export default defineComponent({
   name: 'ConsoleOrderList',
   components: {
     StatusBadge,
+    InvoiceStatus,
+    InvoiceApplyDialog,
     ExportIcon,
     MoneyIcon,
     ReceiptIcon,
@@ -240,21 +175,19 @@ export default defineComponent({
     TimeIcon,
     Pagination,
     CopyToClipboard,
-    ElRow,
-    ElCol,
-    ElTable,
-    ElTableColumn,
     ElButton,
-    ElCard,
     ElSelect,
     ElOption,
     ElDatePicker,
+    ElEmpty,
     ElSkeleton
   },
   data(): IData {
     return {
       OrderState: OrderState,
       orders: [],
+      invoiceDialogVisible: false,
+      invoiceOrder: undefined,
       loading: false,
       total: undefined,
       limit: 10,
@@ -303,6 +236,18 @@ export default defineComponent({
     };
   },
   computed: {
+    summaryItems() {
+      return [
+        { label: 'order.title.totalOrders', icon: 'ReceiptIcon', value: this.summary.total_count },
+        {
+          label: 'order.title.totalSpent',
+          icon: 'MoneyIcon',
+          value: getPriceString({ value: this.summary.total_spent })
+        },
+        { label: 'order.title.finishedOrders', icon: 'SuccessIcon', value: this.summary.state_counts?.Finished || 0 },
+        { label: 'order.title.pendingOrders', icon: 'TimeIcon', value: this.summary.state_counts?.Pending || 0 }
+      ];
+    },
     page() {
       return parseInt(this.$route.query.page?.toString() || '1');
     },
@@ -351,9 +296,7 @@ export default defineComponent({
   },
   methods: {
     payWayLabel(payWay?: string): string {
-      if (!payWay) return '-';
-      if (payWay === 'Airwallex') return this.$t('order.title.card') as string;
-      return payWay;
+      return this.payWayOptions.find((option) => option.value === payWay)?.label || payWay || '—';
     },
     getPriceString,
     stateTagType(state: string) {
@@ -381,6 +324,18 @@ export default defineComponent({
         state !== OrderState.FAILED &&
         state !== OrderState.REFUNDED
       );
+    },
+    invoiceRegionForOrder,
+    openInvoiceDialog(order: IOrder) {
+      const region = invoiceRegionForOrder(order);
+      if (!region || !order.id || order.invoice) return;
+      this.invoiceOrder = { id: order.id, region };
+      this.invoiceDialogVisible = true;
+    },
+    onInvoiceApplied(invoice: IInvoice) {
+      const order = this.orders.find((row) => row.id === this.invoiceOrder?.id);
+      if (order) order.invoice = invoice;
+      this.onFetchData();
     },
     goToDetail(id: string) {
       this.$router.push({ name: 'console-order-detail', params: { id } });
@@ -461,55 +416,299 @@ export default defineComponent({
 });
 </script>
 
-<style lang="scss" scoped>
-.title {
-  font-size: 20px;
-  font-weight: bold;
-  margin-bottom: 16px;
+<style scoped lang="scss">
+.orders-page {
+  container-type: inline-size;
+  min-width: 0;
+  width: 100%;
   color: var(--el-text-color-primary);
 }
-
-.item-mini {
-  .card-content {
-    display: flex;
-    flex-direction: column;
-  }
-  .icon-wrapper {
-    height: 36px;
-    width: 36px;
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
-    background-color: var(--el-bg-color-page);
-    margin-bottom: 8px;
-    .icon {
-      display: block;
-      width: 16px;
-      height: 16px;
-      color: var(--el-color-primary);
-    }
-  }
-  .value {
+.orders-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+  h2 {
+    margin: 0;
+    font-size: 22px;
     font-weight: 600;
-    font-size: 24px;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-    color: var(--el-text-color-primary);
   }
-  .description {
+  svg {
+    margin-inline-end: 6px;
+  }
+}
+.order-summary,
+.order-surface {
+  background: var(--el-bg-color);
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 14px;
+}
+.order-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0 0 20px;
+}
+.summary-item {
+  position: relative;
+  padding: 16px 18px;
+  min-width: 0;
+  & + & {
+    border-inline-start: 1px solid var(--el-border-color-lighter);
+  }
+  dt {
+    padding-inline-end: 24px;
     color: var(--el-text-color-regular);
     font-size: 13px;
   }
+  dd {
+    margin: 5px 0 0;
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
 }
-
-.filter-row {
+.summary-icon {
+  position: absolute;
+  inset-inline-end: 18px;
+  top: 18px;
+  color: var(--el-text-color-secondary);
+}
+.order-surface {
+  overflow: hidden;
+}
+.order-filters {
+  display: grid;
+  grid-template-columns: minmax(120px, 160px) minmax(140px, 190px) minmax(220px, 310px);
+  align-items: center;
+  gap: 10px;
+  padding: 15px 16px;
+  :deep(.el-date-editor) {
+    width: 100%;
+    min-width: 0;
+  }
+}
+.order-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 13px;
+  th,
+  td {
+    padding: 11px 8px;
+    text-align: start;
+    vertical-align: middle;
+  }
+  th:first-child,
+  td:first-child {
+    padding-inline-start: 16px;
+  }
+  th:last-child,
+  td:last-child {
+    padding-inline-end: 16px;
+  }
+  th {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--el-text-color-regular);
+    background: var(--el-fill-color-lighter);
+    border-block: 1px solid var(--el-border-color-lighter);
+  }
+  tr + tr td {
+    border-top: 1px solid var(--el-border-color-lighter);
+  }
+  td {
+    overflow-wrap: anywhere;
+  }
+  :deep(.el-button) {
+    margin: 0;
+    white-space: normal;
+    height: auto;
+    min-height: 28px;
+    max-width: 100%;
+  }
+  .order-amount {
+    width: 11%;
+    text-align: end;
+  }
+  .order-state {
+    width: 10%;
+    text-align: center;
+  }
+  .order-method {
+    width: 11%;
+  }
+  .order-date {
+    width: 13%;
+  }
+  .order-invoice {
+    width: 15%;
+  }
+  .order-action {
+    width: 12%;
+    text-align: end;
+  }
+}
+td.order-amount {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.order-description {
+  font-weight: 500;
+  line-height: 1.45;
+}
+.order-id {
+  margin-top: 3px;
   display: flex;
   align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--el-text-color-regular);
+  > span:first-child {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  :deep(.copy-control) {
+    flex-shrink: 0;
+  }
+}
+td.order-date {
+  color: var(--el-text-color-regular);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  span {
+    display: block;
+  }
+}
+.not-applicable {
+  color: var(--el-text-color-placeholder);
+}
+.orders-pagination {
+  display: flex;
+  justify-content: flex-end;
+  padding: 12px 16px;
+  border-top: 1px solid var(--el-border-color-lighter);
+}
+.orders-loading {
+  padding: 24px;
 }
 
-.filter-select {
-  width: 160px;
+@container (max-width: 820px) {
+  .order-table {
+    display: block;
+    thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    tbody {
+      display: block;
+    }
+    tbody tr {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas: 'info amount' 'info state' 'date method' 'action invoice';
+      align-items: center;
+      gap: 4px 14px;
+      padding: 14px 16px;
+      border-top: 1px solid var(--el-border-color-lighter);
+    }
+    tbody tr > td[class] {
+      display: block;
+      width: auto;
+      min-width: 0;
+      padding: 0;
+      border: 0;
+    }
+    .order-info {
+      grid-area: info;
+      min-width: 0;
+      align-self: start;
+    }
+    .order-amount {
+      grid-area: amount;
+      text-align: end;
+    }
+    .order-state {
+      grid-area: state;
+      text-align: end;
+    }
+    .order-date {
+      grid-area: date;
+    }
+    .order-method {
+      grid-area: method;
+      text-align: end;
+      font-size: 12px;
+      color: var(--el-text-color-regular);
+    }
+    .order-action {
+      grid-area: action;
+      text-align: start;
+    }
+    .order-invoice {
+      grid-area: invoice;
+      text-align: end;
+    }
+    .order-action,
+    .order-invoice {
+      margin-top: 6px;
+    }
+    :deep(.el-button) {
+      min-height: 32px;
+    }
+  }
+  td.order-date time {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .not-applicable {
+    display: none;
+  }
+}
+@container (max-width: 620px) {
+  .orders-heading {
+    margin-bottom: 12px;
+    h2 {
+      font-size: 20px;
+    }
+  }
+  .order-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-bottom: 14px;
+  }
+  .summary-item {
+    padding: 12px 14px;
+    &:nth-child(odd) {
+      border-inline-start: 0;
+    }
+    &:nth-child(n + 3) {
+      border-top: 1px solid var(--el-border-color-lighter);
+    }
+    dd {
+      font-size: 20px;
+    }
+  }
+  .summary-icon {
+    inset-inline-end: 14px;
+    top: 14px;
+  }
+  .order-filters {
+    padding: 12px 14px;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    :deep(.el-date-editor) {
+      grid-column: 1 / -1;
+    }
+  }
+  .orders-pagination {
+    justify-content: center;
+  }
 }
 </style>

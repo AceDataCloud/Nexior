@@ -91,7 +91,6 @@
       <template v-if="claim">
         <el-button
           type="danger"
-          plain
           :loading="decision === 'reject'"
           :disabled="decision !== null || decisionExpired"
           @click="reject"

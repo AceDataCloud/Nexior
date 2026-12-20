@@ -40,6 +40,7 @@ export const I18N_SCOPES = [
   'credential',
   'distribution',
   'order',
+  'invoice',
   'service',
   'usage',
   'user',

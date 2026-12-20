@@ -1,0 +1,170 @@
+{
+  "title.invoice": {
+    "message": "发票"
+  },
+  "title.apply": {
+    "message": "申请发票"
+  },
+  "tab.china": {
+    "message": "中国"
+  },
+  "tab.overseas": {
+    "message": "非中国"
+  },
+  "field.region": {
+    "message": "开票区域"
+  },
+  "field.billingProfile": {
+    "message": "发票抬头"
+  },
+  "field.invoiceType": {
+    "message": "發票類型"
+  },
+  "field.itemType": {
+    "message": "開票項目"
+  },
+  "field.amount": {
+    "message": "金额"
+  },
+  "field.taxRate": {
+    "message": "税率"
+  },
+  "field.failureReason": {
+    "message": "開票失敗原因"
+  },
+  "type.general": {
+    "message": "普通發票"
+  },
+  "type.special": {
+    "message": "專用發票"
+  },
+  "item.technical_service": {
+    "message": "技術服務費"
+  },
+  "item.information_system_service": {
+    "message": "信息系統服務"
+  },
+  "button.view": {
+    "message": "查看发票"
+  },
+  "button.apply": {
+    "message": "申请发票"
+  },
+  "button.reapply": {
+    "message": "重新申請開票"
+  },
+  "button.cancel": {
+    "message": "撤销申请"
+  },
+  "button.submit": {
+    "message": "提交"
+  },
+  "button.editProfile": {
+    "message": "修改發票抬頭"
+  },
+  "message.noProfile": {
+    "message": "请先到 auth.acedata.cloud 登记发票抬头"
+  },
+  "message.goRegister": {
+    "message": "去登记抬头"
+  },
+  "message.taxNumberTooLong": {
+    "message": "購方統一編號不能超過20位，請先修改發票抬頭。"
+  },
+  "message.specialNeedsTaxNumber": {
+    "message": "開具專用發票需先在發票抬頭中填寫稅號"
+  },
+  "message.taxRateFixed": {
+    "message": "税率固定 1%"
+  },
+  "message.notEligible": {
+    "message": "该订单不支持开票（未支付 / 加密支付 / 赠送等）"
+  },
+  "message.failureReasonUnknown": {
+    "message": "開票未完成，請核對發票抬頭後重新申請；如再次失敗，請聯絡客服。"
+  },
+  "message.confirmCancel": {
+    "message": "确定撤销这张发票申请吗？"
+  },
+  "message.cancelled": {
+    "message": "已撤销"
+  },
+  "message.applied": {
+    "message": "已提交发票申请"
+  },
+  "status.Pending": {
+    "message": "申请中"
+  },
+  "status.Processing": {
+    "message": "开票中"
+  },
+  "status.Issued": {
+    "message": "已开票"
+  },
+  "status.Failed": {
+    "message": "開票失敗"
+  },
+  "status.Rejected": {
+    "message": "已驳回"
+  },
+  "status.Cancelled": {
+    "message": "已撤销"
+  },
+  "status.Voided": {
+    "message": "已作废"
+  },
+  "automation.state.processing": {
+    "message": "開票處理中"
+  },
+  "automation.state.retry_pending": {
+    "message": "等待重試"
+  },
+  "automation.state.manual_review": {
+    "message": "需要人工處理"
+  },
+  "automation.red.ready": {
+    "message": "等待申請紅沖"
+  },
+  "automation.red.applying": {
+    "message": "正在申請紅字確認單"
+  },
+  "automation.red.waiting_confirmation": {
+    "message": "等待紅字確認"
+  },
+  "automation.red.waiting_red_invoice": {
+    "message": "等待紅票開具"
+  },
+  "automation.red.manual_review": {
+    "message": "紅沖需要人工處理"
+  },
+  "automation.red.submitting": {
+    "message": "正在提交紅沖"
+  },
+  "automation.red.unknown": {
+    "message": "紅沖結果待核實"
+  },
+  "automation.red.processing": {
+    "message": "紅票開具中"
+  },
+  "automation.red.retry_pending": {
+    "message": "紅沖等待重試"
+  },
+  "automation.red.archiving": {
+    "message": "正在歸檔紅票"
+  },
+  "automation.red.manual_takeover": {
+    "message": "紅沖已轉人工處理"
+  },
+  "message.loadFailed": {
+    "message": "無法載入發票資訊，請重試。"
+  },
+  "message.submitFailed": {
+    "message": "無法送出發票申請，請重試。"
+  },
+  "message.cancelFailed": {
+    "message": "無法撤銷申請，請重新整理發票狀態後再試。"
+  },
+  "message.downloadFailed": {
+    "message": "無法開啟發票，請重試。"
+  }
+}

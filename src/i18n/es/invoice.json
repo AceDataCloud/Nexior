@@ -1,0 +1,170 @@
+{
+  "title.invoice": {
+    "message": "Factura"
+  },
+  "title.apply": {
+    "message": "Solicitar factura"
+  },
+  "tab.china": {
+    "message": "China"
+  },
+  "tab.overseas": {
+    "message": "Fuera de China"
+  },
+  "field.region": {
+    "message": "Región"
+  },
+  "field.billingProfile": {
+    "message": "Título de la factura"
+  },
+  "field.invoiceType": {
+    "message": "Tipo de factura"
+  },
+  "field.itemType": {
+    "message": "Tipo de ítem de factura"
+  },
+  "field.amount": {
+    "message": "Importe"
+  },
+  "field.taxRate": {
+    "message": "Tipo impositivo"
+  },
+  "field.failureReason": {
+    "message": "Motivo del error de facturación"
+  },
+  "type.general": {
+    "message": "Factura general"
+  },
+  "type.special": {
+    "message": "Factura especial"
+  },
+  "item.technical_service": {
+    "message": "Tarifa de servicio técnico"
+  },
+  "item.information_system_service": {
+    "message": "Servicio de sistema de información"
+  },
+  "button.view": {
+    "message": "Ver factura"
+  },
+  "button.apply": {
+    "message": "Solicitar factura"
+  },
+  "button.reapply": {
+    "message": "Solicitar factura de nuevo"
+  },
+  "button.cancel": {
+    "message": "Cancelar solicitud"
+  },
+  "button.submit": {
+    "message": "Enviar"
+  },
+  "button.editProfile": {
+    "message": "Editar datos de facturación"
+  },
+  "message.noProfile": {
+    "message": "Primero registra un título de factura en auth.acedata.cloud"
+  },
+  "message.goRegister": {
+    "message": "Registrar un título"
+  },
+  "message.taxNumberTooLong": {
+    "message": "El número fiscal del comprador no puede superar los 20 dígitos. Modifica primero los datos de facturación."
+  },
+  "message.specialNeedsTaxNumber": {
+    "message": "Para emitir una factura especial, primero debe ingresar el número fiscal en el encabezado de la factura"
+  },
+  "message.taxRateFixed": {
+    "message": "Tipo impositivo fijado en el 1 %"
+  },
+  "message.notEligible": {
+    "message": "This order is not eligible for an invoice (unpaid / crypto / reward, etc.)"
+  },
+  "message.failureReasonUnknown": {
+    "message": "No se ha completado la emisión de la factura. Comprueba los datos de facturación y vuelve a solicitarla. Si vuelve a fallar, ponte en contacto con el servicio de atención al cliente."
+  },
+  "message.confirmCancel": {
+    "message": "¿Cancelar esta solicitud de factura?"
+  },
+  "message.cancelled": {
+    "message": "Cancelada"
+  },
+  "message.applied": {
+    "message": "Solicitud de factura enviada"
+  },
+  "status.Pending": {
+    "message": "Pendiente"
+  },
+  "status.Processing": {
+    "message": "En proceso"
+  },
+  "status.Issued": {
+    "message": "Emitida"
+  },
+  "status.Failed": {
+    "message": "Error al emitir la factura"
+  },
+  "status.Rejected": {
+    "message": "Rechazada"
+  },
+  "status.Cancelled": {
+    "message": "Cancelada"
+  },
+  "status.Voided": {
+    "message": "Anulada"
+  },
+  "automation.state.processing": {
+    "message": "Procesando factura"
+  },
+  "automation.state.retry_pending": {
+    "message": "Esperando reintento"
+  },
+  "automation.state.manual_review": {
+    "message": "Requiere revisión manual"
+  },
+  "automation.red.ready": {
+    "message": "Esperando solicitar nota de crédito"
+  },
+  "automation.red.applying": {
+    "message": "Solicitando nota de crédito"
+  },
+  "automation.red.waiting_confirmation": {
+    "message": "Esperando confirmación de nota de crédito"
+  },
+  "automation.red.waiting_red_invoice": {
+    "message": "Esperando emisión de factura roja"
+  },
+  "automation.red.manual_review": {
+    "message": "Nota de crédito requiere revisión manual"
+  },
+  "automation.red.submitting": {
+    "message": "Enviando la solicitud de reversión de la factura roja"
+  },
+  "automation.red.unknown": {
+    "message": "Resultado de la reversión de la factura roja por verificar"
+  },
+  "automation.red.processing": {
+    "message": "Emitiendo la factura roja"
+  },
+  "automation.red.retry_pending": {
+    "message": "Reversión de la factura roja pendiente de reintento"
+  },
+  "automation.red.archiving": {
+    "message": "Archivando la factura roja"
+  },
+  "automation.red.manual_takeover": {
+    "message": "La reversión de la factura roja pasó a gestión manual"
+  },
+  "message.loadFailed": {
+    "message": "No se pudieron cargar los datos de la factura. Vuelve a intentarlo."
+  },
+  "message.submitFailed": {
+    "message": "No se pudo enviar la solicitud de factura. Vuelve a intentarlo."
+  },
+  "message.cancelFailed": {
+    "message": "No se pudo cancelar la solicitud. Actualiza el estado de la factura y vuelve a intentarlo."
+  },
+  "message.downloadFailed": {
+    "message": "No se pudo abrir la factura. Vuelve a intentarlo."
+  }
+}

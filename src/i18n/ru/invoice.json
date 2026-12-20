@@ -1,0 +1,170 @@
+{
+  "title.invoice": {
+    "message": "Счёт"
+  },
+  "title.apply": {
+    "message": "Запросить счёт"
+  },
+  "tab.china": {
+    "message": "Китай"
+  },
+  "tab.overseas": {
+    "message": "Вне Китая"
+  },
+  "field.region": {
+    "message": "Регион"
+  },
+  "field.billingProfile": {
+    "message": "Реквизиты счёта"
+  },
+  "field.invoiceType": {
+    "message": "Тип счета"
+  },
+  "field.itemType": {
+    "message": "Элемент выписки"
+  },
+  "field.amount": {
+    "message": "Сумма"
+  },
+  "field.taxRate": {
+    "message": "Налоговая ставка"
+  },
+  "field.failureReason": {
+    "message": "Причина ошибки выставления счёта-фактуры"
+  },
+  "type.general": {
+    "message": "Обычный счет"
+  },
+  "type.special": {
+    "message": "Специальный счет"
+  },
+  "item.technical_service": {
+    "message": "Плата за технические услуги"
+  },
+  "item.information_system_service": {
+    "message": "Услуги информационной системы"
+  },
+  "button.view": {
+    "message": "Просмотр счёта"
+  },
+  "button.apply": {
+    "message": "Запросить счёт"
+  },
+  "button.reapply": {
+    "message": "Повторно запросить счёт-фактуру"
+  },
+  "button.cancel": {
+    "message": "Отменить запрос"
+  },
+  "button.submit": {
+    "message": "Отправить"
+  },
+  "button.editProfile": {
+    "message": "Изменить реквизиты"
+  },
+  "message.noProfile": {
+    "message": "Сначала зарегистрируйте реквизиты счёта на auth.acedata.cloud"
+  },
+  "message.goRegister": {
+    "message": "Зарегистрировать реквизиты"
+  },
+  "message.taxNumberTooLong": {
+    "message": "ИНН покупателя не может содержать более 20 символов. Сначала измените реквизиты счёта-фактуры."
+  },
+  "message.specialNeedsTaxNumber": {
+    "message": "Для выставления специального счета необходимо сначала указать налоговый номер в заголовке счета"
+  },
+  "message.taxRateFixed": {
+    "message": "Налоговая ставка фиксирована на уровне 1%"
+  },
+  "message.notEligible": {
+    "message": "This order is not eligible for an invoice (unpaid / crypto / reward, etc.)"
+  },
+  "message.failureReasonUnknown": {
+    "message": "Не удалось выставить счёт-фактуру. Проверьте реквизиты и повторите запрос. Если ошибка повторится, обратитесь в службу поддержки."
+  },
+  "message.confirmCancel": {
+    "message": "Отменить этот запрос счёта?"
+  },
+  "message.cancelled": {
+    "message": "Отменено"
+  },
+  "message.applied": {
+    "message": "Запрос счёта отправлен"
+  },
+  "status.Pending": {
+    "message": "Ожидает"
+  },
+  "status.Processing": {
+    "message": "В обработке"
+  },
+  "status.Issued": {
+    "message": "Выставлен"
+  },
+  "status.Failed": {
+    "message": "Ошибка выставления счёта-фактуры"
+  },
+  "status.Rejected": {
+    "message": "Отклонён"
+  },
+  "status.Cancelled": {
+    "message": "Отменён"
+  },
+  "status.Voided": {
+    "message": "Аннулирован"
+  },
+  "automation.state.processing": {
+    "message": "Обработка счета"
+  },
+  "automation.state.retry_pending": {
+    "message": "Ожидание повторной попытки"
+  },
+  "automation.state.manual_review": {
+    "message": "Требуется ручная обработка"
+  },
+  "automation.red.ready": {
+    "message": "Ожидание запроса на красное исправление"
+  },
+  "automation.red.applying": {
+    "message": "Идет подача заявки на подтверждение красного документа"
+  },
+  "automation.red.waiting_confirmation": {
+    "message": "Ожидание подтверждения красного документа"
+  },
+  "automation.red.waiting_red_invoice": {
+    "message": "Ожидание выпуска красного счета"
+  },
+  "automation.red.manual_review": {
+    "message": "Необходимо ручное рассмотрение"
+  },
+  "automation.red.submitting": {
+    "message": "Отправка запроса на сторнирование"
+  },
+  "automation.red.unknown": {
+    "message": "Результат сторнирования требует проверки"
+  },
+  "automation.red.processing": {
+    "message": "Сторнирующий счет-фактура оформляется"
+  },
+  "automation.red.retry_pending": {
+    "message": "Ожидание повторной попытки сторнирования"
+  },
+  "automation.red.archiving": {
+    "message": "Архивирование сторнирующего счета-фактуры"
+  },
+  "automation.red.manual_takeover": {
+    "message": "Сторнирование передано на ручную обработку"
+  },
+  "message.loadFailed": {
+    "message": "Не удалось загрузить данные счёта. Попробуйте ещё раз."
+  },
+  "message.submitFailed": {
+    "message": "Не удалось отправить запрос на выставление счёта. Попробуйте ещё раз."
+  },
+  "message.cancelFailed": {
+    "message": "Не удалось отменить запрос. Обновите статус счёта и попробуйте ещё раз."
+  },
+  "message.downloadFailed": {
+    "message": "Не удалось открыть счёт. Попробуйте ещё раз."
+  }
+}
