@@ -318,7 +318,8 @@ const installError = ref('');
 const unavailableSources = ref(new Set<SourceKey>());
 let requestId = 0;
 const isCatalog = (item: Item): item is ISkillCatalogItem => 'identifier' in item;
-const canInstall = (item: Item) => (isCatalog(item) ? item.installable : item.installable !== false);
+const canInstall = (item: Item): item is ISkillCatalogItem | (ISkillMarketplaceEntry & { reference: string }) =>
+  isCatalog(item) ? item.installable : item.installable !== false && !!item.reference;
 const restrictedSurfaces = (item: ISkillCatalogItem) =>
   Array.isArray(item.frontmatter?.surfaces)
     ? item.frontmatter.surfaces.filter((s): s is string => typeof s === 'string')

@@ -161,7 +161,11 @@ describe('SkillMarketplace', () => {
   it('links to website-only skills.sh listings without a license warning or import action', async () => {
     const listing = 'https://skills.sh/site/example.com/external';
     api.externalList.mockResolvedValue({
-      data: { items: [{ ...external, marketplace: 'skills-sh', marketplace_url: listing, installable: false }] }
+      data: {
+        items: [
+          { ...external, marketplace: 'skills-sh', marketplace_url: listing, installable: false, reference: null }
+        ]
+      }
     });
     const wrapper = mountMarket();
     await flushPromises();

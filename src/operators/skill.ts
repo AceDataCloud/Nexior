@@ -252,7 +252,7 @@ export interface ISkillMarketplaceEntry {
   metric: 'installs' | 'stars' | 'downloads';
   metric_count: number;
   upstream_updated_at: string | null;
-  reference: string;
+  reference: string | null;
   installed: boolean;
   installable?: boolean;
 }
