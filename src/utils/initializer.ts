@@ -1,6 +1,12 @@
 import { isAddingAccount } from './auth/accountSessions';
-import { getCookie, setCookie } from 'typescript-cookie';
-import { applyAccentColor, applyThemePreference } from './theme';
+import { setCookie } from 'typescript-cookie';
+import {
+  applyAccentColor,
+  applyThemePreference,
+  parseThemePreference,
+  readThemePreference,
+  saveThemePreference
+} from './theme';
 import store from '@/store';
 import { IToken, Status } from '@/models';
 import { LOCALE_CURRENCY_MAPPING } from '@acedatacloud/core/constants';
@@ -34,21 +40,8 @@ export const initializeCookies = async () => {
     });
   }
 
-  // set the theme to cookies
-  const theme = query.get('theme');
-  if (theme) {
-    console.log('set THEME to cookies', theme);
-    setCookie('THEME', theme, {
-      path: '/',
-      domain: getDomain()
-    });
-  } else if (!getCookie('THEME')) {
-    console.debug('set THEME to cookies', 'dark');
-    setCookie('THEME', 'dark', {
-      path: '/',
-      domain: getDomain()
-    });
-  }
+  const theme = parseThemePreference(query.get('theme'));
+  if (theme) saveThemePreference(theme);
 
   return initializeLocalePreference(query.get('lang'));
 };
@@ -188,7 +181,7 @@ export const initializeToken = async () => {
  * Depends on `initializeSite()` having already populated `store.state.site`.
  */
 export const initializeTheme = async () => {
-  const theme = getCookie('THEME') || 'dark';
+  const theme = readThemePreference();
   console.debug('initialize theme', theme);
   applyThemePreference(theme);
   const primaryColor = store.state.site?.theme?.primary_color;

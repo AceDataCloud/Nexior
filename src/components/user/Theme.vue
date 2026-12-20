@@ -18,9 +18,7 @@
 import { ExpandDownIcon as ArrowDown } from '@acedatacloud/core/icons/components';
 import { defineComponent } from 'vue';
 import { ElDropdown, ElDropdownMenu, ElDropdownItem, ElIcon } from 'element-plus';
-import { getDomain } from '@/utils';
-import { applyThemePreference } from '@/utils/theme';
-import { getCookie, setCookie } from 'typescript-cookie';
+import { applyThemePreference, readThemePreference, saveThemePreference, type ThemePreference } from '@/utils/theme';
 
 export default defineComponent({
   name: 'ThemeSelector',
@@ -33,7 +31,7 @@ export default defineComponent({
   },
   data() {
     return {
-      theme: 'light' as 'light' | 'dark' | 'system'
+      theme: 'light' as ThemePreference
     };
   },
   computed: {
@@ -48,29 +46,15 @@ export default defineComponent({
     }
   },
   mounted() {
-    // Prefer an explicit stored preference ('dark' or 'system') so the System
-    // option round-trips; otherwise mirror the theme already applied at startup
-    // by `initializeTheme` via the live <html> class (avoids the old bug where a
-    // missing/non-canonical cookie flipped the theme on Settings open).
-    const pref = getCookie('THEME');
-    this.theme =
-      pref === 'dark' || pref === 'system'
-        ? pref
-        : document.documentElement.classList.contains('dark')
-          ? 'dark'
-          : 'light';
+    this.theme = readThemePreference();
   },
   methods: {
-    onSelect(command: 'light' | 'dark' | 'system') {
+    async onSelect(command: ThemePreference) {
       this.theme = command;
-      this.applyTheme();
-    },
-    applyTheme() {
-      setCookie('THEME', this.theme, {
-        path: '/',
-        domain: getDomain()
-      });
-      applyThemePreference(this.theme);
+      saveThemePreference(command);
+      applyThemePreference(command);
+      const { query, hash } = this.$route;
+      if ('theme' in query) await this.$router.replace({ query: { ...query, theme: command }, hash });
     }
   }
 });

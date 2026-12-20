@@ -1,3 +1,6 @@
+import { localeCookieDomain } from '@acedatacloud/core/i18n';
+import { getCookie, removeCookie, setCookie } from 'typescript-cookie';
+
 /**
  * Theme & primary-color runtime helpers.
  *
@@ -16,6 +19,37 @@
  * pick up; once `initializeTheme` runs, the runtime vars override Element
  * Plus's compiled-in primaries via CSS specificity.
  */
+
+export type ThemePreference = 'light' | 'dark' | 'system';
+
+export function parseThemePreference(value: string | null | undefined): ThemePreference | undefined {
+  const theme = value?.trim().toLowerCase();
+  return theme === 'light' || theme === 'dark' || theme === 'system' ? theme : undefined;
+}
+
+export function readThemePreference(): ThemePreference {
+  const query = new URLSearchParams(window.location.search);
+  const preference = parseThemePreference(query.get('theme')) || parseThemePreference(getCookie('THEME'));
+  if (preference) return preference;
+  try {
+    return parseThemePreference(localStorage.getItem('vueuse-color-scheme')) || 'dark';
+  } catch {
+    return 'dark';
+  }
+}
+
+export function saveThemePreference(preference: ThemePreference) {
+  const host = window.location.hostname;
+  const domain = localeCookieDomain(host);
+  if (domain && getCookie('THEME') !== undefined) {
+    // Older, narrower cookies can precede the shared cookie in document.cookie.
+    removeCookie('THEME', { path: '/' });
+    for (let scope = host; scope.endsWith(domain); scope = scope.slice(scope.indexOf('.') + 1)) {
+      removeCookie('THEME', { path: '/', domain: scope });
+    }
+  }
+  setCookie('THEME', preference, { path: '/', domain });
+}
 
 export function applyTheme(theme: string) {
   if (theme === 'dark') {
