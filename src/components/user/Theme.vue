@@ -18,7 +18,7 @@
 import { ExpandDownIcon as ArrowDown } from '@acedatacloud/core/icons/components';
 import { defineComponent } from 'vue';
 import { ElDropdown, ElDropdownMenu, ElDropdownItem, ElIcon } from 'element-plus';
-import { applyThemePreference, readThemePreference, saveThemePreference, type ThemePreference } from '@/utils/theme';
+import { readThemePreference, selectThemePreference, type ThemePreference } from '@acedatacloud/core/theme';
 
 export default defineComponent({
   name: 'ThemeSelector',
@@ -51,8 +51,7 @@ export default defineComponent({
   methods: {
     async onSelect(command: ThemePreference) {
       this.theme = command;
-      saveThemePreference(command);
-      applyThemePreference(command);
+      selectThemePreference(command);
       const { query, hash } = this.$route;
       if ('theme' in query) await this.$router.replace({ query: { ...query, theme: command }, hash });
     }

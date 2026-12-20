@@ -1,12 +1,7 @@
 import { isAddingAccount } from './auth/accountSessions';
 import { setCookie } from 'typescript-cookie';
-import {
-  applyAccentColor,
-  applyThemePreference,
-  parseThemePreference,
-  readThemePreference,
-  saveThemePreference
-} from './theme';
+import { initializeThemePreference } from '@acedatacloud/core/theme';
+import { applyAccentColor } from './theme';
 import store from '@/store';
 import { IToken, Status } from '@/models';
 import { LOCALE_CURRENCY_MAPPING } from '@acedatacloud/core/constants';
@@ -40,8 +35,7 @@ export const initializeCookies = async () => {
     });
   }
 
-  const theme = parseThemePreference(query.get('theme'));
-  if (theme) saveThemePreference(theme);
+  initializeThemePreference(query.get('theme'));
 
   return initializeLocalePreference(query.get('lang'));
 };
@@ -170,20 +164,8 @@ export const initializeToken = async () => {
   }
 };
 
-/**
- * Initialize theme — light/dark mode AND the runtime accent (primary) colour.
- *
- * Light/dark is per-user (cookie); accent colour is per-site (admin-picked,
- * stored at `Site.theme.primary_color`). When the site has no custom
- * colour set, `applyAccentColor(null)` no-ops and the compiled-in default
- * teal from `_element.scss` + `_common.scss :root` is used.
- *
- * Depends on `initializeSite()` having already populated `store.state.site`.
- */
-export const initializeTheme = async () => {
-  const theme = readThemePreference();
-  console.debug('initialize theme', theme);
-  applyThemePreference(theme);
+/** Apply this site's accent once initializeSite has populated the store. */
+export const initializeSiteAccent = () => {
   const primaryColor = store.state.site?.theme?.primary_color;
   console.debug('initialize primary color', primaryColor || '(default)');
   applyAccentColor(primaryColor || null);

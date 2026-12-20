@@ -292,6 +292,7 @@
 </template>
 
 <script lang="ts">
+import { withAppPreferences } from '@/utils/appNavigation';
 import { BackNavigation, MetaTag, StatusBadge } from '@acedatacloud/core/components';
 import { DownloadIcon, InfoIcon } from '@acedatacloud/core/icons/components';
 import { defineComponent } from 'vue';
@@ -364,7 +365,7 @@ export default defineComponent({
       return BROWSER_EXTENSION_DOWNLOAD_URL;
     },
     extensionGuideUrl() {
-      return BROWSER_EXTENSION_GUIDE_URL;
+      return withAppPreferences(BROWSER_EXTENSION_GUIDE_URL);
     },
     iosDownloadUrl() {
       return MOBILE_IOS_DOWNLOAD_URL;
@@ -397,7 +398,7 @@ export default defineComponent({
       }
     },
     openSupport() {
-      window.open('https://platform.acedata.cloud/support', '_blank');
+      window.open(withAppPreferences('https://platform.acedata.cloud/support'), '_blank');
     }
   }
 });

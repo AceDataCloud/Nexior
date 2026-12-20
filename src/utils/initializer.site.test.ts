@@ -7,7 +7,7 @@ const store = vi.hoisted(() => ({
 }));
 vi.mock('@/store', () => ({ default: store }));
 vi.mock('typescript-cookie', () => ({ getCookie: vi.fn(), setCookie: vi.fn() }));
-vi.mock('./theme', () => ({ applyAccentColor: vi.fn(), applyThemePreference: vi.fn() }));
+vi.mock('./theme', () => ({ applyAccentColor: vi.fn() }));
 vi.mock('@/i18n', () => ({ getLocale: vi.fn() }));
 vi.mock('./domain', () => ({ getDomain: vi.fn() }));
 vi.mock('./is', () => ({ isWechatBrowser: vi.fn() }));

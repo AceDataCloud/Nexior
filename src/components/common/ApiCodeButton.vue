@@ -23,6 +23,7 @@
 </template>
 
 <script lang="ts">
+import { withAppPreferences } from '@/utils/appNavigation';
 import { CodeIcon } from '@acedatacloud/core/icons/components';
 import { defineComponent, type PropType } from 'vue';
 import { ElButton, ElTooltip } from 'element-plus';
@@ -138,8 +139,7 @@ export default defineComponent({
     },
     docHref(): string {
       const seg = (this.path || '').split('/').filter(Boolean)[0] || '';
-      if (!seg) return PLATFORM_DOCS_BASE;
-      return `${PLATFORM_DOCS_BASE}/${seg}`;
+      return withAppPreferences(seg ? `${PLATFORM_DOCS_BASE}/${seg}` : PLATFORM_DOCS_BASE);
     },
     resolvedTokenKey(): string {
       if (this.tokenKey) return this.tokenKey;

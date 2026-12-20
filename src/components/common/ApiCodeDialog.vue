@@ -103,6 +103,7 @@
 </template>
 
 <script lang="ts">
+import { withAppPreferences } from '@/utils/appNavigation';
 import { requireServiceToken } from '@/utils/requestAuth';
 import {
   CodeIcon,
@@ -321,7 +322,7 @@ export default defineComponent({
       }
     },
     onOpenPlatform() {
-      window.open(PLATFORM_URL, '_blank', 'noopener');
+      window.open(withAppPreferences(PLATFORM_URL), '_blank', 'noopener');
     },
     onOpenDocs() {
       if (this.docHref) {

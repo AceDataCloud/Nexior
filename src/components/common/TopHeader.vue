@@ -78,6 +78,7 @@
 </template>
 
 <script lang="ts">
+import { withAppPreferences } from '@/utils/appNavigation';
 import { defineComponent } from 'vue';
 import { isFeatureEnabled } from '@/utils/featureFlag';
 import defaultAvatar from '@/assets/images/avatar.png';
@@ -159,7 +160,8 @@ export default defineComponent({
     // `window.open(url, '_blank')` on native ejects out to the OS default
     // browser (Chrome / Safari) and breaks the experience. On web we
     // keep the historical `_blank` behaviour.
-    openTab(url: string) {
+    openTab(appUrl: string) {
+      const url = withAppPreferences(appUrl);
       if (isNative()) {
         Browser.open({ url }).catch((e) => {
           console.warn('Browser.open failed, falling back to window.open', e);

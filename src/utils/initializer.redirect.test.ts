@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 vi.mock('@/store', () => ({ default: {} }));
 vi.mock('./auth/accountSessions', () => ({ isAddingAccount: () => false }));
 vi.mock('typescript-cookie', () => ({ getCookie: vi.fn(), setCookie: vi.fn() }));
-vi.mock('./theme', () => ({ applyAccentColor: vi.fn(), applyThemePreference: vi.fn() }));
+vi.mock('./theme', () => ({ applyAccentColor: vi.fn() }));
 vi.mock('@/i18n', () => ({ getLocale: vi.fn() }));
 vi.mock('./is', () => ({ isWechatBrowser: () => true }));
 vi.mock('./domain', () => ({ getDomain: vi.fn() }));

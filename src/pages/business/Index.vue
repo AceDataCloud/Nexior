@@ -92,7 +92,7 @@
               tag="a"
               type="primary"
               plain
-              :href="item.href"
+              :href="withAppPreferences(item.href)"
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -202,6 +202,7 @@
 </template>
 
 <script lang="ts">
+import { withAppPreferences } from '@/utils/appNavigation';
 import { ConfirmIcon, ExternalLinkIcon, GlobeIcon, MagicIcon, NextIcon } from '@acedatacloud/core/icons/components';
 import { defineComponent } from 'vue';
 import { ElButton } from 'element-plus';
@@ -434,6 +435,7 @@ export default defineComponent({
     }
   },
   methods: {
+    withAppPreferences,
     localizedImage(source: ILocalizedImage): string {
       return this.isChineseLocale ? source.zh : source.en;
     },

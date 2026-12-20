@@ -27,7 +27,12 @@
           <p class="settings-tip">{{ $t('common.settings.apiServiceTip') }}</p>
         </div>
         <div class="settings-content">
-          <a href="https://platform.acedata.cloud" target="_blank" rel="noopener noreferrer" class="about-link">
+          <a
+            :href="withAppPreferences('https://platform.acedata.cloud')"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="about-link"
+          >
             <globe-icon class="icon" :size="'1em' as any" aria-hidden="true" focusable="false" />
             <span>Ace Data Cloud</span>
           </a>
@@ -102,6 +107,7 @@
 </template>
 
 <script lang="ts">
+import { withAppPreferences } from '@/utils/appNavigation';
 import { GlobeIcon, LaunchIcon } from '@acedatacloud/core/icons/components';
 import { defineComponent } from 'vue';
 import { ElButton, ElImage } from 'element-plus';
@@ -151,6 +157,7 @@ export default defineComponent({
     }
   },
   methods: {
+    withAppPreferences,
     contactUsesFontAwesome,
     contactIconFor(type: string) {
       return contactIcon(type);

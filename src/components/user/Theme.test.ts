@@ -4,15 +4,18 @@ import { shallowMount } from '@vue/test-utils';
 import { createRouter, createWebHistory } from 'vue-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { getCookie, removeCookie } from 'typescript-cookie';
+import { readThemePreference } from '@acedatacloud/core/theme';
 import { ElDropdown } from 'element-plus';
-import { initializeCookies, initializeTheme } from '@/utils/initializer';
-import { readThemePreference } from '@/utils/theme';
+import { initializeCookies } from '@/utils/initializer';
 import Theme from './Theme.vue';
 
 vi.mock('@/store', () => ({ default: { state: {} } }));
 
 afterEach(() => {
-  for (const domain of [undefined, '.tenant.example']) removeCookie('THEME', { path: '/', domain });
+  for (const domain of [undefined, '.tenant.example']) {
+    for (const name of ['THEME', 'THEME_PREFERENCE', 'PLATFORM_THEME', 'LOCALE'])
+      removeCookie(name, { path: '/', domain });
+  }
   localStorage.clear();
   history.replaceState(null, '', '/');
   document.documentElement.classList.remove('dark');
@@ -21,17 +24,18 @@ afterEach(() => {
 });
 
 describe('Studio theme persistence', () => {
-  it('displays the default without saving it as a visitor choice', async () => {
+  it.each([true, false])('uses the OS appearance on first visit (dark = %s) without saving it', async (dark) => {
+    vi.stubGlobal('matchMedia', () => ({ matches: dark, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
     await initializeCookies();
-    await initializeTheme();
-    expect(document.documentElement.style.colorScheme).toBe('dark');
+    expect(document.documentElement.style.colorScheme).toBe(dark ? 'dark' : 'light');
+    expect(readThemePreference()).toBe('system');
+    expect(getCookie('THEME_PREFERENCE')).toBeUndefined();
     expect(getCookie('THEME')).toBeUndefined();
   });
 
   it('honors an existing local preference when no theme cookie is available', async () => {
     localStorage.setItem('vueuse-color-scheme', 'light');
     await initializeCookies();
-    await initializeTheme();
     expect(document.documentElement.style.colorScheme).toBe('light');
     expect(getCookie('THEME')).toBeUndefined();
   });
@@ -51,16 +55,14 @@ describe('Studio theme persistence', () => {
     });
     await router.replace(entry);
     await initializeCookies();
-    await initializeTheme();
     const wrapper = shallowMount(Theme, { global: { plugins: [router], mocks: { $t: (key: string) => key } } });
     wrapper.findComponent(ElDropdown).vm.$emit('command', selection);
     const expectedUrl = entry.replace(/theme=\w+/, 'theme=' + selection);
     await vi.waitFor(() => expect(router.currentRoute.value.fullPath).toBe(expectedUrl));
     expect(location.search + location.hash).toBe(expectedUrl.slice(1));
-    expect(document.cookie.split('; ').filter((cookie) => cookie.startsWith('THEME='))).toEqual(['THEME=' + selection]);
+    expect(getCookie('THEME_PREFERENCE')).toBe(selection);
     wrapper.unmount();
     await initializeCookies();
-    await initializeTheme();
     expect(readThemePreference()).toBe(selection);
     expect(document.documentElement.style.colorScheme).toBe(selection === 'dark' ? 'dark' : 'light');
   });

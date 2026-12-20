@@ -33,7 +33,7 @@ import {
   initializeCookies,
   initializeDescription,
   initializeFavicon,
-  initializeTheme,
+  initializeSiteAccent,
   initializeToken,
   initializeUser,
   initializeKeywords,
@@ -153,7 +153,7 @@ export const createApp = ViteSSG(App, { routes, base: import.meta.env.BASE_URL }
   trackVerifiedSubsiteLoaded(store.state.site, window.location.hostname);
 
   initializeCurrency(String(i18n.global.locale));
-  initializeTheme();
+  initializeSiteAccent();
   initializeExchangeRate(String(i18n.global.locale));
   initializeTitle();
   initializeDescription();
