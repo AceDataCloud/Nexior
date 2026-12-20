@@ -181,10 +181,28 @@ export function clearComposerConnectorsCache(): void {
   composerGeneration++;
 }
 
-/**
- * Read the signed-in user's active connectors and the featured, installable
- * suggestions available in the connections manager, in catalog popularity order.
- */
+const PRIORITY_SUGGESTIONS = new Set(['google/gmail', 'microsoft/outlook']);
+
+async function fetchComposerConnectors(): Promise<IComposerConnector[]> {
+  const { data } = await connectionOperator.listCatalog({ sort: 'popular', limit: 200 });
+  if (!Array.isArray(data?.items)) return [];
+  const hasInstalled = data.items.some((item) => item?.installed);
+  const items = data.items.filter(
+    (item) =>
+      item?.icon_url && item.identifier && (hasInstalled ? item.installed : item.is_featured && item.installable)
+  );
+  if (!hasInstalled && items.length) {
+    // A custom connection or one outside this catalog page can still be active.
+    const { data: connections } = await connectionOperator.list();
+    if (!Array.isArray(connections) || connections.some((c) => c.status.toLowerCase() === 'active')) return [];
+    items.sort(
+      (a, b) => Number(PRIORITY_SUGGESTIONS.has(b.identifier)) - Number(PRIORITY_SUGGESTIONS.has(a.identifier))
+    );
+  }
+  return items.map(({ id, identifier, name, icon_url, installed }) => ({ id, identifier, name, icon_url, installed }));
+}
+
+/** Show active connectors, or eligible suggestions for a signed-in user with no active connections. */
 export async function listComposerConnectors(
   userId: string | null | undefined,
   force = false
@@ -207,14 +225,7 @@ export async function listComposerConnectors(
   const generation = ++composerGeneration;
   const task = (async () => {
     try {
-      const { data } = await connectionOperator.listCatalog({ sort: 'popular', limit: 200 });
-      const list: IComposerConnector[] = Array.isArray(data?.items)
-        ? data.items
-            .filter(
-              (item) => item?.icon_url && item.identifier && (item.installed || (item.is_featured && item.installable))
-            )
-            .map(({ id, identifier, name, icon_url, installed }) => ({ id, identifier, name, icon_url, installed }))
-        : [];
+      const list = await fetchComposerConnectors();
       // Cache only if this is still the most recent fetch for the same user —
       // so a slower earlier request can't clobber a newer `force` refresh.
       if (composerCacheUserId === uid && composerGeneration === generation) {

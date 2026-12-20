@@ -44,7 +44,6 @@ import { clearComposerConnectorsCache, listComposerConnectors, type IComposerCon
 import { isMainOfficial, isWeb, openConnectionsManager } from '@/utils';
 
 const MAX_CONNECTORS = 5;
-const PRIORITY_CONNECTORS = new Set(['google/gmail', 'microsoft/outlook']);
 
 export default defineComponent({
   name: 'ConnectorStrip',
@@ -62,15 +61,9 @@ export default defineComponent({
       return isMainOfficial() || !isWeb();
     },
     strip(): { visible: IComposerConnector[]; overflow: number } {
-      const priority = this.connectors.filter((c) => PRIORITY_CONNECTORS.has(c.identifier));
-      const others = this.connectors.filter((c) => !PRIORITY_CONNECTORS.has(c.identifier));
-      const primary = [...priority, ...others.filter((c) => c.installed)];
-      // Reserve a slot for +N only when an active connector would be hidden.
-      const overflow = primary.length > MAX_CONNECTORS ? primary.length - (MAX_CONNECTORS - 1) : 0;
-      const visible = [...primary, ...others.filter((c) => !c.installed)].slice(0, MAX_CONNECTORS - (overflow ? 1 : 0));
-      // Keep the colored, connected icons together before the muted suggestions.
-      visible.sort((a, b) => Number(b.installed) - Number(a.installed));
-      return { visible, overflow };
+      const count = this.connectors.length;
+      const overflow = this.connectors[0]?.installed && count > MAX_CONNECTORS ? count - (MAX_CONNECTORS - 1) : 0;
+      return { visible: this.connectors.slice(0, overflow ? MAX_CONNECTORS - 1 : MAX_CONNECTORS), overflow };
     },
     userId(): string | null {
       return this.$store.getters.user?.id ?? null;
@@ -154,8 +147,7 @@ export default defineComponent({
       display: block;
     }
     &.connector-suggested .connector-icon {
-      filter: grayscale(1);
-      opacity: 0.65;
+      opacity: 0.48;
     }
     &.connector-more {
       font-size: 9px;

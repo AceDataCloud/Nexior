@@ -2,6 +2,7 @@
 import { flushPromises, shallowMount, type VueWrapper } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AxiosResponse } from 'axios';
+import { httpClient } from '@/operators/common';
 import { connectionOperator, type IConnectorCatalogListResponse } from '@/operators/connection';
 import ConnectorStrip from './ConnectorStrip.vue';
 import { clearComposerConnectorsCache } from './connectorCatalogCache';
@@ -44,6 +45,7 @@ async function mountStrip() {
 beforeEach(() => {
   vi.stubEnv('VITE_SURFACE', 'desktop');
   push.mockReset();
+  vi.spyOn(httpClient, 'get').mockResolvedValue({ data: [] });
   clearComposerConnectorsCache();
 });
 
@@ -68,6 +70,7 @@ describe('composer connector suggestions', () => {
     );
     await mountStrip();
 
+    expect(httpClient.get).toHaveBeenCalledWith('/connections/', expect.anything());
     const buttons = strip.findAll('button.connector-suggested');
     expect(buttons.map((button) => button.get('img').attributes('src'))).toEqual([
       outlook.icon_url,
@@ -83,39 +86,54 @@ describe('composer connector suggestions', () => {
     }
   });
 
-  it('keeps installed icons in color and counts only hidden installed connectors in the overflow', async () => {
-    const active = ['first', 'second', 'third', 'fourth', 'fifth'].map((id) => ({
+  it.each([1, 5, 6])('shows only installed connectors in directory order for %i active connectors', async (count) => {
+    const active = ['first', 'second', 'third', 'fourth', 'google/gmail', 'sixth'].slice(0, count).map((id) => ({
       ...connector(id, true),
       is_featured: false,
       installable: false
     }));
-    const connectedGmail = { ...gmail, installed: true };
     vi.spyOn(connectionOperator, 'listCatalog').mockResolvedValue(
-      catalogResponse([...active, outlook, connectedGmail, connector('other')])
+      catalogResponse([outlook, ...active, connector('other')])
     );
     await mountStrip();
 
-    const buttons = strip.findAll('button.connector-chip');
-    expect(buttons).toHaveLength(5);
-    expect(strip.findAll('button.connector-suggested img').map((img) => img.attributes('src'))).toEqual([
-      outlook.icon_url
-    ]);
-    const visibleConnected = strip.findAll('button:not(.connector-suggested) img').map((img) => img.attributes('src'));
-    expect(visibleConnected).toHaveLength(3);
-    expect(visibleConnected).toContain(connectedGmail.icon_url);
-    expect(buttons[3].classes()).toContain('connector-suggested');
-    expect(buttons[4].text()).toMatch(/^\+3(?:\s|$)/);
-    await buttons[4].trigger('click');
-    expect(push).toHaveBeenLastCalledWith({ path: '/console/connectors', query: undefined });
+    expect(strip.find('button.connector-suggested').exists()).toBe(false);
+    const images = strip.findAll('button.connector-chip img').map((img) => img.attributes('src'));
+    expect(images).toEqual(active.slice(0, count === 6 ? 4 : count).map((row) => row.icon_url));
+    expect(httpClient.get).not.toHaveBeenCalled();
+    const overflow = strip.find('button.connector-more');
+    expect(overflow.exists()).toBe(count === 6);
+    if (count === 6) {
+      expect(overflow.text()).toMatch(/^\+2(?:\s|$)/);
+      await overflow.trigger('click');
+      expect(push).toHaveBeenLastCalledWith({ path: '/console/connectors', query: undefined });
+    }
+  });
+
+  it.each([
+    { kind: 'custom', identifier: '', catalog: [] },
+    { kind: 'outside the catalog page', identifier: 'other/unlisted', catalog: [] },
+    {
+      kind: 'without a logo',
+      identifier: 'other/no-logo',
+      catalog: [{ ...connector('other/no-logo', true), icon_url: '' }]
+    }
+  ])('hides the suggestions when the only active connection is $kind', async ({ identifier, catalog }) => {
+    vi.spyOn(connectionOperator, 'listCatalog').mockResolvedValue(catalogResponse([gmail, outlook, ...catalog]));
+    vi.mocked(httpClient.get).mockResolvedValue({
+      data: [{ id: 'my-account', connector_identifier: identifier, status: 'ACTIVE' }]
+    });
+    await mountStrip();
+    expect(strip.find('.connector-strip').exists()).toBe(false);
   });
 
   it('shows the newly connected service in color when returning to chat in the same tab', async () => {
     const list = vi
       .spyOn(connectionOperator, 'listCatalog')
-      .mockResolvedValueOnce(catalogResponse([gmail]))
-      .mockResolvedValueOnce(catalogResponse([{ ...gmail, installed: true }]));
+      .mockResolvedValueOnce(catalogResponse([outlook, gmail]))
+      .mockResolvedValueOnce(catalogResponse([outlook, { ...gmail, installed: true }]));
     await mountStrip();
-    await strip.get('button.connector-suggested').trigger('click');
+    await strip.get(`img[src="${gmail.icon_url}"]`).trigger('click');
     strip.unmount();
 
     await mountStrip();
