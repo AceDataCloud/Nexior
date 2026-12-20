@@ -139,6 +139,7 @@
 </template>
 
 <script lang="ts">
+import { withAppPreferences } from '@/utils/appNavigation';
 import { defineComponent, PropType } from 'vue';
 import { ElDialog, ElForm, ElFormItem, ElInput, ElSelect, ElOption, ElButton, ElMessage } from 'element-plus';
 import type { FormInstance, FormRules } from 'element-plus';
@@ -252,7 +253,7 @@ export default defineComponent({
       return this.isExtension && isDesktop();
     },
     ACE_EXTENSION_DOC(): string {
-      return ACE_EXTENSION_DOC;
+      return withAppPreferences(ACE_EXTENSION_DOC);
     },
     loginUrl(): string {
       return this.activeMethod?.credential.login_url || '';

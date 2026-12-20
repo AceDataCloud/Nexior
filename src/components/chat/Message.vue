@@ -287,6 +287,7 @@
 </template>
 
 <script lang="ts">
+import { withAppPreferences } from '@/utils/appNavigation';
 import { ErrorIcon, RefreshIcon } from '@acedatacloud/core/icons/components';
 import { defineComponent } from 'vue';
 import AnsweringMark from './AnsweringMark.vue';
@@ -439,7 +440,7 @@ export default defineComponent({
       return this.message.error?.code === ERROR_CODE_API_EARLY_ACCESS_REQUIRED;
     },
     aceIntegrationUrl(): string {
-      return `${BASE_URL_PLATFORM}/console/coin`;
+      return withAppPreferences(`${BASE_URL_PLATFORM}/console/coin`);
     },
     canRestart(): boolean {
       return (

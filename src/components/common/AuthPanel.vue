@@ -41,7 +41,7 @@
 </template>
 
 <script lang="ts">
-import { withLocaleForNavigation } from '@acedatacloud/core/i18n';
+import { withAppPreferences } from '@/utils/appNavigation';
 import { cancelAddingAccount } from '@/utils/auth/accountSessions';
 import { authReturnPath } from '@/utils/auth/returnPath';
 import { CloseIcon } from '@acedatacloud/core/icons/components';
@@ -147,7 +147,7 @@ export default defineComponent({
       }
       // Pass `site` so the embedded AuthFrontend login form renders the
       // calling subsite's white-label logo (no-op on the main official host).
-      return withLocaleForNavigation(withCurrentSite(url.toString()));
+      return withAppPreferences(withCurrentSite(url.toString()));
     },
     inviterId() {
       // if forceInviterId is set, then use forceInviterId
@@ -275,7 +275,7 @@ export default defineComponent({
         loginUrl.searchParams.set('native_redirect', this.nativeRedirect);
         loginUrl.searchParams.set('provider', provider);
         if (this.reauthenticate) loginUrl.searchParams.set('reauthenticate', '1');
-        const authUrl = withLocaleForNavigation(withCurrentSite(loginUrl.toString()));
+        const authUrl = withAppPreferences(withCurrentSite(loginUrl.toString()));
         if (isDesktop()) {
           // Desktop has no Capacitor in-app browser. Hand off to the Electron
           // main process, which appends + stores a `state` nonce and opens the

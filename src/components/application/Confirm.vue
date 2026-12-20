@@ -19,7 +19,7 @@
         <a
           class="policy-title text-[12px] relative -bottom-[3px] text-[var(--el-color-primary)] cursor-pointer no-underline"
           target="_blank"
-          :href="getBaseUrlPlatform() + '/terms'"
+          :href="withAppPreferences(getBaseUrlPlatform() + '/terms')"
         >
           &nbsp;{{ $t('application.message.policy') }}
         </a>
@@ -30,6 +30,7 @@
 </template>
 
 <script lang="ts">
+import { withAppPreferences } from '@/utils/appNavigation';
 import { defineComponent } from 'vue';
 import { ElDialog, ElDivider, ElCheckbox, ElButton, ElMessage } from 'element-plus';
 import { getBaseUrlPlatform } from '@/utils';
@@ -61,6 +62,7 @@ export default defineComponent({
   },
   watch: {},
   methods: {
+    withAppPreferences,
     getBaseUrlPlatform,
     onApply() {
       if (!this.checked) {

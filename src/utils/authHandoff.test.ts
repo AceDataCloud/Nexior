@@ -50,6 +50,16 @@ describe('AuthFrontend session handoff', () => {
     expect(new URL(buildAuthLoginUrl(AUTH_TARGET)).searchParams.get('features')).toBe('mfa');
   });
 
+  it('carries an explicit theme to Auth while leaving third-party targets untouched', async () => {
+    document.cookie = 'THEME=light; Path=/';
+    try {
+      expect(new URL(buildAuthLoginUrl(AUTH_TARGET)).searchParams.get('theme')).toBe('light');
+      await expect(prepareConnectorAuthorizationUrl(CONTEXT7_TARGET)).resolves.toBe(CONTEXT7_TARGET);
+    } finally {
+      document.cookie = 'THEME=; Path=/; Max-Age=0';
+    }
+  });
+
   it('recognizes only the exact AuthFrontend origin', () => {
     expect(isAuthFrontendUrl(AUTH_TARGET)).toBe(true);
     expect(isAuthFrontendUrl('https://auth.acedata.cloud.evil.example/oauth2/authorize')).toBe(false);

@@ -3,7 +3,7 @@
  *
  * Replaces a 150 KB `psl` (Public Suffix List) dependency with a small lookup
  * table covering the multi-label public suffixes we actually care about for
- * AceDataCloud cookies (LOCALE / THEME / INVITER_ID across our own subdomains).
+ * Studio cookies (INVITER_ID and SEND_SHORTCUT across our own subdomains).
  *
  * Anything not in {@link MULTI_LABEL_PUBLIC_SUFFIXES} falls back to a
  * "last two labels" rule, which is what `psl` would also return for any

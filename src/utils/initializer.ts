@@ -1,6 +1,7 @@
 import { isAddingAccount } from './auth/accountSessions';
-import { getCookie, setCookie } from 'typescript-cookie';
-import { applyAccentColor, applyThemePreference } from './theme';
+import { setCookie } from 'typescript-cookie';
+import { initializeThemePreference } from '@acedatacloud/core/theme';
+import { applyAccentColor } from './theme';
 import store from '@/store';
 import { IToken, Status } from '@/models';
 import { LOCALE_CURRENCY_MAPPING } from '@acedatacloud/core/constants';
@@ -34,21 +35,7 @@ export const initializeCookies = async () => {
     });
   }
 
-  // set the theme to cookies
-  const theme = query.get('theme');
-  if (theme) {
-    console.log('set THEME to cookies', theme);
-    setCookie('THEME', theme, {
-      path: '/',
-      domain: getDomain()
-    });
-  } else if (!getCookie('THEME')) {
-    console.debug('set THEME to cookies', 'dark');
-    setCookie('THEME', 'dark', {
-      path: '/',
-      domain: getDomain()
-    });
-  }
+  initializeThemePreference(query.get('theme'));
 
   return initializeLocalePreference(query.get('lang'));
 };
@@ -177,20 +164,8 @@ export const initializeToken = async () => {
   }
 };
 
-/**
- * Initialize theme — light/dark mode AND the runtime accent (primary) colour.
- *
- * Light/dark is per-user (cookie); accent colour is per-site (admin-picked,
- * stored at `Site.theme.primary_color`). When the site has no custom
- * colour set, `applyAccentColor(null)` no-ops and the compiled-in default
- * teal from `_element.scss` + `_common.scss :root` is used.
- *
- * Depends on `initializeSite()` having already populated `store.state.site`.
- */
-export const initializeTheme = async () => {
-  const theme = getCookie('THEME') || 'dark';
-  console.debug('initialize theme', theme);
-  applyThemePreference(theme);
+/** Apply this site's accent once initializeSite has populated the store. */
+export const initializeSiteAccent = () => {
   const primaryColor = store.state.site?.theme?.primary_color;
   console.debug('initialize primary color', primaryColor || '(default)');
   applyAccentColor(primaryColor || null);
