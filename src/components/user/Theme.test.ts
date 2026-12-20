@@ -33,10 +33,13 @@ describe('Studio theme persistence', () => {
     expect(getCookie('THEME')).toBeUndefined();
   });
 
-  it('honors an existing local preference when no theme cookie is available', async () => {
+  it('ignores legacy color-scheme storage when following the operating system', async () => {
     localStorage.setItem('vueuse-color-scheme', 'light');
+    vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
     await initializeCookies();
-    expect(document.documentElement.style.colorScheme).toBe('light');
+    expect(document.documentElement.style.colorScheme).toBe('dark');
+    expect(readThemePreference()).toBe('system');
+    expect(getCookie('THEME_PREFERENCE')).toBeUndefined();
     expect(getCookie('THEME')).toBeUndefined();
   });
 
@@ -46,6 +49,7 @@ describe('Studio theme persistence', () => {
     ['/?theme=dark&lang=en#details', 'system'],
     ['/?lang=en#details', 'light']
   ])('restores a manual %s → %s selection on the next boot', async (entry, selection) => {
+    localStorage.setItem('vueuse-color-scheme', 'dark');
     document.cookie = 'THEME=dark; Path=/';
     document.cookie = 'THEME=light; Path=/; Domain=.tenant.example';
     vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
@@ -61,6 +65,8 @@ describe('Studio theme persistence', () => {
     await vi.waitFor(() => expect(router.currentRoute.value.fullPath).toBe(expectedUrl));
     expect(location.search + location.hash).toBe(expectedUrl.slice(1));
     expect(getCookie('THEME_PREFERENCE')).toBe(selection);
+    expect(getCookie('THEME')).toBeUndefined();
+    expect(localStorage.getItem('vueuse-color-scheme')).toBe('dark');
     wrapper.unmount();
     await initializeCookies();
     expect(readThemePreference()).toBe(selection);

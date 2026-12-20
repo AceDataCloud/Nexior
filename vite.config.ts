@@ -125,9 +125,8 @@ export default defineConfig((config: ConfigEnv) => {
       includedRoutes: () => ['/auth/login']
     },
     ssr: {
-      // Bundle (don't externalize) deps Node can't load during the SSG render:
-      // raw .css imports + Capacitor plugins that ship extensionless ESM imports.
-      noExternal: ['vue-dark-switch', /^@capacitor\//, /^@capacitor-community\//]
+      // Bundle Capacitor plugins that ship extensionless ESM imports for the SSG render.
+      noExternal: [/^@capacitor\//, /^@capacitor-community\//]
     },
     resolve: {
       alias: {

@@ -14,7 +14,7 @@ import { getDomain } from './domain';
 describe('getDomain', () => {
   describe('AceDataCloud production hosts (single-label TLD)', () => {
     // These are the hosts the app actually runs on. They MUST resolve to
-    // `.acedata.cloud` so that LOCALE/THEME/INVITER_ID cookies are shared
+    // `.acedata.cloud` so that INVITER_ID and SEND_SHORTCUT cookies are shared
     // across all subdomains. Behaviour is identical to the previous `psl`
     // implementation for every one of these.
     it.each([
@@ -185,21 +185,8 @@ describe('getDomain', () => {
     // register their own zone on the PSL as a "private" suffix so each
     // tenant's deployment is treated as a registrable boundary.
     //
-    // We deliberately do NOT track these: AceDataCloud is hosted on
-    // self-owned `acedata.cloud` (single-label TLD), so the issue is moot.
-    // For a forked deployment on `*.vercel.app`, our `getDomain` would scope
-    // cookies to `.vercel.app` (shared with every other Vercel app), which
-    // browsers reject for `.app` directly but accept for `.vercel.app`.
-    //
-    // The cookies stored here (LOCALE, THEME, INVITER_ID) are non-sensitive
-    // — locale/theme are user prefs, INVITER_ID is a 7-day affiliate marker
-    // already publicly visible in URL params. Worst case for a forked Vercel
-    // deployment: another Vercel app could read/spoof these, with no
-    // consequence beyond a wrong default theme/locale or a stale inviter id.
-    //
-    // If someone forks Nexior onto a public hosting suffix and treats those
-    // cookies as security-sensitive, the fix is to add the suffix to
-    // MULTI_LABEL_PUBLIC_SUFFIXES (or scope the cookie to the host instead).
+    // The local helper uses its last-two-label fallback here for inviter and shortcut
+    // cookies. Locale and appearance cookies use the shared registrable-domain helper.
     it.each([
       ['my-app.netlify.app', '.netlify.app'],
       ['my-app.vercel.app', '.vercel.app'],
