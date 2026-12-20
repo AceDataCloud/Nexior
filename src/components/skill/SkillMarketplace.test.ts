@@ -158,6 +158,21 @@ describe('SkillMarketplace', () => {
     expect(api.externalInstall).not.toHaveBeenCalled();
     wrapper.unmount();
   });
+  it('links to website-only skills.sh listings without a license warning or import action', async () => {
+    const listing = 'https://skills.sh/site/example.com/external';
+    api.externalList.mockResolvedValue({
+      data: { items: [{ ...external, marketplace: 'skills-sh', marketplace_url: listing, installable: false }] }
+    });
+    const wrapper = mountMarket();
+    await flushPromises();
+    await wrapper.get('.source-tab.skills-sh').trigger('click');
+    await flushPromises();
+    await wrapper.get('.skill-title').trigger('click');
+    expect(wrapper.text()).not.toContain('skill.marketplace.licenseBlocked');
+    expect(wrapper.get('.detail-actions button').attributes('disabled')).toBeDefined();
+    expect(wrapper.get('.detail-actions a').attributes('href')).toBe(listing);
+    wrapper.unmount();
+  });
   it('shows an unconfigured source without fake skills', async () => {
     api.externalList.mockRejectedValue({ response: { data: { code: 'not_configured' } } });
     const wrapper = mountMarket();
@@ -194,14 +209,18 @@ describe('SkillMarketplace', () => {
     expect(wrapper.emitted('installed')).toEqual([['installed1']]);
     wrapper.unmount();
   });
-  it('requests the all-time feed when All is selected', async () => {
+  it('opens skills.sh at the all-time leaderboard and switches collections', async () => {
     const wrapper = mountMarket();
     await flushPromises();
     await wrapper.get('.source-tab.skills-sh').trigger('click');
     await flushPromises();
-    await wrapper.findAll('.market-collections button').at(-1)!.trigger('click');
-    await flushPromises();
     expect(api.externalList.mock.lastCall?.[0].collection).toBe('all-time');
+    for (const collection of ['trending', 'hot', 'official', 'all']) {
+      const chip = wrapper.findAll('.market-collections button').find((btn) => btn.text().endsWith(`.${collection}`));
+      await chip!.trigger('click');
+      await flushPromises();
+      expect(api.externalList.mock.lastCall?.[0].collection).toBe(collection === 'all' ? 'all-time' : collection);
+    }
     wrapper.unmount();
   });
   it('clears old rows and shows a retry on request failure', async () => {

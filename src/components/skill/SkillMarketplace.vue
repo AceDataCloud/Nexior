@@ -80,11 +80,11 @@
     </div>
     <div v-if="selectedSource === 'skills-sh' && loadError !== 'not_configured'" class="market-collections">
       <filter-chip
-        v-for="value in ['trending', 'hot', 'official', '']"
+        v-for="value in ['all-time', 'trending', 'hot', 'official']"
         :key="value"
         :selected="collection === value"
         @click="selectCollection(value)"
-        >{{ $t(`skill.marketplace.collection.${value || 'all'}`) }}</filter-chip
+        >{{ $t(`skill.marketplace.collection.${value === 'all-time' ? 'all' : value}`) }}</filter-chip
       >
     </div>
     <div class="market-summary" aria-live="polite">
@@ -220,10 +220,11 @@
           :source="selectedItem.content.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, '')"
           sanitize
         />
-        <p v-else class="external-note">
-          {{
-            $t(selectedItem.installable === false ? 'skill.marketplace.licenseBlocked' : 'skill.marketplace.importHint')
-          }}
+        <p v-else-if="selectedItem.installable !== false" class="external-note">
+          {{ $t('skill.marketplace.importHint') }}
+        </p>
+        <p v-else-if="selectedItem.marketplace !== 'skills-sh'" class="external-note">
+          {{ $t('skill.marketplace.licenseBlocked') }}
         </p>
         <p v-if="installError" class="install-error" role="alert">{{ installError }}</p>
       </template>
@@ -302,7 +303,7 @@ const categories = computed(() =>
     .filter(Boolean)
     .sort((a, b) => a.localeCompare(b))
 );
-const collection = ref('trending');
+const collection = ref('all-time');
 const pageSize = 24;
 const page = ref(1);
 const total = ref(0);
@@ -384,7 +385,7 @@ async function load() {
         site_id: params.site_id,
         page: page.value,
         marketplace: selectedSource.value,
-        collection: selectedSource.value === 'skills-sh' ? collection.value || 'all-time' : undefined
+        collection: selectedSource.value === 'skills-sh' ? collection.value : undefined
       });
       if (id !== requestId) return;
       items.value = data.items;
