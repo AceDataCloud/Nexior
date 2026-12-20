@@ -247,7 +247,7 @@
 
     <!-- Dialogs -->
     <upload-skill-dialog v-model="uploadVisible" @created="onCreated" />
-    <write-skill-dialog v-model="writeVisible" @created="onCreated" />
+    <write-skill-dialog v-model="writeVisible" class="studio-console-dialog" @created="onCreated" />
   </div>
 </template>
 
@@ -481,7 +481,7 @@ export default defineComponent({
         await ElMessageBox.confirm(
           this.$t('skill.message.deleteConfirm', { slug: skill.slug }) as string,
           this.$t('common.button.delete') as string,
-          { type: 'warning' }
+          { type: 'warning', customClass: 'studio-console-dialog' }
         );
       } catch {
         return;
@@ -610,19 +610,19 @@ html.dark .skills-shell {
   flex: 0 0 auto;
   width: 34px;
   height: 34px;
-  border: 1px solid var(--el-border-color-lighter);
   border-radius: 8px;
-  background: var(--el-bg-color);
-  color: var(--el-text-color-regular);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   transition: all 0.15s;
 
+  border: 0;
+  background: var(--console-button-fill);
+  color: var(--console-button-label);
+
   &:hover {
-    border-color: var(--el-color-primary);
-    color: var(--el-color-primary);
+    background: var(--console-button-hover-fill);
   }
 }
 
@@ -632,17 +632,17 @@ html.dark .skills-shell {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: none;
   border-radius: 6px;
-  background: transparent;
-  color: var(--el-text-color-regular);
   cursor: pointer;
   font-size: 14px;
   transition: background 0.15s;
-}
+  border: 0;
+  background: var(--console-button-fill);
+  color: var(--console-button-label);
 
-.icon-btn:hover {
-  background: var(--el-fill-color);
+  &:hover {
+    background: var(--console-button-hover-fill);
+  }
 }
 
 /* Styling comes from the global `.el-input__wrapper` rules in _common.scss,

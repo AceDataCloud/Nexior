@@ -123,6 +123,7 @@ async function cancel() {
   if (!invoiceId || cancelling.value) return;
   try {
     await ElMessageBox.confirm(t('invoice.message.confirmCancel'), {
+      customClass: 'studio-console-dialog',
       confirmButtonText: t('common.button.confirm'),
       cancelButtonText: t('common.button.cancel')
     });

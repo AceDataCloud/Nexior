@@ -2,7 +2,7 @@
   <el-dialog
     :model-value="modelValue"
     :title="$t('invoice.title.apply')"
-    class="invoice-apply-dialog"
+    class="invoice-apply-dialog studio-console-dialog"
     width="min(560px, calc(100% - 24px))"
     align-center
     append-to-body
@@ -272,6 +272,9 @@ async function submit() {
 .summary-amount small {
   display: block;
   margin-top: 2px;
+}
+.type-field :deep(.el-radio-button) {
+  --el-button-bg-color: var(--el-fill-color-dark);
 }
 .profile-actions {
   width: 100%;

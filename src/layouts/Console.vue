@@ -184,3 +184,42 @@ export default defineComponent({
   }
 }
 </style>
+
+<style lang="scss">
+/* Dialogs rendered in body opt in to the same controls as the console panel. */
+:is(.console, .studio-console-dialog) {
+  --console-button-fill: var(--el-text-color-regular);
+  --console-button-hover-fill: var(--el-text-color-primary);
+  --console-button-label: var(--el-bg-color);
+
+  .el-button:not(
+    .el-button--primary,
+    .el-button--danger,
+    .el-button--success,
+    .el-button--warning,
+    .el-button--info,
+    .el-button--text,
+    .is-text,
+    .is-link,
+    .is-color
+  ) {
+    --el-button-bg-color: var(--console-button-fill);
+    --el-button-border-color: var(--el-button-bg-color);
+    --el-button-text-color: var(--console-button-label);
+    --el-button-hover-bg-color: var(--console-button-hover-fill);
+    --el-button-hover-border-color: var(--el-button-hover-bg-color);
+    --el-button-hover-text-color: var(--console-button-label);
+    --el-button-active-bg-color: var(--console-button-hover-fill);
+    --el-button-active-border-color: var(--el-button-active-bg-color);
+    --el-button-active-text-color: var(--console-button-label);
+    --el-button-disabled-bg-color: var(--el-fill-color-dark);
+    --el-button-disabled-border-color: var(--el-button-disabled-bg-color);
+  }
+}
+
+html.dark :is(.console, .studio-console-dialog) {
+  --console-button-fill: var(--el-fill-color-dark);
+  --console-button-hover-fill: var(--el-fill-color-darker);
+  --console-button-label: var(--el-text-color-primary);
+}
+</style>
