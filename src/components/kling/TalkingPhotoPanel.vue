@@ -5,7 +5,7 @@
       <mode-selector class="mb-4" />
 
       <!-- Portrait image -->
-      <div class="relative mb-4">
+      <div class="scenario-upload-field mb-4">
         <div class="flex justify-start items-center">
           <span class="text-sm font-bold">{{ $t('kling.name.talkingPhotoImage') }}</span>
           <info-icon :content="$t('kling.description.talkingPhotoImage')" />
@@ -16,7 +16,7 @@
           name="file"
           accept=".png,.jpg,.jpeg,.webp,.bmp"
           :limit="1"
-          class="upload-wrapper"
+          class="scenario-upload-control"
           :multiple="false"
           :before-upload="beforeUploadSizeGuard"
           :action="uploadUrl"
@@ -35,15 +35,12 @@
               @remove="onImageRemove(file)"
             />
           </template>
-          <el-button round type="primary" size="small" class="btn btn-upload">
-            <upload-icon class="icon mr-1" :size="'1em' as any" aria-hidden="true" focusable="false" />
-            {{ $t('kling.button.uploadReferences') }}
-          </el-button>
+          <scenario-upload-button>{{ $t('kling.button.uploadReferences') }}</scenario-upload-button>
         </el-upload>
       </div>
 
       <!-- Driving audio -->
-      <div class="relative mb-4">
+      <div class="scenario-upload-field mb-4">
         <div class="flex justify-start items-center">
           <span class="text-sm font-bold">{{ $t('kling.name.talkingPhotoAudio') }}</span>
           <info-icon :content="$t('kling.description.talkingPhotoAudio')" />
@@ -54,7 +51,7 @@
           name="file"
           accept=".mp3,.wav,.m4a,.aac"
           :limit="1"
-          class="upload-wrapper"
+          class="scenario-upload-control"
           :multiple="false"
           :before-upload="beforeUploadSizeGuard"
           :action="uploadUrl"
@@ -64,10 +61,7 @@
           :on-success="onAudioSuccess"
           :on-remove="onAudioRemove"
         >
-          <el-button round type="primary" size="small" class="btn">
-            <upload-icon class="icon mr-1" :size="'1em' as any" aria-hidden="true" focusable="false" />
-            {{ $t('kling.button.uploadAudio') }}
-          </el-button>
+          <scenario-upload-button>{{ $t('kling.button.uploadAudio') }}</scenario-upload-button>
         </el-upload>
         <audio v-if="audioUrl" :src="audioUrl" controls class="w-full mt-2" />
       </div>
@@ -101,7 +95,8 @@
 </template>
 
 <script lang="ts">
-import { MagicIcon, UploadIcon } from '@acedatacloud/core/icons/components';
+import ScenarioUploadButton from '@/components/common/ScenarioUploadButton.vue';
+import { MagicIcon } from '@acedatacloud/core/icons/components';
 import { defineComponent } from 'vue';
 import { ElUpload, ElButton, ElInput, ElMessage, UploadFiles, UploadFile } from 'element-plus';
 import ServicePricingSummary from '../common/ServicePricingSummary.vue';
@@ -126,8 +121,8 @@ interface IData {
 export default defineComponent({
   name: 'TalkingPhotoPanel',
   components: {
+    ScenarioUploadButton,
     MagicIcon,
-    UploadIcon,
     ElUpload,
     ElButton,
     ElInput,
@@ -248,23 +243,3 @@ export default defineComponent({
   }
 });
 </script>
-
-<style lang="scss" scoped>
-.btn.btn-upload {
-  position: absolute;
-  top: 5px;
-  right: 0;
-}
-</style>
-
-<style lang="scss">
-.upload-wrapper {
-  height: auto;
-  display: flex;
-  flex-direction: column;
-  .el-upload-list {
-    margin: 0;
-    width: 100%;
-  }
-}
-</style>

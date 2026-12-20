@@ -132,7 +132,16 @@ export default defineComponent({
 .inspo-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 8px;
+  gap: var(--adc-space-1);
+  margin-top: var(--adc-space-2);
+}
+
+// Keep the core chip's larger touch target on touch screens.
+@media (pointer: fine) {
+  .inspo-tag {
+    min-height: var(--adc-button-height-sm);
+    padding: 2px var(--adc-space-2);
+    font-size: var(--adc-font-size-xs);
+  }
 }
 </style>

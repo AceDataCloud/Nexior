@@ -40,10 +40,7 @@
           @remove="fileList.splice(fileList.indexOf(file), 1)"
         />
       </template>
-      <el-button size="small" type="primary" round>
-        <upload-icon class="mr-1" :size="'1em' as any" aria-hidden="true" focusable="false" />
-        {{ $t('qrart.button.uploadQr') }}
-      </el-button>
+      <scenario-upload-button>{{ $t('qrart.button.uploadQr') }}</scenario-upload-button>
     </el-upload>
     <p v-if="inputWay == 'upload'" class="description">
       {{ $t('qrart.message.uploadQr') }}
@@ -52,9 +49,9 @@
 </template>
 
 <script lang="ts">
-import { UploadIcon } from '@acedatacloud/core/icons/components';
+import ScenarioUploadButton from '@/components/common/ScenarioUploadButton.vue';
 import { defineComponent } from 'vue';
-import { ElInput, ElRadioGroup, ElRadioButton, ElButton, ElUpload, ElMessage, UploadFiles } from 'element-plus';
+import { ElInput, ElRadioGroup, ElRadioButton, ElUpload, ElMessage, UploadFiles } from 'element-plus';
 import ImagePreview from '@/components/common/ImagePreview.vue';
 import {
   getBaseUrlPlatform,
@@ -75,11 +72,10 @@ interface IData {
 export default defineComponent({
   name: 'ContentInput',
   components: {
-    UploadIcon,
+    ScenarioUploadButton,
     ElInput,
     ElUpload,
     ElRadioGroup,
-    ElButton,
     ElRadioButton,
     ImagePreview
   },

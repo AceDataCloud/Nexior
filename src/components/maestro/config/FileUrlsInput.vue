@@ -16,18 +16,15 @@
       :on-success="onChange"
       :on-remove="onChange"
     >
-      <el-button size="small" round>
-        <attachment-icon class="mr-1" :size="'1em' as any" aria-hidden="true" focusable="false" />
-        {{ $t('maestro.button.uploadFiles') }}
-      </el-button>
+      <scenario-upload-button>{{ $t('maestro.button.uploadFiles') }}</scenario-upload-button>
     </el-upload>
   </div>
 </template>
 
 <script lang="ts">
-import { AttachmentIcon } from '@acedatacloud/core/icons/components';
+import ScenarioUploadButton from '@/components/common/ScenarioUploadButton.vue';
 import { defineComponent } from 'vue';
-import { ElButton, ElUpload, ElMessage, UploadFiles, UploadFile } from 'element-plus';
+import { ElUpload, ElMessage, UploadFiles, UploadFile } from 'element-plus';
 import { getBaseUrlPlatform, dropUploadMixin, uploadSizeGuardMixin } from '@/utils';
 import { MAESTRO_FILE_ACCEPT, MAESTRO_FILE_LIMIT } from '@/constants';
 
@@ -41,9 +38,8 @@ interface IData {
 export default defineComponent({
   name: 'MaestroFileUrlsInput',
   components: {
-    AttachmentIcon,
-    ElUpload,
-    ElButton
+    ScenarioUploadButton,
+    ElUpload
   },
   mixins: [dropUploadMixin, uploadSizeGuardMixin],
   data(): IData {

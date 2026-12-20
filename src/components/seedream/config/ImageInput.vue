@@ -25,10 +25,7 @@
           :on-remove="onRemove"
           :headers="headers"
         >
-          <el-button size="small" type="primary" round>
-            <upload-icon class="mr-1" :size="'1em' as any" aria-hidden="true" focusable="false" />
-            {{ $t('seedream.button.uploadImageUrls') }}
-          </el-button>
+          <scenario-upload-button>{{ $t('seedream.button.uploadImageUrls') }}</scenario-upload-button>
         </el-upload>
       </div>
     </div>
@@ -46,9 +43,9 @@
 </template>
 
 <script lang="ts">
-import { UploadIcon } from '@acedatacloud/core/icons/components';
+import ScenarioUploadButton from '@/components/common/ScenarioUploadButton.vue';
 import { defineComponent } from 'vue';
-import { ElButton, ElUpload, ElMessage, UploadFiles, UploadFile } from 'element-plus';
+import { ElUpload, ElMessage, UploadFiles, UploadFile } from 'element-plus';
 import {
   getBaseUrlPlatform,
   pasteUploadMixin,
@@ -69,9 +66,8 @@ interface IData {
 export default defineComponent({
   name: 'SeedreamImageInput',
   components: {
-    UploadIcon,
+    ScenarioUploadButton,
     ElUpload,
-    ElButton,
     InfoIcon,
     ImagePreview
   },

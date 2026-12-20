@@ -1,12 +1,14 @@
 <template>
-  <div class="field">
-    <div class="label">
-      <div class="box">
-        <h2 class="title font-bold">{{ $t('openaiimage.name.quality') }}</h2>
-        <info-icon :content="$t('openaiimage.description.quality')" class="info" />
-      </div>
+  <div class="scenario-option-row">
+    <div class="flex items-center">
+      <h2 class="scenario-field-label">{{ $t('openaiimage.name.quality') }}</h2>
+      <info-icon :content="$t('openaiimage.description.quality')" />
     </div>
-    <el-select v-model="quality" class="value" :placeholder="$t('openaiimage.placeholder.select')">
+    <el-select
+      v-model="quality"
+      :aria-label="$t('openaiimage.name.quality')"
+      :placeholder="$t('openaiimage.placeholder.select')"
+    >
       <el-option v-for="item in qualities" :key="item" :label="$t(`openaiimage.quality.${item}`)" :value="item" />
     </el-select>
   </div>
@@ -60,37 +62,3 @@ export default defineComponent({
   }
 });
 </script>
-
-<style lang="scss" scoped>
-.field {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-
-  .label {
-    width: 30%;
-    display: flex;
-    align-items: center;
-
-    .box {
-      display: flex;
-      flex-direction: row;
-      align-items: center;
-
-      .title {
-        font-size: 14px;
-        margin: 0;
-      }
-
-      .info {
-        margin-left: 6px;
-      }
-    }
-  }
-
-  .value {
-    width: 160px;
-  }
-}
-</style>

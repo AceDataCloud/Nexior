@@ -1,17 +1,15 @@
 <template>
-  <div class="relative">
-    <div class="flex min-h-8 items-center pr-20">
-      <div class="flex justify-start items-center">
-        <span class="text-sm font-bold">{{ $t('kling.name.referenceVideo') }}</span>
-        <info-icon :content="$t('kling.description.omniReferenceVideo')" />
-      </div>
+  <div class="scenario-upload-field">
+    <div class="flex justify-start items-center">
+      <span class="text-sm font-bold">{{ $t('kling.name.referenceVideo') }}</span>
+      <info-icon :content="$t('kling.description.omniReferenceVideo')" />
     </div>
     <el-upload
       ref="uploader"
       v-model:file-list="fileList"
       accept=".mp4,.mov"
       name="file"
-      class="value"
+      class="scenario-upload-control"
       :show-file-list="true"
       :limit="1"
       :multiple="false"
@@ -31,10 +29,7 @@
           @remove="onRemove(file)"
         />
       </template>
-      <el-button round type="primary" size="small" class="btn btn-upload">
-        <upload-icon class="icon mr-1" :size="'1em' as any" aria-hidden="true" focusable="false" />
-        {{ $t('kling.button.uploadReferenceVideo') }}
-      </el-button>
+      <scenario-upload-button>{{ $t('kling.button.uploadReferenceVideo') }}</scenario-upload-button>
     </el-upload>
     <div v-if="hasVideo" class="reference-options mt-3 flex flex-col gap-3">
       <div class="flex flex-col items-stretch gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -53,18 +48,9 @@
 </template>
 
 <script lang="ts">
-import { UploadIcon } from '@acedatacloud/core/icons/components';
+import ScenarioUploadButton from '@/components/common/ScenarioUploadButton.vue';
 import { defineComponent } from 'vue';
-import {
-  ElButton,
-  ElMessage,
-  ElRadioButton,
-  ElRadioGroup,
-  ElSwitch,
-  ElUpload,
-  UploadFile,
-  UploadFiles
-} from 'element-plus';
+import { ElMessage, ElRadioButton, ElRadioGroup, ElSwitch, ElUpload, UploadFile, UploadFiles } from 'element-plus';
 import {
   getBaseUrlPlatform,
   uploadTrackerMixin,
@@ -86,14 +72,13 @@ interface IData {
 export default defineComponent({
   name: 'ReferenceVideo',
   components: {
+    ScenarioUploadButton,
     ElUpload,
-    ElButton,
     ElRadioButton,
     ElRadioGroup,
     ElSwitch,
     InfoIcon,
-    FilePreview,
-    UploadIcon
+    FilePreview
   },
   mixins: [dropUploadMixin, uploadTrackerMixin],
   data(): IData {
@@ -233,11 +218,3 @@ export default defineComponent({
   }
 });
 </script>
-
-<style lang="scss" scoped>
-.btn.btn-upload {
-  position: absolute;
-  top: 5px;
-  right: 0;
-}
-</style>

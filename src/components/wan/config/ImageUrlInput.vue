@@ -1,14 +1,13 @@
 <template>
-  <div class="relative">
-    <div class="flex justify-between">
-      <div class="flex justify-start items-center">
-        <span class="text-sm font-bold">{{ $t('wan.name.imageUrl') }}</span>
-        <info-icon :content="$t('wan.description.imageUrl')" class="info" />
-      </div>
+  <div class="scenario-upload-field">
+    <div class="flex justify-start items-center">
+      <span class="text-sm font-bold">{{ $t('wan.name.imageUrl') }}</span>
+      <info-icon :content="$t('wan.description.imageUrl')" class="info" />
     </div>
     <el-upload
       ref="uploader"
       v-model:file-list="fileList"
+      class="scenario-upload-control"
       accept=".png,.jpg,.jpeg,.gif,.bmp,.webp"
       name="file"
       :show-file-list="true"
@@ -32,16 +31,15 @@
           @remove="fileList.splice(fileList.indexOf(file), 1)"
         />
       </template>
-      <el-button size="small" type="primary" class="btn btn-upload" round>
-        {{ $t('wan.button.uploadImageUrl') }}
-      </el-button>
+      <scenario-upload-button>{{ $t('wan.button.uploadImageUrl') }}</scenario-upload-button>
     </el-upload>
   </div>
 </template>
 
 <script lang="ts">
+import ScenarioUploadButton from '@/components/common/ScenarioUploadButton.vue';
 import { defineComponent } from 'vue';
-import { ElButton, ElUpload, ElMessage, UploadFiles, UploadFile } from 'element-plus';
+import { ElUpload, ElMessage, UploadFiles, UploadFile } from 'element-plus';
 import {
   getBaseUrlPlatform,
   pasteUploadMixin,
@@ -62,8 +60,8 @@ interface IData {
 export default defineComponent({
   name: 'ImageUrlInput',
   components: {
+    ScenarioUploadButton,
     ElUpload,
-    ElButton,
     InfoIcon,
     ImagePreview
   },
@@ -125,16 +123,3 @@ export default defineComponent({
   }
 });
 </script>
-
-<style lang="scss" scoped>
-.title {
-  font-size: 14px;
-  margin-bottom: 0;
-  width: 30%;
-}
-.btn.btn-upload {
-  position: absolute;
-  top: 5px;
-  right: 0;
-}
-</style>

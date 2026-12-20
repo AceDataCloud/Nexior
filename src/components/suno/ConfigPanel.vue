@@ -1,7 +1,7 @@
 <template>
   <div class="flex flex-col h-full">
     <div class="flex-1 min-h-0 overflow-hidden">
-      <el-tabs v-model="mode" class="suno-mode-tabs scenario-tabs scenario-tabs--scrollable">
+      <el-tabs v-model="mode" class="scenario-tabs scenario-tabs--scrollable">
         <el-tab-pane :label="$t('suno.mode.simple')" name="simple">
           <div class="p-5">
             <type-selector class="mb-4" />
@@ -47,15 +47,15 @@
         </el-tab-pane>
       </el-tabs>
     </div>
-    <div class="flex flex-col items-center justify-center px-5 pb-5 gap-2">
+    <div class="grid shrink-0 gap-2 border-t border-[var(--app-border-subtle)] px-5 pt-3 pb-5">
       <scenario-payment-mode scenario="suno" />
       <service-pricing-summary v-if="!walletMode" :value="consumption" :service="service" />
-      <div class="flex gap-2 w-full">
-        <el-button class="flex-1" @click="onClearAll">
+      <div class="flex items-center gap-2">
+        <el-button text @click="onClearAll">
           <cleanup-icon class="mr-1" :size="'1em' as any" aria-hidden="true" focusable="false" />
           {{ $t('suno.button.clear_all') }}
         </el-button>
-        <el-button type="primary" class="flex-1" round @click="onGenerate">
+        <el-button type="primary" class="min-w-0 flex-1 !ms-0" @click="onGenerate">
           <magic-icon class="mr-2" :size="'1em' as any" aria-hidden="true" focusable="false" />
           {{ generateButtonText }}
         </el-button>
@@ -253,13 +253,6 @@ export default defineComponent({
   background: var(--el-color-primary-light-9);
   color: var(--el-color-primary);
   font-size: 12px;
-}
-.suno-mode-tabs {
-  :deep(.el-tabs__item) {
-    // Width follows the label with fixed whitespace; no wrap.
-    padding: 0 16px;
-    white-space: nowrap;
-  }
 }
 .panel {
   height: 100%;

@@ -2,7 +2,7 @@
   <div class="prompt-textarea">
     <div class="header">
       <div class="heading">
-        <h2 class="title font-bold">{{ title }}</h2>
+        <label :for="inputId" class="scenario-field-label">{{ title }}</label>
         <info-icon v-if="info" :content="info" />
       </div>
       <div class="actions">
@@ -10,19 +10,21 @@
         <el-tooltip v-if="expandable" :content="$t('common.button.expand')" placement="top">
           <el-button
             size="small"
+            text
             circle
             class="expand-btn"
             :aria-label="$t('common.button.expand')"
             :title="$t('common.button.expand')"
             @click="onExpand"
           >
-            <fullscreen-icon :size="'1em' as any" aria-hidden="true" focusable="false" />
+            <fullscreen-icon :size="14" aria-hidden="true" focusable="false" />
           </el-button>
         </el-tooltip>
       </div>
     </div>
     <slot name="before" />
     <el-input
+      :id="inputId"
       v-model="text"
       type="textarea"
       class="textarea"
@@ -47,6 +49,7 @@
       <el-input
         v-model="text"
         type="textarea"
+        :aria-label="dialogTitle || title"
         :autosize="{ minRows: 14, maxRows: 28 }"
         :placeholder="placeholder"
         :maxlength="effectiveMaxlength"
@@ -64,7 +67,7 @@
 
 <script lang="ts">
 import { FullscreenIcon } from '@acedatacloud/core/icons/components';
-import { defineComponent, type PropType } from 'vue';
+import { defineComponent, useId, type PropType } from 'vue';
 import { ElInput, ElButton, ElTooltip, ElDialog } from 'element-plus';
 import InfoIcon from '@/components/common/InfoIcon.vue';
 
@@ -117,6 +120,9 @@ export default defineComponent({
     }
   },
   emits: ['update:modelValue', 'expand'],
+  setup() {
+    return { inputId: useId() };
+  },
   data() {
     return {
       expanded: false
@@ -151,32 +157,29 @@ export default defineComponent({
 .prompt-textarea {
   .header {
     display: flex;
-    flex-direction: row;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 6px;
+    gap: var(--adc-space-2);
+    margin-bottom: var(--adc-space-2);
     .heading {
       display: inline-flex;
       min-width: 0;
       align-items: center;
     }
-    .title {
-      font-size: 14px;
-      margin: 0;
-    }
     .actions {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: var(--adc-space-1);
     }
     .expand-btn {
       width: var(--adc-button-height-sm);
       height: var(--adc-button-height-sm);
-      min-height: var(--adc-button-height-sm);
+      margin-inline-start: 0;
+      color: var(--el-text-color-regular);
     }
   }
-  .textarea {
-    width: 100%;
+  .textarea :deep(.el-textarea__inner) {
+    padding: var(--adc-space-2) var(--adc-space-3);
   }
 }
 </style>

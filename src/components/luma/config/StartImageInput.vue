@@ -1,10 +1,8 @@
 <template>
-  <div class="relative">
-    <div class="flex justify-between">
-      <div class="flex justify-start items-center">
-        <span class="text-sm font-bold">{{ $t('luma.name.startImageUrl') }}</span>
-        <info-icon :content="$t('luma.description.startImageUrl')" />
-      </div>
+  <div class="scenario-upload-field">
+    <div class="flex justify-start items-center">
+      <span class="text-sm font-bold">{{ $t('luma.name.startImageUrl') }}</span>
+      <info-icon :content="$t('luma.description.startImageUrl')" />
     </div>
     <el-upload
       ref="uploader"
@@ -12,7 +10,7 @@
       name="file"
       accept=".png,.jpg,.jpeg,.gif,.bmp,.webp"
       :limit="5"
-      class="upload-wrapper"
+      class="scenario-upload-control"
       :multiple="false"
       :before-upload="beforeUploadSizeGuard"
       :action="uploadUrl"
@@ -31,18 +29,15 @@
           @remove="fileList.splice(fileList.indexOf(file), 1)"
         />
       </template>
-      <el-button round type="primary" size="small" class="btn btn-upload">
-        <upload-icon class="icon mr-1" :size="'1em' as any" aria-hidden="true" focusable="false" />
-        {{ $t('luma.button.uploadStartImageUrl') }}
-      </el-button>
+      <scenario-upload-button>{{ $t('luma.button.uploadStartImageUrl') }}</scenario-upload-button>
     </el-upload>
   </div>
 </template>
 
 <script lang="ts">
-import { UploadIcon } from '@acedatacloud/core/icons/components';
+import ScenarioUploadButton from '@/components/common/ScenarioUploadButton.vue';
 import { defineComponent } from 'vue';
-import { ElUpload, ElButton, UploadFiles, UploadFile, ElMessage } from 'element-plus';
+import { ElUpload, UploadFiles, UploadFile, ElMessage } from 'element-plus';
 import {
   getBaseUrlPlatform,
   pasteUploadMixin,
@@ -61,9 +56,8 @@ interface IData {
 export default defineComponent({
   name: 'StartImage',
   components: {
-    UploadIcon,
+    ScenarioUploadButton,
     ElUpload,
-    ElButton,
     ImagePreview,
     InfoIcon
   },
@@ -117,16 +111,3 @@ export default defineComponent({
   }
 });
 </script>
-
-<style lang="scss" scoped>
-.title {
-  font-size: 14px;
-  margin-bottom: 0;
-  width: 30%;
-}
-.btn.btn-upload {
-  position: absolute;
-  top: 5px;
-  right: 0;
-}
-</style>

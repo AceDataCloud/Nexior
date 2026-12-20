@@ -1,11 +1,11 @@
 <template>
-  <div v-if="visible">
-    <div class="field">
-      <div class="label">
-        <h2 class="title font-bold">{{ $t('openaiimage.name.outputFormat') }}</h2>
-        <info-icon :content="$t('openaiimage.description.outputFormat')" class="info" />
+  <div v-if="visible" class="flex flex-col gap-2">
+    <div class="scenario-option-row">
+      <div class="flex items-center">
+        <h2 class="scenario-field-label">{{ $t('openaiimage.name.outputFormat') }}</h2>
+        <info-icon :content="$t('openaiimage.description.outputFormat')" />
       </div>
-      <el-select v-model="format" class="value">
+      <el-select v-model="format" :aria-label="$t('openaiimage.name.outputFormat')">
         <el-option
           v-for="item in formats"
           :key="item"
@@ -16,22 +16,24 @@
     </div>
     <template v-if="format === 'gif'">
       <p class="hint">{{ $t('openaiimage.description.gifSize') }}</p>
-      <div class="field">
-        <h2 class="title font-bold">{{ $t('openaiimage.name.frameCount') }}</h2>
+      <div class="scenario-option-row">
+        <h2 class="scenario-field-label">{{ $t('openaiimage.name.frameCount') }}</h2>
         <el-input-number
           v-model="frameCount"
-          class="value"
+          class="!w-full"
+          :aria-label="$t('openaiimage.name.frameCount')"
           :min="2"
           :max="16"
           :precision="0"
           controls-position="right"
         />
       </div>
-      <div class="field">
-        <h2 class="title font-bold">{{ $t('openaiimage.name.frameDuration') }}</h2>
+      <div class="scenario-option-row">
+        <h2 class="scenario-field-label">{{ $t('openaiimage.name.frameDuration') }}</h2>
         <el-input-number
           v-model="frameDuration"
-          class="value"
+          class="!w-full"
+          :aria-label="$t('openaiimage.name.frameDuration')"
           :min="20"
           :max="655350"
           :step="10"
@@ -132,30 +134,10 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
-.field {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 12px;
-}
-.label {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.title {
-  font-size: 14px;
-  margin: 0;
-}
-.value {
-  width: 160px;
-  flex-shrink: 0;
-}
 .hint {
   color: var(--el-text-color-secondary);
   font-size: 12px;
   line-height: 1.5;
-  margin: 8px 0 12px;
+  margin: 0;
 }
 </style>

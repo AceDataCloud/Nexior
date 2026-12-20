@@ -1,13 +1,11 @@
 <template>
   <div class="relative">
-    <div class="flex justify-between items-center mb-2">
+    <div class="scenario-field-header">
       <div class="flex justify-start items-center">
         <span class="text-sm font-bold">{{ $t('suno.name.referenceAudios') }}</span>
         <info-icon :content="$t('suno.description.uploadAudios')" />
       </div>
-      <el-button round type="primary" size="small" @click="dialogVisible = true">
-        {{ $t('suno.button.addAudio') }}
-      </el-button>
+      <scenario-upload-button @click="dialogVisible = true">{{ $t('suno.name.addAudio') }}</scenario-upload-button>
     </div>
     <div v-if="audioPreviewUrl" class="mb-2">
       <audio :src="audioPreviewUrl" controls class="w-full" />
@@ -33,7 +31,7 @@
               v-model:file-list="fileList"
               name="file"
               :limit="1"
-              class="upload-wrapper"
+              class="suno-audio-dropzone"
               :before-upload="beforeUploadSizeGuard"
               :action="uploadUrl"
               :accept="acceptedFormats"
@@ -101,6 +99,7 @@
 </template>
 
 <script lang="ts">
+import ScenarioUploadButton from '@/components/common/ScenarioUploadButton.vue';
 import { ensureUploadAuthenticated } from '@/utils/uploadAuthGuard';
 import { requireAccountToken } from '@/utils/requestAuth';
 import { MicrophoneIcon, StopIcon, SuccessIcon, UndoIcon, UploadIcon } from '@acedatacloud/core/icons/components';
@@ -142,6 +141,7 @@ interface IData {
 export default defineComponent({
   name: 'UploadAudio',
   components: {
+    ScenarioUploadButton,
     MicrophoneIcon,
     StopIcon,
     SuccessIcon,
@@ -415,7 +415,7 @@ export default defineComponent({
 </style>
 
 <style lang="scss">
-.upload-wrapper {
+.suno-audio-dropzone {
   width: 100%;
   .el-upload {
     width: 100%;

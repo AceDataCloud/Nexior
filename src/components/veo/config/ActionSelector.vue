@@ -1,5 +1,5 @@
 <template>
-  <el-tabs :model-value="value" class="action-tabs scenario-tabs scenario-tabs--divided" @update:model-value="onUpdate">
+  <el-tabs :model-value="value" class="action-tabs scenario-tabs" @update:model-value="onUpdate">
     <el-tab-pane v-for="item in options" :key="item.value" :name="item.value">
       <template #label>
         <span class="tab-label">
@@ -63,18 +63,7 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
-// Width follows each label with fixed 16px whitespace so long locales stay on
-// one line; the nav scrolls horizontally if all tabs together overflow. This
-// tab bar sits inside ConfigPanel's p-5 column, so the wrapper adds no padding.
 .action-tabs {
-  :deep(.el-tabs__item) {
-    height: 38px;
-    line-height: 38px;
-    font-size: 13px;
-    padding: 0 16px;
-    white-space: nowrap;
-  }
-
   .tab-label {
     display: inline-flex;
     align-items: center;

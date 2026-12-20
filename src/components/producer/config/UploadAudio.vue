@@ -1,6 +1,6 @@
 <template>
   <div class="relative">
-    <div class="flex justify-between items-center mb-2">
+    <div class="scenario-field-header">
       <div class="flex justify-start items-center">
         <span class="text-sm font-bold">{{ $t('producer.name.referenceAudios') }}</span>
         <info-icon :content="$t('producer.description.uploadAudios')" />
@@ -20,10 +20,7 @@
         :on-success="onSuccess"
         :headers="headers"
       >
-        <el-button round type="primary" size="small" :loading="uploading">
-          <upload-icon class="icon mr-1" :size="'1em' as any" aria-hidden="true" focusable="false" />
-          {{ $t('producer.button.uploadAudios') }}
-        </el-button>
+        <scenario-upload-button :loading="uploading">{{ $t('producer.button.uploadAudios') }}</scenario-upload-button>
       </el-upload>
     </div>
     <div v-if="audioPreviewUrl" class="mb-2">
@@ -39,9 +36,9 @@
 </template>
 
 <script lang="ts">
-import { UploadIcon } from '@acedatacloud/core/icons/components';
+import ScenarioUploadButton from '@/components/common/ScenarioUploadButton.vue';
 import { defineComponent } from 'vue';
-import { ElUpload, ElButton, ElRadioGroup, ElRadioButton, UploadFiles, UploadFile, ElMessage } from 'element-plus';
+import { ElUpload, ElRadioGroup, ElRadioButton, UploadFiles, UploadFile, ElMessage } from 'element-plus';
 import { getBaseUrlPlatform, uploadTrackerMixin, dropUploadMixin, uploadSizeGuardMixin } from '@/utils';
 import InfoIcon from '@/components/common/InfoIcon.vue';
 import { IProducerUploadRequest } from '@/models';
@@ -57,9 +54,8 @@ interface IData {
 export default defineComponent({
   name: 'UploadAudio',
   components: {
-    UploadIcon,
+    ScenarioUploadButton,
     ElUpload,
-    ElButton,
     ElRadioGroup,
     ElRadioButton,
     InfoIcon

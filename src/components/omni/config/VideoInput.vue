@@ -1,8 +1,8 @@
 <template>
   <div>
-    <div class="field flex min-h-8 w-full items-center justify-between gap-3">
+    <div class="scenario-field-header">
       <div class="flex min-w-0 items-center">
-        <h2 class="title m-0 text-[14px] font-bold">{{ $t('omni.name.referenceVideo') }}</h2>
+        <h2 class="scenario-field-label">{{ $t('omni.name.referenceVideo') }}</h2>
         <info-icon
           :content="
             omni12
@@ -27,10 +27,7 @@
         :on-success="onSuccess"
         :headers="headers"
       >
-        <el-button size="small" type="primary" round>
-          <upload-icon class="mr-1" :size="'1em' as any" aria-hidden="true" focusable="false" />
-          {{ $t('omni.button.uploadVideo') }}
-        </el-button>
+        <scenario-upload-button>{{ $t('omni.button.uploadVideo') }}</scenario-upload-button>
       </el-upload>
     </div>
     <div v-if="videoUrl" class="file-list flex flex-wrap gap-[10px]">
@@ -40,10 +37,10 @@
 </template>
 
 <script lang="ts">
-import { UploadIcon } from '@acedatacloud/core/icons/components';
+import ScenarioUploadButton from '@/components/common/ScenarioUploadButton.vue';
 import { defineComponent } from 'vue';
 import { OMNI_12_MODEL } from '@/constants';
-import { ElButton, ElUpload, ElMessage, UploadFiles, UploadFile } from 'element-plus';
+import { ElUpload, ElMessage, UploadFiles, UploadFile } from 'element-plus';
 import {
   getBaseUrlPlatform,
   uploadTrackerMixin,
@@ -63,11 +60,10 @@ interface IData {
 export default defineComponent({
   name: 'OmniVideoInput',
   components: {
+    ScenarioUploadButton,
     ElUpload,
-    ElButton,
     InfoIcon,
-    FilePreview,
-    UploadIcon
+    FilePreview
   },
   mixins: [dropUploadMixin, uploadTrackerMixin],
   data(): IData {

@@ -5,10 +5,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import ConfigPanel from './ConfigPanel.vue';
 import PromptTextarea from '@/components/common/PromptTextarea.vue';
 import { acemusicOperator } from '@/operators/acemusic';
+import { httpClient } from '@/operators/common';
 import mutations from '@/store/acemusic/mutations';
 import { prepareAcemusicSubmission } from '@/utils/acemusicSubmission';
 vi.mock('@/components/suno/config/UploadAudio.vue', () => ({ default: { template: '<div />' } }));
 vi.mock('@/components/common/ServicePricingSummary.vue', () => ({ default: { template: '<div />' } }));
+vi.mock('@/operators/common', () => ({ httpClient: { post: vi.fn() } }));
 vi.mock('@/i18n', () => ({ t: (key: string) => key }));
 vi.mock('@/utils', () => ({
   ensureLoggedIn: () => true,
@@ -16,9 +18,9 @@ vi.mock('@/utils', () => ({
 }));
 vi.mock('@/operators/acemusic', async (original) => ({
   ...(await original<any>()),
-  acemusicOperator: { lyrics: vi.fn(), task: vi.fn() }
+  acemusicOperator: { lyrics: vi.fn(), task: vi.fn(), assets: vi.fn(), uploadAsset: vi.fn() }
 }));
-const setup = () => {
+const setup = (referenceTypes: string[] = []) => {
   const store = createStore({
     state: {
       site: {},
@@ -28,7 +30,7 @@ const setup = () => {
         submissions: {},
         lyricsTask: undefined as { id: string; userId: string; applicationId: string } | undefined,
         credential: { token: 'test-key' },
-        service: { cost: [] },
+        service: { cost: [], metadata: { reference_asset_types: referenceTypes } },
         config: {
           model: 'acemusic-v1.1',
           custom: true,
@@ -70,8 +72,41 @@ const setup = () => {
   });
   return { wrapper, store };
 };
-describe('ACE Music lyrics assistant', () => {
+describe('ACE Music creation form', () => {
   beforeEach(() => vi.clearAllMocks());
+  it('prepares a chosen reference file and submits only the current URL on explicit import', async () => {
+    vi.mocked(acemusicOperator.assets).mockResolvedValue({ data: { items: [], count: 0 } } as any);
+    vi.mocked(httpClient.post).mockResolvedValue({ data: { file_url: 'https://example.test/first.mid' } });
+    vi.mocked(acemusicOperator.uploadAsset).mockResolvedValue({ data: { task_id: 'import-task' } } as any);
+    vi.mocked(acemusicOperator.task).mockResolvedValue({ data: { state: 'pending' } } as any);
+    const { wrapper } = setup(['midi']);
+    await wrapper.get('[id="tab-idea"]').trigger('click');
+    await wrapper.get('.asset-import [aria-expanded]').trigger('click');
+    const file = wrapper.get('input[type="file"]');
+    const inputClick = vi.spyOn(file.element as HTMLInputElement, 'click');
+    await wrapper
+      .findAll('button')
+      .find((b) => b.text() === 'chat.message.uploadFile')!
+      .trigger('click');
+    expect(inputClick).toHaveBeenCalledOnce();
+    Object.defineProperty(file.element, 'files', { value: [new File(['test'], 'first.mid')] });
+    await file.trigger('change');
+    await flushPromises();
+    expect(wrapper.get('[role="status"]').text()).toBe('first.mid');
+    const url = wrapper.get('.asset-import input[placeholder="https://…"]');
+    expect((url.element as HTMLInputElement).value).toBe('https://example.test/first.mid');
+    expect(acemusicOperator.uploadAsset).not.toHaveBeenCalled();
+    await url.setValue('https://example.test/second.mid');
+    expect(wrapper.find('[role="status"]').exists()).toBe(false);
+    await wrapper.get('.asset-import .el-collapse-item__content > div > button').trigger('click');
+    await flushPromises();
+    expect(acemusicOperator.uploadAsset).toHaveBeenCalledWith(
+      { action: 'upload', type: 'midi', url: 'https://example.test/second.mid', async: true },
+      expect.objectContaining({ idempotencyKey: expect.any(String) })
+    );
+    expect(wrapper.get('.asset-import [aria-expanded]').attributes('aria-expanded')).toBe('true');
+    wrapper.unmount();
+  });
   it('keeps the shared textareas bound to ACE draft fields without submitting', async () => {
     const { wrapper, store } = setup();
     const fields = wrapper.findAllComponents(PromptTextarea);
@@ -131,8 +166,8 @@ describe('ACE Music lyrics assistant', () => {
       .findAll('button')
       .find((b) => b.text() === 'acemusic.button.lyrics')!
       .trigger('click');
-    await wrapper.find('#acemusic-lyrics-prompt').setValue('A song about home');
-    await wrapper.find('#acemusic-lyrics-style').setValue('folk');
+    await wrapper.find('textarea[id$="-lyrics-prompt"]').setValue('A song about home');
+    await wrapper.find('input[id$="-lyrics-style"]').setValue('folk');
     await wrapper
       .findAll('button')
       .filter((b) => b.text() === 'acemusic.button.lyrics')
@@ -160,7 +195,7 @@ describe('ACE Music lyrics assistant', () => {
       .findAll('button')
       .find((b) => b.text() === 'acemusic.button.lyrics')!
       .trigger('click');
-    await wrapper.find('#acemusic-lyrics-prompt').setValue('Home');
+    await wrapper.find('textarea[id$="-lyrics-prompt"]').setValue('Home');
     await wrapper
       .findAll('button')
       .filter((b) => b.text() === 'acemusic.button.lyrics')
@@ -191,7 +226,7 @@ describe('ACE Music lyrics assistant', () => {
       .findAll('button')
       .find((b) => b.text() === 'acemusic.button.lyrics')!
       .trigger('click');
-    await wrapper.find('#acemusic-lyrics-prompt').setValue('Original lyrics idea');
+    await wrapper.find('textarea[id$="-lyrics-prompt"]').setValue('Original lyrics idea');
     await wrapper
       .findAll('button')
       .filter((b) => b.text() === 'acemusic.button.lyrics')
@@ -203,7 +238,7 @@ describe('ACE Music lyrics assistant', () => {
       .findAll('button')
       .find((b) => b.text() === 'acemusic.button.lyrics')!
       .trigger('click');
-    await wrapper.find('#acemusic-lyrics-prompt').setValue('Changed idea after disconnect');
+    await wrapper.find('textarea[id$="-lyrics-prompt"]').setValue('Changed idea after disconnect');
     vi.mocked(acemusicOperator.lyrics).mockResolvedValueOnce({
       data: { success: true, task_id: 'recovered-task', data: [{ title: 'Recovered', text: 'Original result' }] }
     } as any);

@@ -1,13 +1,11 @@
 <template>
-  <div class="relative">
-    <div class="flex justify-between">
-      <div class="flex justify-start items-center">
-        <span class="text-sm font-bold">{{ $t('grokvideo.name.image') }}</span>
-        <meta-tag v-if="required" class="required-badge" density="compact" tone="warning">
-          {{ $t('grokvideo.name.required') }}
-        </meta-tag>
-        <info-icon :content="$t('grokvideo.description.image')" />
-      </div>
+  <div class="scenario-upload-field">
+    <div class="flex justify-start items-center">
+      <span class="text-sm font-bold">{{ $t('grokvideo.name.image') }}</span>
+      <meta-tag v-if="required" class="required-badge" density="compact" tone="warning">
+        {{ $t('grokvideo.name.required') }}
+      </meta-tag>
+      <info-icon :content="$t('grokvideo.description.image')" />
     </div>
     <el-upload
       ref="uploader"
@@ -15,7 +13,7 @@
       name="file"
       accept=".png,.jpg,.jpeg,.gif,.bmp,.webp"
       :limit="1"
-      class="upload-wrapper"
+      class="scenario-upload-control"
       :multiple="false"
       :before-upload="beforeUploadSizeGuard"
       :action="uploadUrl"
@@ -35,19 +33,17 @@
           @remove="fileList.splice(fileList.indexOf(file), 1)"
         />
       </template>
-      <el-button round type="primary" size="small" class="btn btn-upload">
-        <upload-icon class="icon mr-1" :size="'1em' as any" aria-hidden="true" focusable="false" />
-        {{ $t('grokvideo.button.upload') }}
-      </el-button>
+      <scenario-upload-button>{{ $t('grokvideo.button.upload') }}</scenario-upload-button>
     </el-upload>
   </div>
 </template>
 
 <script lang="ts">
+import ScenarioUploadButton from '@/components/common/ScenarioUploadButton.vue';
 import { MetaTag } from '@acedatacloud/core/components';
-import { UploadIcon } from '@acedatacloud/core/icons/components';
+
 import { defineComponent } from 'vue';
-import { ElUpload, ElButton, UploadFiles, UploadFile, ElMessage } from 'element-plus';
+import { ElUpload, UploadFiles, UploadFile, ElMessage } from 'element-plus';
 import {
   getBaseUrlPlatform,
   pasteUploadMixin,
@@ -67,10 +63,9 @@ interface IData {
 export default defineComponent({
   name: 'GrokVideoImageInput',
   components: {
+    ScenarioUploadButton,
     MetaTag,
-    UploadIcon,
     ElUpload,
-    ElButton,
     InfoIcon,
     ImagePreview
   },
@@ -122,22 +117,5 @@ export default defineComponent({
 <style lang="scss" scoped>
 .required-badge {
   margin-left: var(--adc-space-2);
-}
-
-.btn.btn-upload {
-  position: absolute;
-  top: 5px;
-  right: 0;
-}
-</style>
-
-<style lang="scss">
-.upload-wrapper {
-  height: auto;
-  display: flex;
-  .el-upload-list {
-    margin: 0;
-    width: 100%;
-  }
 }
 </style>

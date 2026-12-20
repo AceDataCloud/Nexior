@@ -1,8 +1,8 @@
 <template>
   <div>
-    <div class="field mb-[10px] flex min-h-8 w-full items-center justify-between gap-3">
+    <div class="scenario-field-header">
       <div class="flex min-w-0 items-center">
-        <h2 class="title m-0 text-[14px] font-bold">{{ $t('grokvideo.name.referenceImages') }}</h2>
+        <h2 class="scenario-field-label">{{ $t('grokvideo.name.referenceImages') }}</h2>
         <info-icon :content="$t('grokvideo.description.referenceImages')" />
       </div>
       <el-upload
@@ -23,13 +23,10 @@
         :on-remove="onRemove"
         :headers="headers"
       >
-        <el-button size="small" type="primary" round>
-          <upload-icon class="mr-1" :size="'1em' as any" aria-hidden="true" focusable="false" />
-          {{ $t('grokvideo.button.upload') }}
-        </el-button>
+        <scenario-upload-button>{{ $t('grokvideo.button.upload') }}</scenario-upload-button>
       </el-upload>
     </div>
-    <div class="file-list flex flex-wrap gap-[10px]">
+    <div v-if="fileList.length" class="file-list mt-2 flex flex-wrap gap-2">
       <image-preview
         v-for="(file, idx) in fileList"
         :key="(file as any).uid || (file as any)?.response?.file_url || (file as any).url || idx"
@@ -43,9 +40,9 @@
 </template>
 
 <script lang="ts">
-import { UploadIcon } from '@acedatacloud/core/icons/components';
+import ScenarioUploadButton from '@/components/common/ScenarioUploadButton.vue';
 import { defineComponent } from 'vue';
-import { ElButton, ElUpload, ElMessage, UploadFiles, UploadFile } from 'element-plus';
+import { ElUpload, ElMessage, UploadFiles, UploadFile } from 'element-plus';
 import { getBaseUrlPlatform, uploadSizeGuardMixin } from '@/utils';
 import InfoIcon from '@/components/common/InfoIcon.vue';
 import ImagePreview from '@/components/common/ImagePreview.vue';
@@ -63,9 +60,8 @@ interface IData {
 export default defineComponent({
   name: 'GrokVideoReferenceImagesInput',
   components: {
-    UploadIcon,
+    ScenarioUploadButton,
     ElUpload,
-    ElButton,
     InfoIcon,
     ImagePreview
   },

@@ -1,96 +1,86 @@
 <template>
   <div class="flex flex-col h-full">
-    <div class="flex-1 overflow-y-auto p-5">
+    <div class="grid min-h-0 flex-1 content-start gap-4 overflow-y-auto p-5">
       <!-- Title -->
-      <div class="field-block mb-4">
-        <h2 class="title font-bold">
+      <div class="grid gap-2">
+        <h2 class="scenario-field-label">
           {{ $t('fish.name.voiceTitle') }}
           <span class="required">*</span>
         </h2>
-        <el-input v-model="form.title" :placeholder="$t('fish.placeholder.voiceTitle')" maxlength="60" />
+        <el-input
+          v-model="form.title"
+          :aria-label="$t('fish.name.voiceTitle')"
+          :placeholder="$t('fish.placeholder.voiceTitle')"
+          maxlength="60"
+        />
       </div>
 
       <!-- Reference audio: upload OR record -->
-      <div class="field-block mb-4">
-        <div class="flex items-baseline justify-between mb-1">
-          <h2 class="title font-bold">
+      <div class="grid gap-2">
+        <div class="scenario-field-header flex-wrap">
+          <h2 class="scenario-field-label">
             {{ $t('fish.name.referenceAudio') }}
-            <span class="required">*</span>
+            <span class="required" :aria-label="$t('fish.description.audioRequired')">*</span>
           </h2>
-          <span v-if="!form.voicesUrl && !recording" class="muted">{{ $t('fish.description.audioRequired') }}</span>
-        </div>
-        <p class="hint">{{ $t('fish.description.uploadAudio') }}</p>
-
-        <!-- Empty state: pick a method -->
-        <div v-if="!form.voicesUrl && !recording" class="audio-actions">
-          <el-upload
-            v-model:file-list="fileList"
-            name="file"
-            :limit="1"
-            class="upload-wrapper"
-            :action="uploadUrl"
-            accept=".mp3,.wav"
-            :show-file-list="false"
-            :on-exceed="onExceed"
-            :on-error="onUploadError"
-            :on-success="onUploadSuccess"
-            :before-upload="onBeforeUpload"
-            :headers="uploadHeaders"
-          >
-            <el-button type="primary" plain round :loading="uploading">
-              <upload-icon class="icon mr-1" :size="'1em' as any" aria-hidden="true" focusable="false" />
-              {{ $t('fish.button.uploadAudio') }}
+          <div v-if="!form.voicesUrl && !recording" class="ms-auto flex max-w-full flex-wrap justify-end gap-2">
+            <el-upload
+              v-model:file-list="fileList"
+              name="file"
+              :limit="1"
+              :action="uploadUrl"
+              accept=".mp3,.wav"
+              :show-file-list="false"
+              :on-exceed="onExceed"
+              :on-error="onUploadError"
+              :on-success="onUploadSuccess"
+              :before-upload="onBeforeUpload"
+              :headers="uploadHeaders"
+            >
+              <scenario-upload-button :loading="uploading">{{ $t('fish.button.uploadAudio') }}</scenario-upload-button>
+            </el-upload>
+            <el-button size="small" :disabled="!supportsRecorder || uploading" @click="onStartRecord">
+              <microphone-icon class="mr-1" :size="'1em' as any" aria-hidden="true" focusable="false" />
+              {{ $t('fish.button.recordAudio') }}
             </el-button>
-          </el-upload>
-          <el-button type="primary" round :disabled="!supportsRecorder" @click="onStartRecord">
-            <microphone-icon class="icon mr-1" :size="'1em' as any" aria-hidden="true" focusable="false" />
-            {{ $t('fish.button.recordAudio') }}
+          </div>
+          <el-button v-else-if="form.voicesUrl && !recording" link size="small" @click="clearAudio">
+            <undo-icon class="mr-1" :size="'1em' as any" aria-hidden="true" focusable="false" />
+            {{ $t('fish.button.replaceAudio') }}
           </el-button>
         </div>
+        <p class="hint">{{ $t('fish.description.uploadAudio') }}</p>
         <p v-if="!supportsRecorder && !form.voicesUrl && !recording" class="hint warn">
           {{ $t('fish.message.recorderUnsupported') }}
         </p>
 
         <!-- Live recorder -->
-        <recorder
-          v-if="recording"
-          class="mt-2"
-          @done="onRecorded"
-          @cancel="recording = false"
-          @update:script="onScriptChange"
-        />
+        <recorder v-if="recording" @done="onRecorded" @cancel="recording = false" @update:script="onScriptChange" />
 
         <!-- Audio ready for review -->
-        <div v-if="form.voicesUrl && !recording" class="mt-2">
-          <audio :src="form.voicesUrl" controls preload="metadata" class="w-full" />
-          <div class="ready-actions">
-            <el-button link size="small" @click="clearAudio">
-              <undo-icon class="mr-1" :size="'1em' as any" aria-hidden="true" focusable="false" />
-              {{ $t('fish.button.replaceAudio') }}
-            </el-button>
-          </div>
-        </div>
+        <audio v-if="form.voicesUrl && !recording" :src="form.voicesUrl" controls preload="metadata" class="w-full" />
       </div>
 
       <!-- Audio transcript / texts -->
-      <div class="field-block mb-4">
-        <h2 class="title font-bold">{{ $t('fish.name.audioTexts') }}</h2>
-        <p class="hint">{{ $t('fish.description.audioTexts') }}</p>
+      <div class="grid gap-2">
+        <h2 class="scenario-field-label">{{ $t('fish.name.audioTexts') }}</h2>
         <el-input
           v-model="form.texts"
+          :aria-label="$t('fish.name.audioTexts')"
           type="textarea"
           :rows="2"
           :placeholder="$t('fish.placeholder.audioTexts')"
           maxlength="500"
           @input="onTextsInput"
         />
+        <p class="hint">{{ $t('fish.description.audioTexts') }}</p>
       </div>
 
       <!-- Description -->
-      <div class="field-block mb-4">
-        <h2 class="title font-bold">{{ $t('fish.name.voiceDescription') }}</h2>
+      <div class="grid gap-2">
+        <h2 class="scenario-field-label">{{ $t('fish.name.voiceDescription') }}</h2>
         <el-input
           v-model="form.description"
+          :aria-label="$t('fish.name.voiceDescription')"
           type="textarea"
           :rows="2"
           :placeholder="$t('fish.placeholder.voiceDescription')"
@@ -99,20 +89,20 @@
       </div>
 
       <!-- Toggles -->
-      <div class="field-block mb-3">
-        <div class="field-row">
-          <h2 class="title font-bold">{{ $t('fish.name.enhanceAudio') }}</h2>
-          <el-switch v-model="form.enhanceAudio" />
+      <div class="grid gap-1">
+        <div class="scenario-field-header">
+          <h2 class="scenario-field-label">{{ $t('fish.name.enhanceAudio') }}</h2>
+          <el-switch v-model="form.enhanceAudio" :aria-label="$t('fish.name.enhanceAudio')" />
         </div>
-        <p class="hint mt-0 mb-0">{{ $t('fish.description.enhanceAudio') }}</p>
+        <p class="hint">{{ $t('fish.description.enhanceAudio') }}</p>
       </div>
 
-      <div class="field-block mb-2">
-        <div class="field-row">
-          <h2 class="title font-bold">{{ $t('fish.name.generateSample') }}</h2>
-          <el-switch v-model="form.generateSample" />
+      <div class="grid gap-1">
+        <div class="scenario-field-header">
+          <h2 class="scenario-field-label">{{ $t('fish.name.generateSample') }}</h2>
+          <el-switch v-model="form.generateSample" :aria-label="$t('fish.name.generateSample')" />
         </div>
-        <p class="hint mt-0 mb-0">{{ $t('fish.description.generateSample') }}</p>
+        <p class="hint">{{ $t('fish.description.generateSample') }}</p>
       </div>
     </div>
 
@@ -133,7 +123,8 @@
 </template>
 
 <script lang="ts">
-import { MagicIcon, MicrophoneIcon, UndoIcon, UploadIcon } from '@acedatacloud/core/icons/components';
+import ScenarioUploadButton from '@/components/common/ScenarioUploadButton.vue';
+import { MagicIcon, MicrophoneIcon, UndoIcon } from '@acedatacloud/core/icons/components';
 import { defineComponent } from 'vue';
 import { ElButton, ElInput, ElMessage, ElSwitch, ElUpload, UploadFile, UploadFiles } from 'element-plus';
 import { getBaseUrlPlatform, uploadTrackerMixin } from '@/utils';
@@ -186,10 +177,10 @@ const defaultForm = (): IForm => ({
 export default defineComponent({
   name: 'FishModelConfigPanel',
   components: {
+    ScenarioUploadButton,
     MagicIcon,
     MicrophoneIcon,
     UndoIcon,
-    UploadIcon,
     ElButton,
     ElInput,
     ElSwitch,
@@ -327,61 +318,17 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
-.title {
-  font-size: 14px;
-  margin: 0 0 4px 0;
-
-  .required {
-    color: var(--el-color-danger);
-    margin-left: 2px;
-  }
+.required {
+  color: var(--el-color-danger);
 }
 
 .hint {
-  font-size: 12px;
+  font-size: var(--adc-font-size-xs);
   color: var(--el-text-color-secondary);
-  margin: 0 0 8px 0;
-  line-height: 1.5;
+  line-height: var(--adc-line-height-normal);
 
   &.warn {
     color: var(--el-color-warning);
   }
-}
-
-.muted {
-  font-size: 11px;
-  color: var(--el-text-color-secondary);
-}
-
-.field-block {
-  display: flex;
-  flex-direction: column;
-}
-
-.field-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 4px;
-
-  .title {
-    margin: 0;
-  }
-}
-
-.audio-actions {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-
-  :deep(.upload-wrapper .el-upload) {
-    display: inline-flex;
-  }
-}
-
-.ready-actions {
-  display: flex;
-  gap: 8px;
-  margin-top: 4px;
 }
 </style>
