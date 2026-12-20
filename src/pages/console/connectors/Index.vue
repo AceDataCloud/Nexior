@@ -553,7 +553,6 @@
          to detour through the Browse dialog. -->
     <byoc-credentials-dialog
       v-model="byocDialogVisible"
-      class="studio-console-dialog"
       :item="byocDialogCatalog"
       :method="byocDialogMethod"
       :create-new="pendingCreateNew"
@@ -567,21 +566,14 @@
          than one connection method; single-method connectors skip it. -->
     <connector-method-picker
       v-model="pickerVisible"
-      class="studio-console-dialog"
       :item="pickerCatalog"
       @select="onMethodSelected"
       @update:model-value="onPickerVisibility"
     />
-    <browser-pairing-dialog
-      v-model="pairingDialogVisible"
-      class="studio-console-dialog"
-      @paired="onBrowserPaired"
-      @closed="onBrowserPairingClosed"
-    />
+    <browser-pairing-dialog v-model="pairingDialogVisible" @paired="onBrowserPaired" @closed="onBrowserPairingClosed" />
     <browser-device-picker
       ref="browserDevicePicker"
       v-model="browserDevicePickerVisible"
-      class="studio-console-dialog"
       :method="browserDialogMethod"
       :installing="browserInstalling"
       @pair="openBrowserPairing"
@@ -1682,7 +1674,6 @@ export default defineComponent({
           this.$t('connection.message.connectConfirm', { provider: catalog.name || catalog.identifier }),
           '',
           {
-            customClass: 'studio-console-dialog',
             confirmButtonText: this.$t('common.button.confirm'),
             cancelButtonText: this.$t('common.button.cancel'),
             roundButton: true
@@ -2109,7 +2100,6 @@ export default defineComponent({
       let label: string;
       try {
         const { value } = await ElMessageBox.prompt(this.$t('connection.message.renamePrompt'), '', {
-          customClass: 'studio-console-dialog',
           confirmButtonText: this.$t('common.button.confirm'),
           cancelButtonText: this.$t('common.button.cancel'),
           // Prefill what the row shows today, so the dialog starts from the
@@ -2161,7 +2151,6 @@ export default defineComponent({
           this.$t('connection.message.disconnectConfirm', { provider: this.connectionProviderName(row) }),
           '',
           {
-            customClass: 'studio-console-dialog',
             confirmButtonText: this.$t('common.button.confirm'),
             cancelButtonText: this.$t('common.button.cancel'),
             type: 'warning',
@@ -2248,19 +2237,20 @@ html.dark .connectors-shell {
   flex: 0 0 auto;
   width: 34px;
   height: 34px;
+  border: 1px solid var(--el-border-color-lighter);
   border-radius: 8px;
+  background: var(--el-bg-color);
+  color: var(--el-text-color-regular);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   transition: all 0.15s;
 
-  border: 0;
-  background: var(--console-button-fill);
-  color: var(--console-button-label);
-
   &:hover {
-    background: var(--console-button-hover-fill);
+    border-color: var(--el-color-primary);
+    color: var(--el-color-primary);
+    background: var(--el-color-primary-light-9);
   }
 }
 
@@ -2268,19 +2258,20 @@ html.dark .connectors-shell {
   flex: 0 0 auto;
   width: 32px;
   height: 32px;
+  border: 1px solid var(--el-border-color-lighter);
   border-radius: 8px;
+  background: var(--el-bg-color);
+  color: var(--el-text-color-regular);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   transition: all 0.15s;
 
-  border: 0;
-  background: var(--console-button-fill);
-  color: var(--console-button-label);
-
   &:hover {
-    background: var(--console-button-hover-fill);
+    border-color: var(--el-color-primary);
+    color: var(--el-color-primary);
+    background: var(--el-color-primary-light-9);
   }
 }
 
@@ -2469,16 +2460,17 @@ html.dark .connectors-shell {
   justify-content: center;
   gap: 4px;
   font-size: 12px;
+  color: var(--el-text-color-regular);
+  background: var(--el-fill-color-light);
+  border: 1px dashed var(--el-border-color);
   border-radius: 8px;
   cursor: pointer;
   transition: all 0.15s;
 
-  border: 0;
-  background: var(--console-button-fill);
-  color: var(--console-button-label);
-
   &:hover {
-    background: var(--console-button-hover-fill);
+    color: var(--el-color-primary);
+    border-color: var(--el-color-primary);
+    background: var(--el-color-primary-light-9);
   }
 }
 

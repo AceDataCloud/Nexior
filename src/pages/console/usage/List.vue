@@ -86,7 +86,7 @@
           </el-select>
         </el-col>
         <el-col :lg="4" :md="6" :xs="24" class="usage-filter usage-filter-export">
-          <el-button :loading="exporting" class="w-full whitespace-nowrap" @click="onExport">
+          <el-button type="primary" :loading="exporting" class="w-full whitespace-nowrap" @click="onExport">
             <export-icon class="mr-1" :size="'1em' as any" aria-hidden="true" focusable="false" />
             {{ $t('usage.button.export') }}
           </el-button>
@@ -337,6 +337,7 @@
                 <template #default="scope">
                   <el-button
                     v-if="scope.row.id"
+                    type="primary"
                     size="small"
                     class="!px-2 !py-1 !text-xs !h-auto !min-h-0"
                     @click="onShowDetail(scope.row)"

@@ -888,14 +888,13 @@ export default defineComponent({
 }
 
 .card-action-add {
-  border-color: var(--console-button-fill, var(--el-border-color));
-  background: var(--console-button-fill, transparent);
-  color: var(--console-button-label, var(--el-text-color-primary));
+  border-color: var(--el-border-color);
+  color: var(--el-text-color-primary);
 
   &:hover:not(:disabled) {
-    border-color: var(--console-button-hover-fill, var(--el-color-primary));
-    color: var(--console-button-label, var(--el-color-primary));
-    background: var(--console-button-hover-fill, var(--el-color-primary-light-9));
+    border-color: var(--el-color-primary);
+    color: var(--el-color-primary);
+    background: var(--el-color-primary-light-9);
   }
 
   &:disabled {

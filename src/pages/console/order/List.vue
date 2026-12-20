@@ -86,7 +86,12 @@
               </td>
               <td class="order-invoice">
                 <invoice-status v-if="order.invoice" :invoice="order.invoice" />
-                <el-button v-else-if="invoiceRegionForOrder(order)" size="small" @click="openInvoiceDialog(order)">
+                <el-button
+                  v-else-if="invoiceRegionForOrder(order)"
+                  type="primary"
+                  size="small"
+                  @click="openInvoiceDialog(order)"
+                >
                   {{ $t('invoice.button.apply') }}
                 </el-button>
                 <span v-else class="not-applicable">—</span>

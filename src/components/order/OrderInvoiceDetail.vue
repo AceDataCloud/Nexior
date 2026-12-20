@@ -11,7 +11,7 @@
         <span v-if="automationLabel" role="status">{{ $t(automationLabel) }}</span>
         <invoice-status v-else-if="invoice" :invoice="invoice" />
         <span v-else-if="!region">{{ $t('invoice.message.notEligible') }}</span>
-        <el-button v-if="canApply" size="small" @click="showApply = true">
+        <el-button v-if="canApply" type="primary" size="small" @click="showApply = true">
           {{ $t(invoice ? 'invoice.button.reapply' : 'invoice.button.apply') }}
         </el-button>
         <el-button v-if="canCancel" size="small" :loading="cancelling" @click="cancel">
@@ -123,7 +123,6 @@ async function cancel() {
   if (!invoiceId || cancelling.value) return;
   try {
     await ElMessageBox.confirm(t('invoice.message.confirmCancel'), {
-      customClass: 'studio-console-dialog',
       confirmButtonText: t('common.button.confirm'),
       cancelButtonText: t('common.button.cancel')
     });

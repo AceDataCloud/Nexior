@@ -89,7 +89,7 @@
       </div>
     </el-card>
 
-    <browser-pairing-dialog v-model="pairingVisible" class="studio-console-dialog" @paired="onPaired" />
+    <browser-pairing-dialog v-model="pairingVisible" @paired="onPaired" />
   </div>
 </template>
 
@@ -147,7 +147,6 @@ export default defineComponent({
         this.$t('user.browserDevice.renamePrompt') as string,
         this.$t('user.browserDevice.renameTitle') as string,
         {
-          customClass: 'studio-console-dialog',
           confirmButtonText: this.$t('common.button.confirm') as string,
           cancelButtonText: this.$t('common.button.cancel') as string,
           inputValue: device.name,
@@ -178,7 +177,6 @@ export default defineComponent({
         }) as string,
         this.$t('user.browserDevice.deleteTitle') as string,
         {
-          customClass: 'studio-console-dialog',
           confirmButtonText: this.$t('user.browserDevice.delete') as string,
           cancelButtonText: this.$t('common.button.cancel') as string,
           type: 'warning'

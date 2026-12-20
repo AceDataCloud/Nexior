@@ -546,7 +546,6 @@ export default defineComponent({
       const confirmButtonText = String(this.$t?.('common.button.pay') || 'Pay');
       const cancelButtonText = String(this.$t?.('common.button.cancel') || 'Cancel');
       return ElMessageBox.confirm(message, title, {
-        customClass: 'studio-console-dialog',
         confirmButtonText,
         cancelButtonText,
         type: 'warning'

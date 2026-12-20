@@ -2,7 +2,7 @@
   <span v-if="invoice.status !== 'Issued' || redLabel" class="invoice-status">
     {{ $t(redLabel || `invoice.status.${invoice.status}`) }}
   </span>
-  <el-button v-if="invoice.status === 'Issued'" size="small" :loading="opening" @click="view">
+  <el-button v-if="invoice.status === 'Issued'" type="success" size="small" :loading="opening" @click="view">
     {{ $t('invoice.button.view') }}
   </el-button>
 </template>
