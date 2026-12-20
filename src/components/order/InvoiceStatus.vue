@@ -2,13 +2,23 @@
   <span v-if="invoice.status !== 'Issued' || redLabel" class="invoice-status">
     {{ $t(redLabel || `invoice.status.${invoice.status}`) }}
   </span>
-  <el-button v-if="invoice.status === 'Issued'" type="success" size="small" :loading="opening" @click="view">
+  <el-button
+    v-if="invoice.status === 'Issued'"
+    type="success"
+    size="small"
+    round
+    class="!m-0 !px-3 sm:!px-2"
+    :loading="opening"
+    @click="view"
+  >
+    <view-icon v-if="!opening" class="me-1" :size="12" aria-hidden="true" focusable="false" />
     {{ $t('invoice.button.view') }}
   </el-button>
 </template>
 
 <script setup lang="ts">
 import { computed, ref } from 'vue';
+import { ViewIcon } from '@acedatacloud/core/icons/components';
 import { ElButton, ElMessage } from 'element-plus';
 import { isAxiosError } from 'axios';
 import { t } from '@/i18n';

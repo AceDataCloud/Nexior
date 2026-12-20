@@ -2,22 +2,28 @@
   <section class="orders-page">
     <header class="orders-heading">
       <h2>{{ $t('common.title.allOrders') }}</h2>
-      <el-button :loading="exporting" @click="onExport">
-        <export-icon :size="'1em' as any" aria-hidden="true" focusable="false" />
+      <el-button size="small" round class="!m-0 !px-2" :loading="exporting" @click="onExport">
+        <export-icon v-if="!exporting" class="me-1" :size="12" aria-hidden="true" focusable="false" />
         {{ $t('order.button.export') }}
       </el-button>
     </header>
 
-    <dl class="order-summary">
-      <div v-for="item in summaryItems" :key="item.label" class="summary-item">
-        <dt>{{ $t(item.label) }}</dt>
-        <dd>
-          <el-skeleton v-if="summaryLoading" :rows="0" animated />
-          <template v-else>{{ item.value }}</template>
-        </dd>
-        <component :is="item.icon" class="summary-icon" :size="16" aria-hidden="true" />
-      </div>
-    </dl>
+    <el-row :gutter="15" class="card-gap card-section-gap">
+      <el-col v-for="item in summaryItems" :key="item.label" :md="6" :sm="12" :xs="24">
+        <el-card class="summary-card" shadow="never">
+          <el-skeleton v-if="summaryLoading" />
+          <template v-else>
+            <div class="summary-icon">
+              <component :is="item.icon" :size="16" aria-hidden="true" focusable="false" />
+            </div>
+            <dl>
+              <dt>{{ $t(item.label) }}</dt>
+              <dd>{{ item.value }}</dd>
+            </dl>
+          </template>
+        </el-card>
+      </el-col>
+    </el-row>
 
     <div class="order-surface">
       <div class="order-filters">
@@ -90,8 +96,11 @@
                   v-else-if="invoiceRegionForOrder(order)"
                   type="primary"
                   size="small"
+                  round
+                  class="!m-0 !px-3 sm:!px-2"
                   @click="openInvoiceDialog(order)"
                 >
+                  <receipt-icon class="me-1" :size="12" aria-hidden="true" focusable="false" />
                   {{ $t('invoice.button.apply') }}
                 </el-button>
                 <span v-else class="not-applicable">—</span>
@@ -101,8 +110,17 @@
                   v-if="order.id"
                   :type="isPendingAction(order.state || '') ? 'primary' : undefined"
                   size="small"
+                  round
+                  class="!m-0 !px-3 sm:!px-2"
                   @click="goToDetail(order.id)"
                 >
+                  <component
+                    :is="isPendingAction(order.state || '') ? 'CreditsIcon' : 'ViewIcon'"
+                    class="me-1"
+                    :size="12"
+                    aria-hidden="true"
+                    focusable="false"
+                  />
                   {{ $t(isPendingAction(order.state || '') ? 'order.button.continuePay' : 'order.button.checkDetail') }}
                 </el-button>
               </td>
@@ -130,12 +148,20 @@
 
 <script lang="ts">
 import { StatusBadge } from '@acedatacloud/core/components';
-import { ExportIcon, MoneyIcon, ReceiptIcon, SuccessIcon, TimeIcon } from '@acedatacloud/core/icons/components';
+import {
+  CreditsIcon,
+  ExportIcon,
+  MoneyIcon,
+  ReceiptIcon,
+  SuccessIcon,
+  TimeIcon,
+  ViewIcon
+} from '@acedatacloud/core/icons/components';
 import { defineComponent } from 'vue';
 import { orderOperator, IOrderSummary } from '@/operators/order';
 import { Pagination } from '@acedatacloud/core/components';
 import CopyToClipboard from '@/components/common/CopyToClipboard.vue';
-import { ElButton, ElSelect, ElOption, ElDatePicker, ElSkeleton, ElEmpty } from 'element-plus';
+import { ElCard, ElCol, ElRow, ElButton, ElSelect, ElOption, ElDatePicker, ElSkeleton, ElEmpty } from 'element-plus';
 import { IOrder, IOrderListResponse, OrderState } from '@/models';
 import InvoiceApplyDialog from '@/components/order/InvoiceApplyDialog.vue';
 import InvoiceStatus from '@/components/order/InvoiceStatus.vue';
@@ -168,7 +194,12 @@ export default defineComponent({
     StatusBadge,
     InvoiceStatus,
     InvoiceApplyDialog,
+    CreditsIcon,
     ExportIcon,
+    ViewIcon,
+    ElRow,
+    ElCol,
+    ElCard,
     MoneyIcon,
     ReceiptIcon,
     SuccessIcon,
@@ -434,47 +465,34 @@ export default defineComponent({
     font-size: 22px;
     font-weight: 600;
   }
-  svg {
-    margin-inline-end: 6px;
-  }
 }
-.order-summary,
 .order-surface {
   background: var(--el-bg-color);
   border: 1px solid var(--el-border-color-lighter);
   border-radius: 14px;
 }
-.order-summary {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin: 0 0 20px;
-}
-.summary-item {
-  position: relative;
-  padding: 16px 18px;
-  min-width: 0;
-  & + & {
-    border-inline-start: 1px solid var(--el-border-color-lighter);
-  }
+.summary-card {
   dt {
-    padding-inline-end: 24px;
-    color: var(--el-text-color-regular);
     font-size: 13px;
+    color: var(--el-text-color-regular);
   }
   dd {
-    margin: 5px 0 0;
-    font-size: 22px;
+    font-size: 24px;
     font-weight: 600;
-    line-height: 1.25;
     font-variant-numeric: tabular-nums;
+    color: var(--el-text-color-primary);
     overflow-wrap: anywhere;
   }
 }
 .summary-icon {
-  position: absolute;
-  inset-inline-end: 18px;
-  top: 18px;
-  color: var(--el-text-color-secondary);
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-bottom: 8px;
+  border-radius: 50%;
+  color: var(--el-color-primary);
+  background: var(--el-bg-color-page);
 }
 .order-surface {
   overflow: hidden;
@@ -523,11 +541,10 @@ export default defineComponent({
     overflow-wrap: anywhere;
   }
   :deep(.el-button) {
-    margin: 0;
-    white-space: normal;
-    height: auto;
-    min-height: 28px;
     max-width: 100%;
+    height: auto;
+    min-height: var(--el-component-size-small);
+    white-space: normal;
   }
   .order-amount {
     width: 11%;
@@ -544,10 +561,10 @@ export default defineComponent({
     width: 13%;
   }
   .order-invoice {
-    width: 15%;
+    width: 148px;
   }
   .order-action {
-    width: 12%;
+    width: 168px;
     text-align: end;
   }
 }
@@ -660,9 +677,6 @@ td.order-date {
     .order-invoice {
       margin-top: 6px;
     }
-    :deep(.el-button) {
-      min-height: 32px;
-    }
   }
   td.order-date time {
     display: flex;
@@ -679,26 +693,6 @@ td.order-date {
     h2 {
       font-size: 20px;
     }
-  }
-  .order-summary {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    margin-bottom: 14px;
-  }
-  .summary-item {
-    padding: 12px 14px;
-    &:nth-child(odd) {
-      border-inline-start: 0;
-    }
-    &:nth-child(n + 3) {
-      border-top: 1px solid var(--el-border-color-lighter);
-    }
-    dd {
-      font-size: 20px;
-    }
-  }
-  .summary-icon {
-    inset-inline-end: 14px;
-    top: 14px;
   }
   .order-filters {
     padding: 12px 14px;
