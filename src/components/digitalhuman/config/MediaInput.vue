@@ -54,18 +54,16 @@
       </div>
     </template>
 
-    <el-button round type="primary" size="small" class="btn">
-      <upload-icon class="mr-1" :size="'1em' as any" aria-hidden="true" focusable="false" />
-      {{ hasFile ? $t('digitalhuman.button.replace') : buttonText }}
-    </el-button>
+    <scenario-upload-button>{{ hasFile ? $t('digitalhuman.button.replace') : buttonText }}</scenario-upload-button>
     <p v-if="hint" class="hint">{{ hint }}</p>
   </el-upload>
 </template>
 
 <script lang="ts">
-import { CloseIcon, MusicIcon, UploadIcon, VideoIcon } from '@acedatacloud/core/icons/components';
+import ScenarioUploadButton from '@/components/common/ScenarioUploadButton.vue';
+import { CloseIcon, MusicIcon, VideoIcon } from '@acedatacloud/core/icons/components';
 import { defineComponent, type PropType } from 'vue';
-import { ElButton, ElMessage, ElProgress, ElUpload, UploadFile, UploadFiles, UploadInstance } from 'element-plus';
+import { ElMessage, ElProgress, ElUpload, UploadFile, UploadFiles, UploadInstance } from 'element-plus';
 import AudioPreview from '@/components/common/AudioPreview.vue';
 import ImagePreview from '@/components/common/ImagePreview.vue';
 import VideoPreview from '@/components/common/VideoPreview.vue';
@@ -85,14 +83,13 @@ interface IData {
 export default defineComponent({
   name: 'DigitalHumanMediaInput',
   components: {
+    ScenarioUploadButton,
     AudioPreview,
     CloseIcon,
-    ElButton,
     ElProgress,
     ElUpload,
     ImagePreview,
     MusicIcon,
-    UploadIcon,
     VideoIcon,
     VideoPreview
   },

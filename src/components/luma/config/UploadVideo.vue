@@ -1,17 +1,15 @@
 <template>
-  <div class="relative">
-    <div class="flex justify-between">
-      <div class="flex justify-start items-center">
-        <span class="text-sm font-bold">{{ $t('luma.name.videoUrl') }}</span>
-        <info-icon :content="$t('luma.description.videoUrl')" />
-      </div>
+  <div class="scenario-upload-field">
+    <div class="flex justify-start items-center">
+      <span class="text-sm font-bold">{{ $t('luma.name.videoUrl') }}</span>
+      <info-icon :content="$t('luma.description.videoUrl')" />
     </div>
     <el-upload
       ref="uploader"
       v-model:file-list="fileList"
       accept=".mp4"
       name="file"
-      class="value"
+      class="scenario-upload-control"
       :show-file-list="true"
       :limit="1"
       :multiple="false"
@@ -31,18 +29,15 @@
           @remove="fileList.splice(fileList.indexOf(file), 1)"
         />
       </template>
-      <el-button round type="primary" size="small" class="btn btn-upload">
-        <upload-icon class="icon mr-1" :size="'1em' as any" aria-hidden="true" focusable="false" />
-        {{ $t('luma.button.uploadVideoUrl') }}
-      </el-button>
+      <scenario-upload-button>{{ $t('luma.button.uploadVideoUrl') }}</scenario-upload-button>
     </el-upload>
   </div>
 </template>
 
 <script lang="ts">
-import { UploadIcon } from '@acedatacloud/core/icons/components';
+import ScenarioUploadButton from '@/components/common/ScenarioUploadButton.vue';
 import { defineComponent } from 'vue';
-import { ElButton, ElUpload, ElMessage, UploadFiles } from 'element-plus';
+import { ElUpload, ElMessage, UploadFiles } from 'element-plus';
 import { getBaseUrlPlatform, uploadTrackerMixin, dropUploadMixin } from '@/utils';
 import InfoIcon from '@/components/common/InfoIcon.vue';
 import FilePreview from '@/components/common/FilePreview.vue';
@@ -57,9 +52,8 @@ interface IData {
 export default defineComponent({
   name: 'UploadVideo',
   components: {
-    UploadIcon,
+    ScenarioUploadButton,
     ElUpload,
-    ElButton,
     InfoIcon,
     FilePreview
   },
@@ -134,16 +128,3 @@ export default defineComponent({
   }
 });
 </script>
-
-<style lang="scss" scoped>
-.title {
-  font-size: 14px;
-  margin-bottom: 0;
-  width: 30%;
-}
-.btn.btn-upload {
-  position: absolute;
-  top: 5px;
-  right: 0;
-}
-</style>

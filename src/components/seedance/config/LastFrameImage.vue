@@ -1,10 +1,8 @@
 <template>
-  <div v-if="capability.acceptsLastFrame" class="relative">
-    <div class="flex min-h-8 items-center pr-20">
-      <div class="flex justify-start items-center">
-        <span class="text-sm font-bold">{{ $t('seedance.name.lastFrame') }}</span>
-        <info-icon :content="$t('seedance.description.lastFrame')" />
-      </div>
+  <div v-if="capability.acceptsLastFrame" class="scenario-upload-field">
+    <div class="flex justify-start items-center">
+      <span class="text-sm font-bold">{{ $t('seedance.name.lastFrame') }}</span>
+      <info-icon :content="$t('seedance.description.lastFrame')" />
     </div>
     <el-upload
       ref="uploader"
@@ -12,7 +10,7 @@
       name="file"
       accept=".png,.jpg,.jpeg,.gif,.bmp,.webp"
       :limit="1"
-      class="upload-wrapper"
+      class="scenario-upload-control"
       :multiple="false"
       :before-upload="onBeforeUpload"
       :action="uploadUrl"
@@ -34,10 +32,7 @@
       </template>
       <el-tooltip :content="uploadTooltip" :disabled="!uploadDisabled" placement="top">
         <span>
-          <el-button round type="primary" size="small" class="btn btn-upload" :disabled="uploadDisabled">
-            <upload-icon class="icon mr-1" :size="'1em' as any" aria-hidden="true" focusable="false" />
-            {{ $t('seedance.button.upload') }}
-          </el-button>
+          <scenario-upload-button :disabled="uploadDisabled">{{ $t('seedance.button.upload') }}</scenario-upload-button>
         </span>
       </el-tooltip>
     </el-upload>
@@ -45,9 +40,9 @@
 </template>
 
 <script lang="ts">
-import { UploadIcon } from '@acedatacloud/core/icons/components';
+import ScenarioUploadButton from '@/components/common/ScenarioUploadButton.vue';
 import { defineComponent } from 'vue';
-import { ElUpload, ElButton, ElTooltip, UploadFiles, UploadFile, ElMessage } from 'element-plus';
+import { ElUpload, ElTooltip, UploadFiles, UploadFile, ElMessage } from 'element-plus';
 import {
   getBaseUrlPlatform,
   pasteUploadMixin,
@@ -69,9 +64,8 @@ interface IData {
 export default defineComponent({
   name: 'SeedanceLastFrameImage',
   components: {
-    UploadIcon,
+    ScenarioUploadButton,
     ElUpload,
-    ElButton,
     ElTooltip,
     ImagePreview,
     InfoIcon
@@ -159,11 +153,3 @@ export default defineComponent({
   }
 });
 </script>
-
-<style lang="scss" scoped>
-.btn.btn-upload {
-  position: absolute;
-  top: 5px;
-  right: 0;
-}
-</style>

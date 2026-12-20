@@ -1,15 +1,21 @@
 <template>
-  <div class="space-y-2 mb-4">
-    <label class="field-label" for="acemusic-assets">{{ $t('acemusic.asset.label') }}</label>
-    <div class="flex items-center gap-2">
-      <el-select
-        id="acemusic-assets"
-        :model-value="selectedId"
-        class="min-w-0 flex-1"
-        clearable
-        filterable
-        @change="select"
-      >
+  <div class="grid min-w-0 gap-3">
+    <div class="grid min-w-0 gap-2">
+      <div class="scenario-field-header">
+        <label class="scenario-field-label" :for="assetId">{{ $t('acemusic.asset.label') }}</label>
+        <el-button
+          text
+          circle
+          size="small"
+          :aria-label="$t('common.button.refresh')"
+          :title="$t('common.button.refresh')"
+          :loading="loading"
+          @click="loadPage"
+        >
+          <refresh-icon v-if="!loading" :size="14" aria-hidden="true" focusable="false" />
+        </el-button>
+      </div>
+      <el-select :id="assetId" :model-value="selectedId" clearable filterable @change="select">
         <el-option
           v-for="asset in items"
           :key="asset.id"
@@ -21,38 +27,71 @@
           }}{{ asset.status === 'expired' ? ' · ' + $t('acemusic.asset.expired') : '' }}
         </el-option>
       </el-select>
-      <el-button :loading="loading" @click="loadPage">{{ $t('common.button.refresh') }}</el-button>
+      <el-pagination
+        v-if="count > 20"
+        v-model:current-page="page"
+        :page-size="20"
+        :total="count"
+        :pager-count="5"
+        layout="prev, pager, next"
+        small
+      />
     </div>
-    <el-pagination
-      v-if="count > 20"
-      v-model:current-page="page"
-      :page-size="20"
-      :total="count"
-      layout="prev, pager, next"
-      small
-    />
-    <details v-if="types.length || pending" class="pt-1">
-      <summary class="cursor-pointer">{{ $t('acemusic.asset.import') }}</summary>
-      <div v-if="types.length && !pending" class="space-y-2 pt-2">
-        <el-select v-model="type" :aria-label="$t('acemusic.asset.type')">
-          <el-option v-for="kind in types" :key="kind" :value="kind" :label="typeLabel(kind)" />
-        </el-select>
-        <input type="file" class="block max-w-full" :accept="accept" :disabled="busy" @change="prepareFile" />
-        <el-input v-model="url" :aria-label="$t('acemusic.asset.url')" placeholder="https://…" :disabled="busy" />
-        <service-pricing-summary :service="service" :value="price" />
-      </div>
-      <p v-if="pending?.taskId" class="break-all">{{ $t('acemusic.field.taskId') }} · {{ pending.taskId }}</p>
-      <el-button :loading="busy" :disabled="!pending && (!type || !url.trim())" @click="submitOrCheck">
-        {{ $t(pending ? 'acemusic.asset.check' : 'acemusic.asset.import') }}
-      </el-button>
-    </details>
+    <el-collapse v-if="types.length || pending" v-model="expanded" class="asset-import" accordion>
+      <el-collapse-item :title="$t('acemusic.asset.import')" name="import">
+        <div class="grid min-w-0 gap-3 pt-2">
+          <template v-if="types.length && !pending">
+            <div class="scenario-option-row">
+              <label class="scenario-field-label" :for="typeId">{{ $t('acemusic.asset.type') }}</label>
+              <el-select :id="typeId" v-model="type" :disabled="busy">
+                <el-option v-for="kind in types" :key="kind" :value="kind" :label="typeLabel(kind)" />
+              </el-select>
+            </div>
+            <div class="grid min-w-0 gap-2">
+              <div class="scenario-field-header flex-wrap">
+                <label class="scenario-field-label" :for="urlId">{{ $t('acemusic.asset.url') }}</label>
+                <scenario-upload-button :disabled="busy" :loading="preparingFile" @click="fileInput?.click()">
+                  {{ $t('chat.message.uploadFile') }}
+                </scenario-upload-button>
+                <input ref="fileInput" type="file" hidden :accept="accept" :disabled="busy" @change="prepareFile" />
+              </div>
+              <el-input :id="urlId" v-model="url" placeholder="https://…" :disabled="busy" @input="name = ''" />
+              <p v-if="name" class="truncate text-xs text-[var(--el-text-color-regular)]" :title="name" role="status">
+                {{ name }}
+              </p>
+            </div>
+            <service-pricing-summary :service="service" :value="price" />
+          </template>
+          <p v-if="pending?.taskId" class="break-all text-xs">
+            {{ $t('acemusic.field.taskId') }} · {{ pending.taskId }}
+          </p>
+          <el-button
+            :loading="submitting"
+            :disabled="busy || (!pending && (!type || !url.trim()))"
+            @click="submitOrCheck"
+          >
+            {{ $t(pending ? 'acemusic.asset.check' : 'acemusic.asset.import') }}
+          </el-button>
+        </div>
+      </el-collapse-item>
+    </el-collapse>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, ref, useId, watch } from 'vue';
+import { RefreshIcon } from '@acedatacloud/core/icons/components';
 import { useStore } from 'vuex';
-import { ElButton, ElInput, ElMessage, ElOption, ElPagination, ElSelect } from 'element-plus';
+import {
+  ElButton,
+  ElCollapse,
+  ElCollapseItem,
+  ElInput,
+  ElMessage,
+  ElOption,
+  ElPagination,
+  ElSelect
+} from 'element-plus';
 import { t } from '@/i18n';
 import type { AcemusicAssetType, IAcemusicAsset, IAcemusicAssetUpload, IAcemusicSubmission } from '@/models';
 import { acemusicOperator } from '@/operators/acemusic';
@@ -66,6 +105,7 @@ import {
   settleAcemusicSubmission
 } from '@/utils/acemusicSubmission';
 import ServicePricingSummary from '@/components/common/ServicePricingSummary.vue';
+import ScenarioUploadButton from '@/components/common/ScenarioUploadButton.vue';
 
 const props = defineProps<{ types: readonly AcemusicAssetType[] }>();
 const store = useStore();
@@ -74,6 +114,18 @@ const scope = computed(() => JSON.stringify([store.state.user?.id, store.state.a
 const service = computed(() => store.state.acemusic.service);
 const selectedId = computed(() => store.state.acemusic.config?.asset_id);
 const pending = computed(() => pendingAcemusicSubmission(store, 'assets'));
+const assetId = useId();
+const typeId = useId();
+const urlId = useId();
+const fileInput = ref<HTMLInputElement>();
+const expanded = ref('');
+watch(
+  pending,
+  (submission) => {
+    if (submission) expanded.value = 'import';
+  },
+  { immediate: true }
+);
 const type = ref<AcemusicAssetType>();
 const typeLabel = (kind: AcemusicAssetType) => (kind === 'midi' ? 'MIDI' : t('common.nav.' + kind));
 const maxAssetBytes = 32 * 1024 * 1024;
@@ -93,8 +145,10 @@ const page = ref(1),
   items = ref<IAcemusicAsset[]>([]);
 const url = ref(''),
   name = ref(''),
-  busy = ref(false),
+  submitting = ref(false),
+  preparingFile = ref(false),
   loading = ref(false);
+const busy = computed(() => submitting.value || preparingFile.value);
 let revision = 0;
 let mounted = true;
 onBeforeUnmount(() => {
@@ -136,7 +190,8 @@ watch(
     count.value = 0;
     url.value = '';
     name.value = '';
-    busy.value = false;
+    preparingFile.value = false;
+    submitting.value = false;
     loading.value = false;
     revision++;
     if (prev && selectedId.value) select();
@@ -170,7 +225,7 @@ async function prepareFile(event: Event) {
   }
   const owner = scope.value,
     kind = type.value;
-  busy.value = true;
+  preparingFile.value = true;
   try {
     const body = new FormData();
     body.append('file', file);
@@ -182,7 +237,7 @@ async function prepareFile(event: Event) {
   } catch (error) {
     if (current(owner)) report(error);
   } finally {
-    if (current(owner)) busy.value = false;
+    if (current(owner)) preparingFile.value = false;
   }
 }
 async function submitOrCheck() {
@@ -204,7 +259,7 @@ async function submitOrCheck() {
       async: true
     });
   }
-  busy.value = true;
+  submitting.value = true;
   try {
     if (!saved.taskId) {
       const { data } = await acemusicOperator.uploadAsset(saved.request as IAcemusicAssetUpload, {
@@ -239,7 +294,25 @@ async function submitOrCheck() {
     if (!saved.taskId && isDefiniteAcemusicRejection(error)) settleAcemusicSubmission(store, saved);
     report(error);
   } finally {
-    if (current(owner)) busy.value = false;
+    if (current(owner)) submitting.value = false;
   }
 }
 </script>
+
+<style scoped>
+.asset-import {
+  --el-collapse-header-bg-color: transparent;
+  --el-collapse-content-bg-color: transparent;
+  --el-collapse-header-height: 36px;
+  --el-collapse-header-text-color: var(--el-text-color-regular);
+  --el-collapse-border-color: var(--app-border-subtle);
+  border-bottom: 0;
+}
+.asset-import :deep(.el-collapse-item__header),
+.asset-import :deep(.el-collapse-item__wrap) {
+  border-bottom: 0;
+}
+.asset-import :deep(.el-collapse-item__content) {
+  padding-bottom: 0;
+}
+</style>

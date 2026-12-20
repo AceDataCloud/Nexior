@@ -26,9 +26,9 @@
           :on-success="onSuccess"
           :on-error="onError"
         >
-          <el-button size="small" round :loading="uploading" :disabled="uploading">{{
+          <scenario-upload-button :loading="uploading" :disabled="uploading">{{
             $t('openaiimage.button.uploadImageUrls')
-          }}</el-button>
+          }}</scenario-upload-button>
         </el-upload>
       </div>
       <p class="hint">{{ $t('openaiimage.description.markup') }}</p>
@@ -43,9 +43,9 @@
 </template>
 
 <script lang="ts">
+import ScenarioUploadButton from '@/components/common/ScenarioUploadButton.vue';
 import { defineComponent } from 'vue';
 import {
-  ElButton,
   ElMessage,
   ElOption,
   ElSelect,
@@ -63,7 +63,14 @@ import { getBaseUrlPlatform, uploadSizeGuardMixin, uploadTrackerMixin } from '@/
 
 export default defineComponent({
   name: 'OpenAIImageAdvancedOptions',
-  components: { ElButton, ElOption, ElSelect, ElUpload, InfoIcon, ImagePreview },
+  components: {
+    ScenarioUploadButton,
+    ElOption,
+    ElSelect,
+    ElUpload,
+    InfoIcon,
+    ImagePreview
+  },
   mixins: [uploadSizeGuardMixin, uploadTrackerMixin],
   data() {
     return {

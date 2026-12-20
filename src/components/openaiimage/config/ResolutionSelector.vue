@@ -1,15 +1,13 @@
 <template>
   <div class="resolution">
-    <div class="field">
-      <div class="label">
-        <div class="box">
-          <h2 class="title font-bold">{{ $t('openaiimage.name.size') }}</h2>
-          <info-icon :content="$t('openaiimage.description.size')" class="info" />
-        </div>
+    <div class="scenario-option-row">
+      <div class="flex items-center">
+        <h2 class="scenario-field-label">{{ $t('openaiimage.name.size') }}</h2>
+        <info-icon :content="$t('openaiimage.description.size')" />
       </div>
       <el-select
         v-model="presetValue"
-        class="value"
+        :aria-label="$t('openaiimage.name.size')"
         :placeholder="$t('openaiimage.placeholder.select')"
         :disabled="useCustom"
       >
@@ -20,21 +18,20 @@
       </el-select>
     </div>
     <template v-if="customSupported">
-      <div class="field custom-toggle">
-        <div class="label">
-          <div class="box">
-            <h2 class="title font-bold">{{ $t('openaiimage.name.customSize') }}</h2>
-            <info-icon :content="$t('openaiimage.description.customSize')" class="info" />
-          </div>
+      <div class="scenario-field-header">
+        <div class="flex items-center">
+          <h2 class="scenario-field-label">{{ $t('openaiimage.name.customSize') }}</h2>
+          <info-icon :content="$t('openaiimage.description.customSize')" />
         </div>
-        <el-switch v-model="useCustom" class="value-switch" />
+        <el-switch v-model="useCustom" :aria-label="$t('openaiimage.name.customSize')" />
       </div>
       <div v-if="useCustom" class="custom-inputs">
-        <div class="row">
-          <span class="row-label">{{ $t('openaiimage.name.width') }}</span>
+        <div class="scenario-option-row">
+          <span class="text-sm text-[var(--el-text-color-regular)]">{{ $t('openaiimage.name.width') }}</span>
           <el-input-number
             v-model="customWidth"
-            class="row-input"
+            class="!w-full"
+            :aria-label="$t('openaiimage.name.width')"
             :min="minSide"
             :max="maxSide"
             :step="multiple"
@@ -42,11 +39,12 @@
             controls-position="right"
           />
         </div>
-        <div class="row">
-          <span class="row-label">{{ $t('openaiimage.name.height') }}</span>
+        <div class="scenario-option-row">
+          <span class="text-sm text-[var(--el-text-color-regular)]">{{ $t('openaiimage.name.height') }}</span>
           <el-input-number
             v-model="customHeight"
-            class="row-input"
+            class="!w-full"
+            :aria-label="$t('openaiimage.name.height')"
             :min="minSide"
             :max="maxSide"
             :step="multiple"
@@ -293,63 +291,10 @@ export default defineComponent({
   gap: 8px;
 }
 
-.field {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-
-  .label {
-    width: 30%;
-    display: flex;
-    align-items: center;
-
-    .box {
-      display: flex;
-      flex-direction: row;
-      align-items: center;
-
-      .title {
-        font-size: 14px;
-        margin: 0;
-      }
-
-      .info {
-        margin-left: 6px;
-      }
-    }
-  }
-
-  .value {
-    width: 160px;
-  }
-}
-
-.custom-toggle .value-switch {
-  margin-right: 4px;
-}
-
 .custom-inputs {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding-left: 30%;
-
-  .row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-
-    .row-label {
-      font-size: 13px;
-      color: var(--el-text-color-regular);
-    }
-
-    .row-input {
-      width: 160px;
-    }
-  }
+  gap: 8px;
 
   .error {
     color: var(--el-color-danger);

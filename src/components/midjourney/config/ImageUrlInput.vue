@@ -1,20 +1,18 @@
 <template>
-  <div class="relative">
-    <div class="flex min-h-8 items-center pr-20">
-      <div class="flex justify-start items-center">
-        <span class="text-sm font-bold">
-          {{ $t('midjourney.name.imageUrl') }}
-          <span class="text-red-500" aria-hidden="true">*</span>
-        </span>
-        <info-icon :content="$t('midjourney.description.imageUrl')" />
-      </div>
+  <div class="scenario-upload-field">
+    <div class="flex justify-start items-center">
+      <span class="text-sm font-bold">
+        {{ $t('midjourney.name.imageUrl') }}
+        <span class="text-red-500" aria-hidden="true">*</span>
+      </span>
+      <info-icon :content="$t('midjourney.description.imageUrl')" />
     </div>
     <el-upload
       ref="uploader"
       v-model:file-list="fileList"
       name="file"
       :limit="5"
-      class="upload-wrapper"
+      class="scenario-upload-control"
       accept=".png,.jpg,.jpeg,.gif,.bmp,.webp"
       :multiple="true"
       list-type="picture"
@@ -32,18 +30,15 @@
           @remove="fileList.splice(fileList.indexOf(file), 1)"
         />
       </template>
-      <el-button round type="primary" size="small" class="btn btn-upload">
-        <upload-icon class="icon mr-1" :size="'1em' as any" aria-hidden="true" focusable="false" />
-        {{ $t('midjourney.button.uploadImageUrl') }}
-      </el-button>
+      <scenario-upload-button>{{ $t('midjourney.button.uploadImageUrl') }}</scenario-upload-button>
     </el-upload>
   </div>
 </template>
 
 <script lang="ts">
-import { UploadIcon } from '@acedatacloud/core/icons/components';
+import ScenarioUploadButton from '@/components/common/ScenarioUploadButton.vue';
 import { defineComponent } from 'vue';
-import { ElUpload, ElButton, UploadFiles, UploadFile, ElMessage } from 'element-plus';
+import { ElUpload, UploadFiles, UploadFile, ElMessage } from 'element-plus';
 import {
   getBaseUrlPlatform,
   pasteUploadMixin,
@@ -62,9 +57,8 @@ interface IData {
 export default defineComponent({
   name: 'ReferenceImage',
   components: {
-    UploadIcon,
+    ScenarioUploadButton,
     ElUpload,
-    ElButton,
     InfoIcon,
     ImagePreview
   },
@@ -108,27 +102,3 @@ export default defineComponent({
   }
 });
 </script>
-
-<style lang="scss" scoped>
-.title {
-  font-size: 14px;
-  margin-bottom: 0;
-  width: 30%;
-}
-.btn.btn-upload {
-  position: absolute;
-  top: 5px;
-  right: 0;
-}
-</style>
-
-<style lang="scss">
-.upload-wrapper {
-  height: auto;
-  display: flex;
-  .el-upload-list {
-    margin: 0;
-    width: 100%;
-  }
-}
-</style>

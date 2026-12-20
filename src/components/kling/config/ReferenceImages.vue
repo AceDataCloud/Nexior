@@ -1,6 +1,6 @@
 <template>
   <div class="relative">
-    <div class="flex justify-between items-center">
+    <div class="scenario-field-header">
       <div class="flex justify-start items-center">
         <span class="text-sm font-bold">{{ $t('kling.name.referenceImages') }}</span>
         <info-icon :content="$t('kling.description.referenceImages')" />
@@ -20,10 +20,9 @@
         :on-success="onSuccess"
         :headers="headers"
       >
-        <el-button round type="primary" size="small" :disabled="remainingSlots === 0">
-          <UploadIcon class="mr-1" :size="'1em' as any" aria-hidden="true" focusable="false" />
-          {{ $t('kling.button.uploadReferenceImages') }}
-        </el-button>
+        <scenario-upload-button :disabled="remainingSlots === 0">{{
+          $t('kling.button.uploadReferenceImages')
+        }}</scenario-upload-button>
       </el-upload>
     </div>
     <div v-if="fileList.length" class="file-list flex flex-wrap gap-2 mt-2">
@@ -40,9 +39,10 @@
 </template>
 
 <script lang="ts">
+import ScenarioUploadButton from '@/components/common/ScenarioUploadButton.vue';
 import { defineComponent } from 'vue';
-import { ElButton, ElMessage, ElUpload, UploadFile, UploadFiles } from 'element-plus';
-import { UploadIcon } from '@acedatacloud/core/icons/components';
+import { ElMessage, ElUpload, UploadFile, UploadFiles } from 'element-plus';
+
 import ImagePreview from '@/components/common/ImagePreview.vue';
 import InfoIcon from '@/components/common/InfoIcon.vue';
 import { IKlingReferenceImage } from '@/models';
@@ -57,9 +57,8 @@ interface IData {
 export default defineComponent({
   name: 'KlingReferenceImages',
   components: {
-    ElButton,
+    ScenarioUploadButton,
     ElUpload,
-    UploadIcon,
     ImagePreview,
     InfoIcon
   },

@@ -1,9 +1,9 @@
 <template>
-  <div class="field">
-    <h2 class="title font-bold">{{ $t('fish.name.voice') }}</h2>
+  <div class="scenario-option-row">
+    <h2 class="scenario-field-label">{{ $t('fish.name.voice') }}</h2>
     <el-select
       v-model="value"
-      class="value"
+      :aria-label="$t('fish.name.voice')"
       popper-class="fish-voice-popper"
       :placeholder="$t('fish.placeholder.voice')"
       clearable
@@ -300,23 +300,6 @@ export default defineComponent({
   }
 });
 </script>
-
-<style lang="scss" scoped>
-.field {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-
-  .title {
-    font-size: 14px;
-    margin: 0;
-    width: 30%;
-  }
-  .value {
-    flex: 1;
-  }
-}
-</style>
 
 <!-- The dropdown popper is teleported to <body>, so it must be styled
      un-scoped. Cap its width (fish descriptions are long) and let each row

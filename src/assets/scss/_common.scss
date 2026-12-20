@@ -375,25 +375,43 @@ html.dark .el-card {
   }
 }
 
+// Element supplies the single inset edge for idle, hover, disabled and invalid
+// fields. Keep the shared core focus indicator inside that same footprint.
+.el-input,
+.el-select,
 .el-textarea {
-  .el-textarea__inner {
-    resize: none;
-    box-shadow:
-      0 0 0 1px var(--adc-color-border) inset,
-      var(--app-shadow-xs);
-  }
+  --adc-radius-control: var(--adc-radius-sm);
+  --adc-focus-ring-width: 0px;
 }
 
-.el-input {
-  .el-input__wrapper {
-    width: 100%;
-    box-shadow:
-      0 0 0 1px var(--adc-color-border) inset,
-      var(--app-shadow-xs);
-    textarea:focus,
-    input:focus {
-      outline: none;
-    }
+.el-input__wrapper,
+.el-select__wrapper,
+.el-textarea__inner {
+  --adc-border-width: 2px;
+}
+
+.el-input__wrapper,
+.el-select__wrapper {
+  width: 100%;
+}
+
+.el-textarea__inner {
+  resize: none;
+}
+
+@media (forced-colors: active) {
+  .el-input__wrapper,
+  .el-select__wrapper,
+  .el-textarea__inner {
+    outline: 1px solid ButtonText;
+    outline-offset: -1px;
+  }
+
+  .el-input__wrapper.is-focus,
+  .el-select__wrapper.is-focused,
+  .el-textarea__inner:focus {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
   }
 }
 
@@ -472,6 +490,15 @@ html.dark .el-dialog {
   }
 }
 
+.scenario-field-label {
+  margin: 0;
+  color: var(--el-text-color-primary);
+  font-size: var(--adc-font-size-sm);
+  font-weight: var(--adc-font-weight-bold);
+  line-height: var(--adc-space-5);
+  letter-spacing: normal;
+}
+
 .scenario-option-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) min(160px, 60%);
@@ -487,24 +514,101 @@ html.dark .el-dialog {
   }
 }
 
+.scenario-field-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 32px;
+}
+
+// Keep the upload trigger in the label row while Element renders its file list beneath both columns.
+.scenario-upload-field {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 12px;
+  min-height: 32px;
+
+  > :first-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  // Previews and post-upload settings use the full row below the trigger.
+  > .scenario-upload-control ~ * {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+
+  > .scenario-upload-control {
+    display: contents;
+
+    > .el-upload {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    > .el-upload-list {
+      grid-column: 1 / -1;
+      margin: 0;
+
+      &:not(:empty) {
+        margin-top: 8px;
+      }
+    }
+
+    .el-upload-list--picture .el-upload-list__item {
+      height: auto;
+      padding: 0;
+      margin: 0;
+      border: 0;
+      background: transparent;
+      overflow: visible;
+    }
+  }
+}
+
 .scenario-tabs {
+  --el-tabs-header-height: 40px;
+
   > .el-tabs__header {
     margin: 0;
 
-    // Align the first/last tab labels flush with the tab strip's own gutters so
-    // they line up with the p-5 (20px) content below, instead of being pushed in
-    // by each item's symmetric 16px whitespace. The nav's first child is the
-    // absolutely-positioned `.el-tabs__active-bar`, so the first real item is the
-    // one right after it (`:first-child` alone would miss it); the last item is a
-    // genuine `:last-child`.
+    .el-tabs__item {
+      height: var(--el-tabs-header-height);
+      padding-inline: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    // Element places its active bar before the first actual tab.
     .el-tabs__active-bar + .el-tabs__item,
     .el-tabs__item:first-child {
-      padding-left: 0;
+      padding-inline-start: 0;
     }
 
     .el-tabs__item:last-child {
-      padding-right: 0;
+      padding-inline-end: 0;
     }
+
+    .el-tabs__nav-wrap::after {
+      height: 1px;
+    }
+  }
+
+  &.scenario-tabs--scrollable,
+  &.scenario-tabs--standalone {
+    > .el-tabs__header {
+      flex: none;
+      padding: 16px 20px 0;
+    }
+  }
+
+  &.scenario-tabs--standalone {
+    flex: none;
   }
 
   &.scenario-tabs--scrollable {
@@ -512,31 +616,11 @@ html.dark .el-dialog {
     flex-direction: column;
     height: 100%;
 
-    > .el-tabs__header {
-      flex: none;
-      // Match the 20px side gutters of the p-5 content below and add top
-      // breathing room so the tabs don't hug the panel's top edge.
-      padding: 12px 20px 0;
-    }
-
     > .el-tabs__content {
       flex: 1;
       min-height: 0;
       overflow-y: auto;
     }
-  }
-
-  &.scenario-tabs--divided > .el-tabs__header > .el-tabs__nav-wrap::after {
-    height: 1px;
-  }
-}
-
-.el-select {
-  .el-select__wrapper {
-    width: 100%;
-    box-shadow:
-      0 0 0 1px var(--el-border-color) inset,
-      var(--app-shadow-xs);
   }
 }
 

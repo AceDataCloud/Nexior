@@ -18,9 +18,8 @@ describe('scenario upload layout', () => {
     const source = readSource(path);
     const uploadStart = source.indexOf('<el-upload');
 
-    expect(source).toContain('class="field');
-    expect(source).toContain('w-full');
-    expect(source).toContain('justify-between');
+    expect(source).toContain('class="scenario-field-header"');
+    expect(source).toContain('<scenario-upload-button');
     expect(source).toContain('class="value shrink-0"');
     expect(source.slice(0, uploadStart)).toContain('<info-icon');
   });

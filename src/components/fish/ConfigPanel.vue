@@ -1,17 +1,31 @@
 <template>
   <div class="flex flex-col h-full">
-    <div class="flex-1 overflow-y-auto p-5">
+    <div class="flex-1 min-h-0 overflow-y-auto p-5">
       <text-input class="mb-4" />
       <model-selector class="mb-4" />
-      <div class="field mb-4">
-        <h2 class="title font-bold">{{ $t('fish.name.voiceSource') }}</h2>
-        <el-segmented v-model="voiceMode" :options="voiceModeOptions" class="value" />
+      <div class="grid gap-2 mb-4">
+        <h2 class="scenario-field-label">{{ $t('fish.name.voiceSource') }}</h2>
+        <el-segmented
+          v-model="voiceMode"
+          :options="voiceModeOptions"
+          class="voice-sources"
+          block
+          :aria-label="$t('fish.name.voiceSource')"
+        />
       </div>
       <voice-picker v-if="voiceMode === 'saved'" class="mb-4" />
       <reference-audio-input v-else v-model="instantReference" class="mb-4" />
-      <div class="field mb-4">
-        <h2 class="title font-bold">{{ $t('fish.name.speed') }}</h2>
-        <el-slider v-model="speed" :min="0.5" :max="2" :step="0.1" class="value" show-input />
+      <div class="grid gap-2 mb-4">
+        <h2 class="scenario-field-label">{{ $t('fish.name.speed') }}</h2>
+        <el-slider
+          v-model="speed"
+          :min="0.5"
+          :max="2"
+          :step="0.1"
+          class="speed-slider"
+          show-input
+          :aria-label="$t('fish.name.speed')"
+        />
       </div>
     </div>
     <div class="flex flex-col items-center justify-center px-5 pb-5">
@@ -129,18 +143,20 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
-.field {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
+.voice-sources :deep(.el-segmented__item-label) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: var(--adc-line-height-normal);
+}
 
-  .title {
-    font-size: 14px;
-    margin: 0;
-    width: 30%;
+.speed-slider {
+  padding-inline-start: var(--adc-space-2);
+
+  :deep(.el-slider__runway.show-input) {
+    margin-inline-end: var(--adc-space-4);
   }
-  .value {
-    flex: 1;
+  :deep(.el-slider__input) {
+    width: 104px;
   }
 }
 </style>

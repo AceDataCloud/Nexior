@@ -1,9 +1,9 @@
 <template>
   <div>
-    <div class="field">
-      <div class="label">
-        <h2 class="title font-bold">{{ $t('pika.name.imageUrl') }}</h2>
-        <info-icon :content="$t('pika.description.imageUrl')" class="info" />
+    <div class="scenario-field-header">
+      <div class="flex min-w-0 items-center">
+        <h2 class="scenario-field-label">{{ $t('pika.name.imageUrl') }}</h2>
+        <info-icon :content="$t('pika.description.imageUrl')" />
       </div>
       <el-upload
         ref="uploader"
@@ -23,10 +23,7 @@
         :on-success="onSuccess"
         :headers="headers"
       >
-        <el-button size="small" type="primary" round>
-          <upload-icon class="mr-1" :size="'1em' as any" aria-hidden="true" focusable="false" />
-          {{ $t('pika.button.uploadImageUrl') }}
-        </el-button>
+        <scenario-upload-button>{{ $t('pika.button.uploadImageUrl') }}</scenario-upload-button>
       </el-upload>
     </div>
     <div v-if="fileList.length" class="file-list mt-2 flex flex-wrap gap-[10px]">
@@ -43,9 +40,9 @@
 </template>
 
 <script lang="ts">
-import { UploadIcon } from '@acedatacloud/core/icons/components';
+import ScenarioUploadButton from '@/components/common/ScenarioUploadButton.vue';
 import { defineComponent } from 'vue';
-import { ElButton, ElUpload, ElMessage, UploadFile, UploadFiles } from 'element-plus';
+import { ElUpload, ElMessage, UploadFile, UploadFiles } from 'element-plus';
 import {
   getBaseUrlPlatform,
   pasteUploadMixin,
@@ -66,9 +63,8 @@ interface IData {
 export default defineComponent({
   name: 'ImageUrlInput',
   components: {
-    UploadIcon,
+    ScenarioUploadButton,
     ElUpload,
-    ElButton,
     InfoIcon,
     ImagePreview
   },
@@ -153,35 +149,3 @@ export default defineComponent({
   }
 });
 </script>
-
-<style lang="scss" scoped>
-.field {
-  display: flex;
-  min-height: 32px;
-  width: 100%;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-
-  .label {
-    display: flex;
-    gap: 6px;
-    align-items: center;
-    min-width: 0;
-  }
-
-  .info {
-    flex: none;
-  }
-
-  .title {
-    min-width: 0;
-    margin: 0;
-    font-size: 14px;
-  }
-
-  .value {
-    flex: none;
-  }
-}
-</style>

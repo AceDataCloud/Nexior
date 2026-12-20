@@ -1,12 +1,16 @@
 <template>
-  <div class="field">
-    <div class="label">
-      <div class="box">
-        <h2 class="title font-bold">{{ $t('openaiimage.name.model') }}</h2>
-        <info-icon :content="modelDescription" class="info" />
-      </div>
+  <div class="scenario-option-row">
+    <div class="flex items-center">
+      <h2 class="scenario-field-label">{{ $t('openaiimage.name.model') }}</h2>
+      <info-icon :content="modelDescription" />
     </div>
-    <el-select v-model="value" class="value" :placeholder="$t('openaiimage.placeholder.select')" :title="value">
+    <el-select
+      v-model="value"
+      :aria-label="$t('openaiimage.name.model')"
+      class="value"
+      :placeholder="$t('openaiimage.placeholder.select')"
+      :title="value"
+    >
       <el-option v-for="model in OPENAIIMAGE_MODELS" :key="model" :label="model" :value="model" />
     </el-select>
   </div>
@@ -53,44 +57,12 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
-.field {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-
-  .label {
-    width: 30%;
-    display: flex;
-    align-items: center;
-
-    .box {
-      display: flex;
-      flex-direction: row;
-      align-items: center;
-
-      .title {
-        font-size: 14px;
-        margin: 0;
-      }
-
-      .info {
-        margin-left: 6px;
-      }
-    }
-  }
-
-  .value {
-    width: 160px;
-
-    :deep(.el-select__selected-item),
-    :deep(.el-select__selected-item span) {
-      min-width: 0;
-      max-width: 100%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-  }
+.value :deep(.el-select__selected-item),
+.value :deep(.el-select__selected-item span) {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 </style>

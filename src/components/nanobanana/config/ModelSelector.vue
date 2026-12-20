@@ -1,12 +1,14 @@
 <template>
-  <div class="field">
-    <div class="label">
-      <div class="box">
-        <h2 class="title font-bold">{{ $t('nanobanana.name.model') }}</h2>
-        <info-icon :content="modelDescription" class="info" />
-      </div>
+  <div class="scenario-option-row">
+    <div class="flex items-center">
+      <h2 class="scenario-field-label">{{ $t('nanobanana.name.model') }}</h2>
+      <info-icon :content="modelDescription" />
     </div>
-    <el-select v-model="value" class="value" :placeholder="$t('nanobanana.placeholder.select')">
+    <el-select
+      v-model="value"
+      :aria-label="$t('nanobanana.name.model')"
+      :placeholder="$t('nanobanana.placeholder.select')"
+    >
       <el-option v-for="model in models" :key="model" :label="model" :value="model" />
     </el-select>
   </div>
@@ -70,37 +72,3 @@ export default defineComponent({
   }
 });
 </script>
-
-<style lang="scss" scoped>
-.field {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-
-  .label {
-    width: 30%;
-    display: flex;
-    align-items: center;
-
-    .box {
-      display: flex;
-      flex-direction: row;
-      align-items: center;
-
-      .title {
-        font-size: 14px;
-        margin: 0;
-      }
-
-      .info {
-        margin-left: 6px;
-      }
-    }
-  }
-
-  .value {
-    width: 160px;
-  }
-}
-</style>

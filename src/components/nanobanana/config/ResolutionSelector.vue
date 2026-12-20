@@ -1,13 +1,11 @@
 <template>
-  <div class="field">
-    <div class="label">
-      <div class="box">
-        <h2 class="title font-bold">{{ $t('nanobanana.name.resolution') }}</h2>
-      </div>
+  <div class="scenario-option-row">
+    <div class="flex items-center">
+      <h2 class="scenario-field-label">{{ $t('nanobanana.name.resolution') }}</h2>
     </div>
     <el-select
       v-model="value"
-      class="value"
+      :aria-label="$t('nanobanana.name.resolution')"
       :placeholder="$t('nanobanana.placeholder.select')"
       :disabled="options.length === 1"
     >
@@ -71,37 +69,3 @@ export default defineComponent({
   }
 });
 </script>
-
-<style lang="scss" scoped>
-.field {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-
-  .label {
-    width: 30%;
-    display: flex;
-    align-items: center;
-
-    .box {
-      display: flex;
-      flex-direction: row;
-      align-items: center;
-
-      .title {
-        font-size: 14px;
-        margin: 0;
-      }
-
-      .info {
-        margin-left: 6px;
-      }
-    }
-  }
-
-  .value {
-    width: 160px;
-  }
-}
-</style>

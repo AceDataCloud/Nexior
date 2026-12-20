@@ -1,16 +1,15 @@
 <template>
-  <div class="reference-input">
-    <div class="field-block mb-3">
-      <div class="flex items-baseline justify-between mb-1">
-        <h2 class="title font-bold">{{ $t('fish.name.referenceAudio') }} <span class="required">*</span></h2>
-      </div>
-      <p class="hint">{{ $t('fish.description.instantReferenceAudio') }}</p>
-      <div v-if="!value?.audio" class="audio-actions">
+  <div class="grid gap-4">
+    <div class="grid gap-2">
+      <div class="scenario-field-header">
+        <h2 class="scenario-field-label">
+          {{ $t('fish.name.referenceAudio') }} <span class="text-[var(--el-color-danger)]">*</span>
+        </h2>
         <el-upload
+          v-if="!value?.audio"
           v-model:file-list="fileList"
           name="file"
           :limit="1"
-          class="upload-wrapper"
           :action="uploadUrl"
           accept=".mp3,.wav,audio/mpeg,audio/wav"
           :show-file-list="false"
@@ -20,37 +19,37 @@
           :before-upload="onBeforeUpload"
           :headers="uploadHeaders"
         >
-          <el-button type="primary" plain round :loading="uploading">
-            <upload-icon class="mr-1" :size="'1em' as any" aria-hidden="true" focusable="false" />
-            {{ $t('fish.button.uploadAudio') }}
-          </el-button>
+          <scenario-upload-button :loading="uploading">{{ $t('fish.button.uploadAudio') }}</scenario-upload-button>
         </el-upload>
-      </div>
-      <div v-if="value?.audio" class="mt-2">
-        <audio :src="value.audio" controls preload="metadata" class="w-full" />
-        <el-button link size="small" @click="clear">
+        <el-button v-else link size="small" @click="clear">
           <undo-icon class="mr-1" :size="'1em' as any" aria-hidden="true" focusable="false" />
           {{ $t('fish.button.replaceAudio') }}
         </el-button>
       </div>
+      <p class="hint">{{ $t('fish.description.instantReferenceAudio') }}</p>
+      <audio v-if="value?.audio" :src="value.audio" controls preload="metadata" class="w-full" />
     </div>
-    <div class="field-block">
-      <h2 class="title font-bold">{{ $t('fish.name.referenceTranscript') }} <span class="required">*</span></h2>
-      <p class="hint">{{ $t('fish.description.referenceTranscript') }}</p>
+    <div class="grid gap-2">
+      <h2 class="scenario-field-label">
+        {{ $t('fish.name.referenceTranscript') }} <span class="text-[var(--el-color-danger)]">*</span>
+      </h2>
       <el-input
         :model-value="value?.text || ''"
         type="textarea"
         :rows="2"
         maxlength="10000"
+        :aria-label="$t('fish.name.referenceTranscript')"
         :placeholder="$t('fish.placeholder.referenceTranscript')"
         @update:model-value="updateText"
       />
+      <p class="hint">{{ $t('fish.description.referenceTranscript') }}</p>
     </div>
   </div>
 </template>
 
 <script lang="ts">
-import { UndoIcon, UploadIcon } from '@acedatacloud/core/icons/components';
+import ScenarioUploadButton from '@/components/common/ScenarioUploadButton.vue';
+import { UndoIcon } from '@acedatacloud/core/icons/components';
 import { defineComponent, PropType } from 'vue';
 import { ElButton, ElInput, ElMessage, ElUpload, UploadFile, UploadFiles } from 'element-plus';
 import { IFishReference } from '@/models';
@@ -60,7 +59,13 @@ const MAX_AUDIO_SIZE_BYTES = 50 * 1024 * 1024;
 
 export default defineComponent({
   name: 'FishReferenceAudioInput',
-  components: { ElButton, ElInput, ElUpload, UndoIcon, UploadIcon },
+  components: {
+    ScenarioUploadButton,
+    ElButton,
+    ElInput,
+    ElUpload,
+    UndoIcon
+  },
   mixins: [uploadTrackerMixin],
   props: {
     modelValue: { type: Object as PropType<IFishReference | undefined>, default: undefined }
@@ -125,27 +130,10 @@ export default defineComponent({
 });
 </script>
 
-<style lang="scss" scoped>
-.title {
-  font-size: 14px;
-  margin: 0 0 4px;
-}
-.required {
-  color: var(--el-color-danger);
-}
+<style scoped>
 .hint {
   color: var(--el-text-color-secondary);
-  font-size: 12px;
-  line-height: 1.5;
-  margin: 0 0 8px;
-}
-.field-block {
-  display: flex;
-  flex-direction: column;
-}
-.audio-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  font-size: var(--adc-font-size-xs);
+  line-height: var(--adc-line-height-normal);
 }
 </style>

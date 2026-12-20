@@ -1,17 +1,15 @@
 <template>
-  <div class="relative">
-    <div class="flex justify-between">
-      <div class="flex justify-start items-center">
-        <span class="text-sm font-bold">{{ $t('kling.name.motionVideo') }}</span>
-        <info-icon :content="$t('kling.description.motionVideo')" />
-      </div>
+  <div class="scenario-upload-field">
+    <div class="flex justify-start items-center">
+      <span class="text-sm font-bold">{{ $t('kling.name.motionVideo') }}</span>
+      <info-icon :content="$t('kling.description.motionVideo')" />
     </div>
     <el-upload
       ref="uploader"
       v-model:file-list="fileList"
       accept=".mp4,.mov"
       name="file"
-      class="value"
+      class="scenario-upload-control"
       :show-file-list="true"
       :limit="1"
       :multiple="false"
@@ -31,18 +29,15 @@
           @remove="onRemove(file)"
         />
       </template>
-      <el-button round type="primary" size="small" class="btn btn-upload">
-        <upload-icon class="icon mr-1" :size="'1em' as any" aria-hidden="true" focusable="false" />
-        {{ $t('kling.button.uploadVideoUrl') }}
-      </el-button>
+      <scenario-upload-button>{{ $t('kling.button.uploadVideoUrl') }}</scenario-upload-button>
     </el-upload>
   </div>
 </template>
 
 <script lang="ts">
-import { UploadIcon } from '@acedatacloud/core/icons/components';
+import ScenarioUploadButton from '@/components/common/ScenarioUploadButton.vue';
 import { defineComponent } from 'vue';
-import { ElButton, ElUpload, ElMessage, UploadFiles, UploadFile } from 'element-plus';
+import { ElUpload, ElMessage, UploadFiles, UploadFile } from 'element-plus';
 import { getBaseUrlPlatform, uploadTrackerMixin, dropUploadMixin } from '@/utils';
 import InfoIcon from '@/components/common/InfoIcon.vue';
 import FilePreview from '@/components/common/FilePreview.vue';
@@ -55,9 +50,8 @@ interface IData {
 export default defineComponent({
   name: 'MotionVideo',
   components: {
-    UploadIcon,
+    ScenarioUploadButton,
     ElUpload,
-    ElButton,
     InfoIcon,
     FilePreview
   },
@@ -122,11 +116,3 @@ export default defineComponent({
   }
 });
 </script>
-
-<style lang="scss" scoped>
-.btn.btn-upload {
-  position: absolute;
-  top: 5px;
-  right: 0;
-}
-</style>

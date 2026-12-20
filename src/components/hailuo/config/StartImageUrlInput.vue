@@ -1,14 +1,13 @@
 <template>
-  <div class="relative">
-    <div class="flex justify-between">
-      <div class="flex justify-start items-center">
-        <span class="text-sm font-bold">{{ $t('hailuo.name.startImageUrl') }}</span>
-        <info-icon :content="$t('hailuo.description.startImageUrl')" class="info" />
-      </div>
+  <div class="scenario-upload-field">
+    <div class="flex justify-start items-center">
+      <span class="text-sm font-bold">{{ $t('hailuo.name.startImageUrl') }}</span>
+      <info-icon :content="$t('hailuo.description.startImageUrl')" class="info" />
     </div>
     <el-upload
       ref="uploader"
       v-model:file-list="fileList"
+      class="scenario-upload-control"
       accept=".png,.jpg,.jpeg,.gif,.bmp,.webp"
       name="file"
       :show-file-list="true"
@@ -32,16 +31,15 @@
           @remove="fileList.splice(fileList.indexOf(file), 1)"
         />
       </template>
-      <el-button size="small" type="primary" class="btn btn-upload" round>
-        {{ $t('hailuo.button.uploadStartImageUrl') }}
-      </el-button>
+      <scenario-upload-button>{{ $t('hailuo.button.uploadStartImageUrl') }}</scenario-upload-button>
     </el-upload>
   </div>
 </template>
 
 <script lang="ts">
+import ScenarioUploadButton from '@/components/common/ScenarioUploadButton.vue';
 import { defineComponent } from 'vue';
-import { ElButton, ElUpload, ElMessage, UploadFiles, UploadFile } from 'element-plus';
+import { ElUpload, ElMessage, UploadFiles, UploadFile } from 'element-plus';
 import {
   getBaseUrlPlatform,
   pasteUploadMixin,
@@ -62,8 +60,8 @@ interface IData {
 export default defineComponent({
   name: 'StartImageUrlInput',
   components: {
+    ScenarioUploadButton,
     ElUpload,
-    ElButton,
     InfoIcon,
     ImagePreview
   },
@@ -125,16 +123,3 @@ export default defineComponent({
   }
 });
 </script>
-
-<style lang="scss" scoped>
-.title {
-  font-size: 14px;
-  margin-bottom: 0;
-  width: 30%;
-}
-.btn.btn-upload {
-  position: absolute;
-  top: 5px;
-  right: 0;
-}
-</style>

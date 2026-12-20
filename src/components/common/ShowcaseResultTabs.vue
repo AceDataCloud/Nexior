@@ -1,7 +1,7 @@
 <template>
   <div class="showcase-result-shell" :class="{ 'has-task-actions': $slots['task-actions'] && activeTab === 'tasks' }">
     <div class="result-header-line" aria-hidden="true" />
-    <el-tabs v-model="activeTab" class="showcase-result-tabs">
+    <el-tabs v-model="activeTab" class="showcase-result-tabs scenario-tabs">
       <el-tab-pane :label="$t('intro.serviceGallery.currentTasks')" name="tasks" class="result-pane tasks-pane">
         <slot name="tasks" />
       </el-tab-pane>
@@ -111,7 +111,7 @@ defineExpose({ activeTab, resolvedItems, loading, error, loaded, selectedItem, l
   grid-column: 1 / -1;
   grid-row: 1;
   align-self: end;
-  height: 2px;
+  height: 1px;
   margin: 0 12px;
   background: var(--el-border-color-light);
   pointer-events: none;
@@ -177,12 +177,6 @@ defineExpose({ activeTab, resolvedItems, loading, error, loaded, selectedItem, l
     grid-column: 1 / -1;
     grid-row: 2;
     padding: 0 12px;
-  }
-}
-
-@media (max-width: 600px) {
-  .showcase-result-tabs :deep(.el-tabs__item) {
-    padding-inline: 10px;
   }
 }
 

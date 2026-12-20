@@ -1,10 +1,8 @@
 <template>
-  <div class="relative">
-    <div class="flex min-h-8 items-center pr-20">
-      <div class="flex justify-start items-center">
-        <span class="text-sm font-bold">{{ $t('kling.name.endImage') }}</span>
-        <info-icon :content="$t('kling.description.uploadEndImage')" />
-      </div>
+  <div class="scenario-upload-field">
+    <div class="flex justify-start items-center">
+      <span class="text-sm font-bold">{{ $t('kling.name.endImage') }}</span>
+      <info-icon :content="$t('kling.description.uploadEndImage')" />
     </div>
     <el-upload
       ref="uploader"
@@ -13,7 +11,7 @@
       accept=".png,.jpg,.jpeg,.gif,.bmp,.webp"
       :limit="1"
       :disabled="uploadDisabled"
-      class="upload-wrapper"
+      class="scenario-upload-control"
       :multiple="false"
       :action="uploadUrl"
       list-type="picture"
@@ -34,10 +32,9 @@
       </template>
       <el-tooltip :content="uploadTooltip" :disabled="!uploadDisabled" placement="top">
         <span>
-          <el-button round type="primary" size="small" class="btn btn-upload" :disabled="uploadDisabled">
-            <upload-icon class="icon mr-1" :size="'1em' as any" aria-hidden="true" focusable="false" />
-            {{ $t('kling.button.uploadReferences') }}
-          </el-button>
+          <scenario-upload-button :disabled="uploadDisabled">{{
+            $t('kling.button.uploadReferences')
+          }}</scenario-upload-button>
         </span>
       </el-tooltip>
     </el-upload>
@@ -45,9 +42,9 @@
 </template>
 
 <script lang="ts">
-import { UploadIcon } from '@acedatacloud/core/icons/components';
+import ScenarioUploadButton from '@/components/common/ScenarioUploadButton.vue';
 import { defineComponent } from 'vue';
-import { ElUpload, ElButton, ElTooltip, UploadFiles, UploadFile, ElMessage } from 'element-plus';
+import { ElUpload, ElTooltip, UploadFiles, UploadFile, ElMessage } from 'element-plus';
 import { getBaseUrlPlatform, pasteUploadMixin, dropUploadMixin, uploadTrackerMixin } from '@/utils';
 import { getKlingCapabilities } from '@/utils/kling/capabilities';
 import InfoIcon from '@/components/common/InfoIcon.vue';
@@ -61,9 +58,8 @@ interface IData {
 export default defineComponent({
   name: 'EndImage',
   components: {
-    UploadIcon,
+    ScenarioUploadButton,
     ElUpload,
-    ElButton,
     ElTooltip,
     ImagePreview,
     InfoIcon
@@ -190,16 +186,3 @@ export default defineComponent({
   }
 });
 </script>
-
-<style lang="scss" scoped>
-.title {
-  font-size: 14px;
-  margin-bottom: 0;
-  width: 30%;
-}
-.btn.btn-upload {
-  position: absolute;
-  top: 5px;
-  right: 0;
-}
-</style>

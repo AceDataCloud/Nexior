@@ -1,10 +1,8 @@
 <template>
-  <div class="relative">
-    <div class="flex min-h-8 items-center pr-20">
-      <div class="flex justify-start items-center">
-        <span class="text-sm font-bold">{{ $t('kling.name.startImage') }}</span>
-        <info-icon :content="$t('kling.description.uploadStartImage')" />
-      </div>
+  <div class="scenario-upload-field">
+    <div class="flex justify-start items-center">
+      <span class="text-sm font-bold">{{ $t('kling.name.startImage') }}</span>
+      <info-icon :content="$t('kling.description.uploadStartImage')" />
     </div>
     <el-upload
       ref="uploader"
@@ -13,7 +11,7 @@
       accept=".png,.jpg,.jpeg,.gif,.bmp,.webp"
       :limit="1"
       :disabled="reachedLimit"
-      class="upload-wrapper"
+      class="scenario-upload-control"
       :multiple="false"
       :action="uploadUrl"
       list-type="picture"
@@ -34,10 +32,9 @@
       </template>
       <el-tooltip :content="$t('kling.message.uploadReferencesExceed')" :disabled="!reachedLimit" placement="top">
         <span>
-          <el-button round type="primary" size="small" class="btn btn-upload" :disabled="reachedLimit">
-            <upload-icon class="icon mr-1" :size="'1em' as any" aria-hidden="true" focusable="false" />
-            {{ $t('kling.button.uploadReferences') }}
-          </el-button>
+          <scenario-upload-button :disabled="reachedLimit">{{
+            $t('kling.button.uploadReferences')
+          }}</scenario-upload-button>
         </span>
       </el-tooltip>
     </el-upload>
@@ -45,9 +42,9 @@
 </template>
 
 <script lang="ts">
-import { UploadIcon } from '@acedatacloud/core/icons/components';
+import ScenarioUploadButton from '@/components/common/ScenarioUploadButton.vue';
 import { defineComponent } from 'vue';
-import { ElUpload, ElButton, ElTooltip, UploadFiles, UploadFile, ElMessage } from 'element-plus';
+import { ElUpload, ElTooltip, UploadFiles, UploadFile, ElMessage } from 'element-plus';
 import { getBaseUrlPlatform, pasteUploadMixin, dropUploadMixin, uploadTrackerMixin } from '@/utils';
 import InfoIcon from '@/components/common/InfoIcon.vue';
 import ImagePreview from '@/components/common/ImagePreview.vue';
@@ -60,9 +57,8 @@ interface IData {
 export default defineComponent({
   name: 'StartImage',
   components: {
-    UploadIcon,
+    ScenarioUploadButton,
     ElUpload,
-    ElButton,
     ElTooltip,
     InfoIcon,
     ImagePreview
@@ -151,39 +147,3 @@ export default defineComponent({
   }
 });
 </script>
-
-<style lang="scss" scoped>
-.title {
-  font-size: 14px;
-  margin-bottom: 0;
-  width: 30%;
-}
-.btn.btn-upload {
-  position: absolute;
-  top: 5px;
-  right: 0;
-}
-</style>
-
-<style lang="scss">
-.upload-wrapper {
-  height: auto;
-  display: flex;
-  .el-upload-list {
-    margin: 0;
-    width: 100%;
-  }
-  // Element Plus's default `.el-upload-list--picture .el-upload-list__item` has
-  // 92px height and 90px left padding to host its built-in thumbnail. We use a
-  // custom #file slot rendering a 50x50 ImagePreview, so those defaults leave a
-  // big empty rectangle to the left of the preview. Neutralize them.
-  .el-upload-list--picture .el-upload-list__item {
-    height: auto;
-    padding: 0;
-    margin: 8px 0 0;
-    border: none;
-    background-color: transparent;
-    overflow: visible;
-  }
-}
-</style>

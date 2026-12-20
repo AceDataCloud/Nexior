@@ -22,10 +22,7 @@
         :on-exceed="onExceed"
         :on-success="onSuccess"
       >
-        <el-button size="small" type="primary" round>
-          <upload-icon class="mr-1" :size="'1em' as any" aria-hidden="true" focusable="false" />
-          {{ $t('minimax.button.upload') }}
-        </el-button>
+        <scenario-upload-button>{{ $t('minimax.button.upload') }}</scenario-upload-button>
       </el-upload>
     </div>
     <div v-if="fileList.length" class="flex flex-wrap gap-[10px]">
@@ -55,9 +52,10 @@
 </template>
 
 <script lang="ts">
-import { CloseIcon, UploadIcon } from '@acedatacloud/core/icons/components';
+import ScenarioUploadButton from '@/components/common/ScenarioUploadButton.vue';
+import { CloseIcon } from '@acedatacloud/core/icons/components';
 import { defineComponent, PropType } from 'vue';
-import { ElButton, ElMessage, ElProgress, ElUpload, UploadFile, UploadFiles } from 'element-plus';
+import { ElMessage, ElProgress, ElUpload, UploadFile, UploadFiles } from 'element-plus';
 import AudioPreview from '@/components/common/AudioPreview.vue';
 import ImagePreview from '@/components/common/ImagePreview.vue';
 import InfoIcon from '@/components/common/InfoIcon.vue';
@@ -74,14 +72,13 @@ type MediaKind = 'image' | 'audio';
 export default defineComponent({
   name: 'MinimaxReferenceMediaInput',
   components: {
+    ScenarioUploadButton,
     AudioPreview,
     CloseIcon,
-    ElButton,
     ElProgress,
     ElUpload,
     ImagePreview,
-    InfoIcon,
-    UploadIcon
+    InfoIcon
   },
   mixins: [pasteUploadMixin, dropUploadMixin, uploadTrackerMixin, uploadSizeGuardMixin],
   props: {

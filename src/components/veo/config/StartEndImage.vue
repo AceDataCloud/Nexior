@@ -1,10 +1,8 @@
 <template>
-  <div class="relative">
-    <div class="flex justify-between">
-      <div class="flex justify-start items-center">
-        <span class="text-sm font-bold">{{ title }}</span>
-        <info-icon :content="description" />
-      </div>
+  <div class="scenario-upload-field">
+    <div class="flex justify-start items-center">
+      <span class="text-sm font-bold">{{ title }}</span>
+      <info-icon :content="description" />
     </div>
     <el-upload
       ref="uploader"
@@ -12,7 +10,7 @@
       name="file"
       accept=".png,.jpg,.jpeg,.gif,.bmp,.webp"
       :limit="limit"
-      class="upload-wrapper"
+      class="scenario-upload-control"
       :multiple="true"
       :before-upload="beforeUploadSizeGuard"
       :action="uploadUrl"
@@ -31,18 +29,15 @@
           @remove="onRemove(file)"
         />
       </template>
-      <el-button round type="primary" size="small" class="btn btn-upload">
-        <upload-icon class="icon mr-1" :size="'1em' as any" aria-hidden="true" focusable="false" />
-        {{ $t('veo.button.uploadReferences') }}
-      </el-button>
+      <scenario-upload-button>{{ $t('veo.button.uploadReferences') }}</scenario-upload-button>
     </el-upload>
   </div>
 </template>
 
 <script lang="ts">
-import { UploadIcon } from '@acedatacloud/core/icons/components';
+import ScenarioUploadButton from '@/components/common/ScenarioUploadButton.vue';
 import { defineComponent } from 'vue';
-import { ElUpload, ElButton, UploadFiles, UploadFile, ElMessage } from 'element-plus';
+import { ElUpload, UploadFiles, UploadFile, ElMessage } from 'element-plus';
 import {
   getBaseUrlPlatform,
   pasteUploadMixin,
@@ -61,9 +56,8 @@ interface IData {
 export default defineComponent({
   name: 'StartEndImage',
   components: {
-    UploadIcon,
+    ScenarioUploadButton,
     ElUpload,
-    ElButton,
     InfoIcon,
     ImagePreview
   },
@@ -159,28 +153,3 @@ export default defineComponent({
   }
 });
 </script>
-
-<style lang="scss" scoped>
-.title {
-  font-size: 14px;
-  margin-bottom: 0;
-  width: 30%;
-}
-.btn.btn-upload {
-  margin-top: 8px;
-}
-</style>
-
-<style lang="scss">
-.upload-wrapper {
-  height: auto;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  .el-upload-list {
-    order: 2;
-    margin: 8px 0 0;
-    width: 100%;
-  }
-}
-</style>
