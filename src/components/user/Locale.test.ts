@@ -7,6 +7,26 @@ import Locale from './Locale.vue';
 vi.mock('@/i18n', () => ({ setI18nLanguage: vi.fn().mockResolvedValue(undefined) }));
 
 describe('user/Locale', () => {
+  it('replaces an explicit language query while retaining the theme, other values and fragment', async () => {
+    const replace = vi.fn();
+    const wrapper = shallowMount(Locale, {
+      global: {
+        mocks: {
+          $i18n: { locale: 'en' },
+          $route: { query: { lang: 'en', theme: 'dark', source: 'home' }, hash: '#details' },
+          $router: { replace },
+          $store: { getters: { site: {} }, dispatch: vi.fn() }
+        }
+      }
+    });
+    await (wrapper.vm as unknown as { onSelectLocale: (locale: string) => Promise<void> }).onSelectLocale('zh-CN');
+    expect(getCookie('LOCALE')).toBe('zh-CN');
+    expect(replace).toHaveBeenCalledWith({
+      query: { lang: 'zh-CN', theme: 'dark', source: 'home', locale: undefined },
+      hash: '#details'
+    });
+  });
+
   it('refreshes translated site copy with the newly selected language cookie', async () => {
     const site = { supported_locales: ['zh-CN', 'en'], home: { scenes: [{ title: 'Brand Launch' }] } };
     const requestedLocales: (string | undefined)[] = [];
