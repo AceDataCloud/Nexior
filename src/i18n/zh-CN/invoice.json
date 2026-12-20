@@ -1,0 +1,170 @@
+{
+  "title.invoice": {
+    "message": "发票"
+  },
+  "title.apply": {
+    "message": "申请发票"
+  },
+  "tab.china": {
+    "message": "中国"
+  },
+  "tab.overseas": {
+    "message": "非中国"
+  },
+  "field.region": {
+    "message": "开票区域"
+  },
+  "field.billingProfile": {
+    "message": "发票抬头"
+  },
+  "field.invoiceType": {
+    "message": "发票类型"
+  },
+  "field.itemType": {
+    "message": "开票项目"
+  },
+  "field.amount": {
+    "message": "金额"
+  },
+  "field.taxRate": {
+    "message": "税率"
+  },
+  "field.failureReason": {
+    "message": "开票失败原因"
+  },
+  "type.general": {
+    "message": "普通发票"
+  },
+  "type.special": {
+    "message": "专用发票"
+  },
+  "item.technical_service": {
+    "message": "技术服务费"
+  },
+  "item.information_system_service": {
+    "message": "信息系统服务"
+  },
+  "button.view": {
+    "message": "查看发票"
+  },
+  "button.apply": {
+    "message": "申请发票"
+  },
+  "button.reapply": {
+    "message": "重新申请开票"
+  },
+  "button.cancel": {
+    "message": "撤销申请"
+  },
+  "button.submit": {
+    "message": "提交"
+  },
+  "button.editProfile": {
+    "message": "修改抬头"
+  },
+  "message.noProfile": {
+    "message": "您尚未添加发票抬头"
+  },
+  "message.goRegister": {
+    "message": "去添加"
+  },
+  "message.taxNumberTooLong": {
+    "message": "购方税号不能超过20位，请先修改发票抬头。"
+  },
+  "message.specialNeedsTaxNumber": {
+    "message": "开具专用发票需先在发票抬头中填写税号"
+  },
+  "message.taxRateFixed": {
+    "message": "税率固定 1%"
+  },
+  "message.notEligible": {
+    "message": "此订单类型暂不支持开具发票"
+  },
+  "message.failureReasonUnknown": {
+    "message": "开票未完成，请核对发票抬头后重新申请；如再次失败，请联系客服。"
+  },
+  "message.confirmCancel": {
+    "message": "确定撤销这张发票申请吗？"
+  },
+  "message.cancelled": {
+    "message": "已撤销"
+  },
+  "message.applied": {
+    "message": "已提交发票申请"
+  },
+  "status.Pending": {
+    "message": "申请中"
+  },
+  "status.Processing": {
+    "message": "开票中"
+  },
+  "status.Issued": {
+    "message": "已开票"
+  },
+  "status.Failed": {
+    "message": "开票失败"
+  },
+  "status.Rejected": {
+    "message": "已驳回"
+  },
+  "status.Cancelled": {
+    "message": "已撤销"
+  },
+  "status.Voided": {
+    "message": "已作废"
+  },
+  "automation.state.processing": {
+    "message": "开票处理中"
+  },
+  "automation.state.retry_pending": {
+    "message": "等待重试"
+  },
+  "automation.state.manual_review": {
+    "message": "需要人工处理"
+  },
+  "automation.red.ready": {
+    "message": "等待申请红冲"
+  },
+  "automation.red.applying": {
+    "message": "正在申请红字确认单"
+  },
+  "automation.red.waiting_confirmation": {
+    "message": "等待红字确认"
+  },
+  "automation.red.waiting_red_invoice": {
+    "message": "等待红票开具"
+  },
+  "automation.red.manual_review": {
+    "message": "红冲需要人工处理"
+  },
+  "automation.red.submitting": {
+    "message": "正在提交红冲"
+  },
+  "automation.red.unknown": {
+    "message": "红冲结果待核实"
+  },
+  "automation.red.processing": {
+    "message": "红票开具中"
+  },
+  "automation.red.retry_pending": {
+    "message": "红冲等待重试"
+  },
+  "automation.red.archiving": {
+    "message": "正在归档红票"
+  },
+  "automation.red.manual_takeover": {
+    "message": "红冲已转人工处理"
+  },
+  "message.loadFailed": {
+    "message": "加载发票信息失败，请重试。"
+  },
+  "message.submitFailed": {
+    "message": "提交发票申请失败，请重试。"
+  },
+  "message.cancelFailed": {
+    "message": "撤销申请失败，请刷新发票状态后重试。"
+  },
+  "message.downloadFailed": {
+    "message": "无法打开发票，请重试。"
+  }
+}

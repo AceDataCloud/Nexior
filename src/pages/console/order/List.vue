@@ -156,9 +156,9 @@
                   <span class="created-at">{{ $dayjs.format(scope.row.created_at) }}</span>
                 </template>
               </el-table-column>
-              <el-table-column min-width="130px" fixed="right">
+              <el-table-column :label="$t('order.field.actions')" width="154" fixed="right" align="center">
                 <template #default="scope">
-                  <div class="flex items-center justify-center flex-wrap">
+                  <div class="order-actions">
                     <el-button
                       v-if="isPendingAction(scope.row.state)"
                       type="primary"
@@ -170,6 +170,16 @@
                     <el-button v-else size="small" @click="goToDetail(scope.row.id)">
                       {{ $t('order.button.checkDetail') }}
                     </el-button>
+                    <invoice-status v-if="scope.row.invoice" :invoice="scope.row.invoice" />
+                    <el-button
+                      v-else-if="invoiceRegionForOrder(scope.row)"
+                      type="primary"
+                      plain
+                      size="small"
+                      @click="openInvoiceDialog(scope.row)"
+                    >
+                      {{ $t('invoice.button.apply') }}
+                    </el-button>
                   </div>
                 </template>
               </el-table-column>
@@ -177,6 +187,14 @@
           </el-card>
         </el-col>
       </el-row>
+
+      <invoice-apply-dialog
+        v-if="invoiceOrder"
+        v-model="invoiceDialogVisible"
+        :order-id="invoiceOrder.id"
+        :region="invoiceOrder.region"
+        @applied="onInvoiceApplied"
+      />
 
       <!-- Pagination -->
       <el-row>
@@ -210,10 +228,16 @@ import {
   ElSkeleton
 } from 'element-plus';
 import { IOrder, IOrderListResponse, OrderState } from '@/models';
+import InvoiceApplyDialog from '@/components/order/InvoiceApplyDialog.vue';
+import InvoiceStatus from '@/components/order/InvoiceStatus.vue';
+import type { IInvoice, InvoiceRegion } from '@/models/invoice';
+import { invoiceRegionForOrder } from '@/utils/invoice';
 import { getPriceString } from '@/utils';
 
 interface IData {
   orders: IOrder[];
+  invoiceDialogVisible: boolean;
+  invoiceOrder?: { id: string; region: InvoiceRegion };
   loading: boolean;
   total: number | undefined;
   limit: number;
@@ -233,6 +257,8 @@ export default defineComponent({
   name: 'ConsoleOrderList',
   components: {
     StatusBadge,
+    InvoiceStatus,
+    InvoiceApplyDialog,
     ExportIcon,
     MoneyIcon,
     ReceiptIcon,
@@ -255,6 +281,8 @@ export default defineComponent({
     return {
       OrderState: OrderState,
       orders: [],
+      invoiceDialogVisible: false,
+      invoiceOrder: undefined,
       loading: false,
       total: undefined,
       limit: 10,
@@ -382,6 +410,18 @@ export default defineComponent({
         state !== OrderState.REFUNDED
       );
     },
+    invoiceRegionForOrder,
+    openInvoiceDialog(order: IOrder) {
+      const region = invoiceRegionForOrder(order);
+      if (!region || !order.id || order.invoice) return;
+      this.invoiceOrder = { id: order.id, region };
+      this.invoiceDialogVisible = true;
+    },
+    onInvoiceApplied(invoice: IInvoice) {
+      const order = this.orders.find((row) => row.id === this.invoiceOrder?.id);
+      if (order) order.invoice = invoice;
+      this.onFetchData();
+    },
     goToDetail(id: string) {
       this.$router.push({ name: 'console-order-detail', params: { id } });
     },
@@ -462,6 +502,22 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
+.order-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+
+  :deep(.el-button) {
+    margin: 0;
+    max-width: 100%;
+    height: auto;
+    min-height: 24px;
+    white-space: normal;
+  }
+}
+
 .title {
   font-size: 20px;
   font-weight: bold;

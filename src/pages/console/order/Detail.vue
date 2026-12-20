@@ -84,6 +84,19 @@
                 <el-alert :title="$t('order.message.paidSuccessfully')" type="success" show-icon :closable="false" />
               </el-col>
             </el-row>
+            <el-row
+              v-if="
+                order?.id &&
+                order.id === id &&
+                (order.state === OrderState.PAID || order.state === OrderState.FINISHED || order.invoice)
+              "
+              class="mb-5"
+            >
+              <el-col :xs="24" :sm="{ span: 16, offset: 4 }">
+                <el-divider border-style="dashed" />
+                <order-invoice-detail :key="order.id" :order="order" />
+              </el-col>
+            </el-row>
             <el-row v-if="order?.state === OrderState.EXPIRED" class="mb-5">
               <el-col :span="16" :offset="4">
                 <el-divider border-style="dashed" />
@@ -266,6 +279,7 @@ import AlipayPayOrder from '@/components/order/AliPay.vue';
 import X402PayOrder from '@/components/order/X402Pay.vue';
 import PaypalPayOrder from '@/components/order/PaypalPay.vue';
 import ApplePayOrder from '@/components/order/ApplePay.vue';
+import OrderInvoiceDetail from '@/components/order/OrderInvoiceDetail.vue';
 import {
   IConfigResponse,
   IOrder,
@@ -328,6 +342,7 @@ export default defineComponent({
     AlipayPayOrder,
     X402PayOrder,
     PaypalPayOrder,
+    OrderInvoiceDetail,
     ApplePayOrder
   },
   data(): IData {

@@ -1,0 +1,170 @@
+{
+  "title.invoice": {
+    "message": "Rechnung"
+  },
+  "title.apply": {
+    "message": "Rechnung beantragen"
+  },
+  "tab.china": {
+    "message": "China"
+  },
+  "tab.overseas": {
+    "message": "Außerhalb Chinas"
+  },
+  "field.region": {
+    "message": "Rechnungsregion"
+  },
+  "field.billingProfile": {
+    "message": "Rechnungstitel"
+  },
+  "field.invoiceType": {
+    "message": "Rechnungstyp"
+  },
+  "field.itemType": {
+    "message": "Rechnungsposition"
+  },
+  "field.amount": {
+    "message": "Betrag"
+  },
+  "field.taxRate": {
+    "message": "Steuersatz"
+  },
+  "field.failureReason": {
+    "message": "Grund für die fehlgeschlagene Rechnungserstellung"
+  },
+  "type.general": {
+    "message": "Allgemeine Rechnung"
+  },
+  "type.special": {
+    "message": "Spezielle Rechnung"
+  },
+  "item.technical_service": {
+    "message": "Technische Dienstleistung"
+  },
+  "item.information_system_service": {
+    "message": "Informationssystemdienst"
+  },
+  "button.view": {
+    "message": "Rechnung anzeigen"
+  },
+  "button.apply": {
+    "message": "Rechnung beantragen"
+  },
+  "button.reapply": {
+    "message": "Rechnung erneut beantragen"
+  },
+  "button.cancel": {
+    "message": "Anfrage stornieren"
+  },
+  "button.submit": {
+    "message": "Absenden"
+  },
+  "button.editProfile": {
+    "message": "Rechnungsangaben bearbeiten"
+  },
+  "message.noProfile": {
+    "message": "Bitte registrieren Sie zunächst einen Rechnungstitel unter auth.acedata.cloud"
+  },
+  "message.goRegister": {
+    "message": "Titel registrieren"
+  },
+  "message.taxNumberTooLong": {
+    "message": "Die Steuernummer des Rechnungsempfängers darf höchstens 20 Zeichen enthalten. Bitte ändern Sie zunächst die Rechnungsangaben."
+  },
+  "message.specialNeedsTaxNumber": {
+    "message": "Für die Ausstellung einer speziellen Rechnung muss die Steuer-ID zuerst in der Rechnungsüberschrift ausgefüllt werden."
+  },
+  "message.taxRateFixed": {
+    "message": "Steuersatz auf 1 % festgelegt"
+  },
+  "message.notEligible": {
+    "message": "This order is not eligible for an invoice (unpaid / crypto / reward, etc.)"
+  },
+  "message.failureReasonUnknown": {
+    "message": "Die Rechnung konnte nicht erstellt werden. Bitte überprüfen Sie die Rechnungsangaben und beantragen Sie sie erneut. Sollte der Fehler erneut auftreten, wenden Sie sich bitte an den Kundenservice."
+  },
+  "message.confirmCancel": {
+    "message": "Diese Rechnungsanfrage stornieren?"
+  },
+  "message.cancelled": {
+    "message": "Storniert"
+  },
+  "message.applied": {
+    "message": "Rechnungsanfrage eingereicht"
+  },
+  "status.Pending": {
+    "message": "Ausstehend"
+  },
+  "status.Processing": {
+    "message": "In Bearbeitung"
+  },
+  "status.Issued": {
+    "message": "Ausgestellt"
+  },
+  "status.Failed": {
+    "message": "Rechnungserstellung fehlgeschlagen"
+  },
+  "status.Rejected": {
+    "message": "Abgelehnt"
+  },
+  "status.Cancelled": {
+    "message": "Storniert"
+  },
+  "status.Voided": {
+    "message": "Annulliert"
+  },
+  "automation.state.processing": {
+    "message": "Rechnung wird bearbeitet"
+  },
+  "automation.state.retry_pending": {
+    "message": "Warten auf Wiederholung"
+  },
+  "automation.state.manual_review": {
+    "message": "Benötigt manuelle Bearbeitung"
+  },
+  "automation.red.ready": {
+    "message": "Warten auf Antrag für rote Stornierung"
+  },
+  "automation.red.applying": {
+    "message": "Antrag auf Bestätigung des roten Belegs wird bearbeitet"
+  },
+  "automation.red.waiting_confirmation": {
+    "message": "Warten auf Bestätigung des roten Belegs"
+  },
+  "automation.red.waiting_red_invoice": {
+    "message": "Warten auf Ausstellung der roten Rechnung"
+  },
+  "automation.red.manual_review": {
+    "message": "Rote Stornierung benötigt manuelle Bearbeitung"
+  },
+  "automation.red.submitting": {
+    "message": "Stornierung wird übermittelt"
+  },
+  "automation.red.unknown": {
+    "message": "Ergebnis der Stornierung muss noch verifiziert werden"
+  },
+  "automation.red.processing": {
+    "message": "Stornorechnung wird ausgestellt"
+  },
+  "automation.red.retry_pending": {
+    "message": "Stornierung wartet auf erneuten Versuch"
+  },
+  "automation.red.archiving": {
+    "message": "Stornorechnung wird archiviert"
+  },
+  "automation.red.manual_takeover": {
+    "message": "Stornierung wurde zur manuellen Bearbeitung übergeben"
+  },
+  "message.loadFailed": {
+    "message": "Die Rechnungsdaten konnten nicht geladen werden. Bitte erneut versuchen."
+  },
+  "message.submitFailed": {
+    "message": "Der Rechnungsantrag konnte nicht gesendet werden. Bitte erneut versuchen."
+  },
+  "message.cancelFailed": {
+    "message": "Der Antrag konnte nicht storniert werden. Bitte den Rechnungsstatus aktualisieren und erneut versuchen."
+  },
+  "message.downloadFailed": {
+    "message": "Die Rechnung konnte nicht geöffnet werden. Bitte erneut versuchen."
+  }
+}

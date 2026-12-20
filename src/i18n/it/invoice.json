@@ -1,0 +1,170 @@
+{
+  "title.invoice": {
+    "message": "Fattura"
+  },
+  "title.apply": {
+    "message": "Richiedi fattura"
+  },
+  "tab.china": {
+    "message": "Cina"
+  },
+  "tab.overseas": {
+    "message": "Fuori dalla Cina"
+  },
+  "field.region": {
+    "message": "Regione"
+  },
+  "field.billingProfile": {
+    "message": "Intestazione fattura"
+  },
+  "field.invoiceType": {
+    "message": "Tipo di fattura"
+  },
+  "field.itemType": {
+    "message": "Tipo di fatturazione"
+  },
+  "field.amount": {
+    "message": "Importo"
+  },
+  "field.taxRate": {
+    "message": "Aliquota fiscale"
+  },
+  "field.failureReason": {
+    "message": "Motivo del fallimento della fatturazione"
+  },
+  "type.general": {
+    "message": "Fattura ordinaria"
+  },
+  "type.special": {
+    "message": "Fattura speciale"
+  },
+  "item.technical_service": {
+    "message": "Costo del servizio tecnico"
+  },
+  "item.information_system_service": {
+    "message": "Servizio di sistema informativo"
+  },
+  "button.view": {
+    "message": "Visualizza fattura"
+  },
+  "button.apply": {
+    "message": "Richiedi fattura"
+  },
+  "button.reapply": {
+    "message": "Richiedi nuovamente la fattura"
+  },
+  "button.cancel": {
+    "message": "Annulla richiesta"
+  },
+  "button.submit": {
+    "message": "Invia"
+  },
+  "button.editProfile": {
+    "message": "Modifica intestazione"
+  },
+  "message.noProfile": {
+    "message": "Registra prima un'intestazione di fattura su auth.acedata.cloud"
+  },
+  "message.goRegister": {
+    "message": "Registra un'intestazione"
+  },
+  "message.taxNumberTooLong": {
+    "message": "Il codice fiscale dell’acquirente non può superare 20 caratteri. Modifica prima l’intestazione della fattura."
+  },
+  "message.specialNeedsTaxNumber": {
+    "message": "Per emettere una fattura speciale, è necessario prima inserire il numero fiscale nell'intestazione della fattura"
+  },
+  "message.taxRateFixed": {
+    "message": "Aliquota fiscale fissa all'1%"
+  },
+  "message.notEligible": {
+    "message": "This order is not eligible for an invoice (unpaid / crypto / reward, etc.)"
+  },
+  "message.failureReasonUnknown": {
+    "message": "La fattura non è stata emessa. Verifica l’intestazione della fattura e richiedila nuovamente; se il problema persiste, contatta il servizio clienti."
+  },
+  "message.confirmCancel": {
+    "message": "Annullare questa richiesta di fattura?"
+  },
+  "message.cancelled": {
+    "message": "Annullata"
+  },
+  "message.applied": {
+    "message": "Richiesta di fattura inviata"
+  },
+  "status.Pending": {
+    "message": "In attesa"
+  },
+  "status.Processing": {
+    "message": "In elaborazione"
+  },
+  "status.Issued": {
+    "message": "Emessa"
+  },
+  "status.Failed": {
+    "message": "Fatturazione non riuscita"
+  },
+  "status.Rejected": {
+    "message": "Rifiutata"
+  },
+  "status.Cancelled": {
+    "message": "Annullata"
+  },
+  "status.Voided": {
+    "message": "Stornata"
+  },
+  "automation.state.processing": {
+    "message": "Fatturazione in corso"
+  },
+  "automation.state.retry_pending": {
+    "message": "In attesa di riprovare"
+  },
+  "automation.state.manual_review": {
+    "message": "Necessita di elaborazione manuale"
+  },
+  "automation.red.ready": {
+    "message": "In attesa di richiesta di nota di credito"
+  },
+  "automation.red.applying": {
+    "message": "Richiesta di nota di credito in corso"
+  },
+  "automation.red.waiting_confirmation": {
+    "message": "In attesa di conferma della nota di credito"
+  },
+  "automation.red.waiting_red_invoice": {
+    "message": "In attesa di emissione della nota di credito"
+  },
+  "automation.red.manual_review": {
+    "message": "Nota di credito necessita di revisione manuale"
+  },
+  "automation.red.submitting": {
+    "message": "Invio dello storno in corso"
+  },
+  "automation.red.unknown": {
+    "message": "Esito dello storno da verificare"
+  },
+  "automation.red.processing": {
+    "message": "Emissione della nota di credito in corso"
+  },
+  "automation.red.retry_pending": {
+    "message": "Storno in attesa di nuovo tentativo"
+  },
+  "automation.red.archiving": {
+    "message": "Archiviazione della nota di credito in corso"
+  },
+  "automation.red.manual_takeover": {
+    "message": "Lo storno è stato trasferito alla gestione manuale"
+  },
+  "message.loadFailed": {
+    "message": "Impossibile caricare i dati della fattura. Riprova."
+  },
+  "message.submitFailed": {
+    "message": "Impossibile inviare la richiesta di fattura. Riprova."
+  },
+  "message.cancelFailed": {
+    "message": "Impossibile annullare la richiesta. Aggiorna lo stato della fattura e riprova."
+  },
+  "message.downloadFailed": {
+    "message": "Impossibile aprire la fattura. Riprova."
+  }
+}

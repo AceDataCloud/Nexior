@@ -1,0 +1,170 @@
+{
+  "title.invoice": {
+    "message": "Facture"
+  },
+  "title.apply": {
+    "message": "Demander une facture"
+  },
+  "tab.china": {
+    "message": "Chine"
+  },
+  "tab.overseas": {
+    "message": "Hors Chine"
+  },
+  "field.region": {
+    "message": "Région"
+  },
+  "field.billingProfile": {
+    "message": "Intitulé de facturation"
+  },
+  "field.invoiceType": {
+    "message": "Type de facture"
+  },
+  "field.itemType": {
+    "message": "Type d'article de facturation"
+  },
+  "field.amount": {
+    "message": "Montant"
+  },
+  "field.taxRate": {
+    "message": "Taux de taxe"
+  },
+  "field.failureReason": {
+    "message": "Motif de l’échec de facturation"
+  },
+  "type.general": {
+    "message": "Facture ordinaire"
+  },
+  "type.special": {
+    "message": "Facture spéciale"
+  },
+  "item.technical_service": {
+    "message": "Frais de service technique"
+  },
+  "item.information_system_service": {
+    "message": "Service de système d'information"
+  },
+  "button.view": {
+    "message": "Voir la facture"
+  },
+  "button.apply": {
+    "message": "Demander une facture"
+  },
+  "button.reapply": {
+    "message": "Demander à nouveau la facture"
+  },
+  "button.cancel": {
+    "message": "Annuler la demande"
+  },
+  "button.submit": {
+    "message": "Envoyer"
+  },
+  "button.editProfile": {
+    "message": "Modifier les informations de facturation"
+  },
+  "message.noProfile": {
+    "message": "Veuillez d'abord enregistrer un intitulé de facturation sur auth.acedata.cloud"
+  },
+  "message.goRegister": {
+    "message": "Enregistrer un intitulé"
+  },
+  "message.taxNumberTooLong": {
+    "message": "Le numéro fiscal de l’acheteur ne peut pas dépasser 20 caractères. Modifiez d’abord les informations de facturation."
+  },
+  "message.specialNeedsTaxNumber": {
+    "message": "Pour émettre une facture spéciale, veuillez d'abord remplir le numéro fiscal dans l'en-tête de la facture."
+  },
+  "message.taxRateFixed": {
+    "message": "Taux de taxe fixé à 1 %"
+  },
+  "message.notEligible": {
+    "message": "This order is not eligible for an invoice (unpaid / crypto / reward, etc.)"
+  },
+  "message.failureReasonUnknown": {
+    "message": "La facture n’a pas été établie. Vérifiez les informations de facturation, puis faites une nouvelle demande. Si l’échec persiste, contactez le service client."
+  },
+  "message.confirmCancel": {
+    "message": "Annuler cette demande de facture ?"
+  },
+  "message.cancelled": {
+    "message": "Annulée"
+  },
+  "message.applied": {
+    "message": "Demande de facture envoyée"
+  },
+  "status.Pending": {
+    "message": "En attente"
+  },
+  "status.Processing": {
+    "message": "En cours de traitement"
+  },
+  "status.Issued": {
+    "message": "Émise"
+  },
+  "status.Failed": {
+    "message": "Échec de la facturation"
+  },
+  "status.Rejected": {
+    "message": "Refusée"
+  },
+  "status.Cancelled": {
+    "message": "Annulée"
+  },
+  "status.Voided": {
+    "message": "Invalidée"
+  },
+  "automation.state.processing": {
+    "message": "Facturation en cours"
+  },
+  "automation.state.retry_pending": {
+    "message": "En attente de réessai"
+  },
+  "automation.state.manual_review": {
+    "message": "Nécessite un traitement manuel"
+  },
+  "automation.red.ready": {
+    "message": "En attente de demande de note de crédit"
+  },
+  "automation.red.applying": {
+    "message": "Demande de note de crédit en cours"
+  },
+  "automation.red.waiting_confirmation": {
+    "message": "En attente de confirmation de la note de crédit"
+  },
+  "automation.red.waiting_red_invoice": {
+    "message": "En attente d'émission de la facture rouge"
+  },
+  "automation.red.manual_review": {
+    "message": "Note de crédit nécessite un traitement manuel"
+  },
+  "automation.red.submitting": {
+    "message": "Envoi de la demande d’avoir en cours"
+  },
+  "automation.red.unknown": {
+    "message": "Résultat de l’annulation par avoir à vérifier"
+  },
+  "automation.red.processing": {
+    "message": "Émission de la facture d’avoir en cours"
+  },
+  "automation.red.retry_pending": {
+    "message": "Annulation par avoir en attente de nouvelle tentative"
+  },
+  "automation.red.archiving": {
+    "message": "Archivage de la facture d’avoir en cours"
+  },
+  "automation.red.manual_takeover": {
+    "message": "L’annulation par avoir est passée en traitement manuel"
+  },
+  "message.loadFailed": {
+    "message": "Impossible de charger les informations de facturation. Veuillez réessayer."
+  },
+  "message.submitFailed": {
+    "message": "Impossible d’envoyer la demande de facture. Veuillez réessayer."
+  },
+  "message.cancelFailed": {
+    "message": "Impossible d’annuler la demande. Actualisez le statut de la facture et réessayez."
+  },
+  "message.downloadFailed": {
+    "message": "Impossible d’ouvrir la facture. Veuillez réessayer."
+  }
+}

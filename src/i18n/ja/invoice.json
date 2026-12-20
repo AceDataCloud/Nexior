@@ -1,0 +1,170 @@
+{
+  "title.invoice": {
+    "message": "請求書"
+  },
+  "title.apply": {
+    "message": "請求書を申請"
+  },
+  "tab.china": {
+    "message": "中国"
+  },
+  "tab.overseas": {
+    "message": "中国以外"
+  },
+  "field.region": {
+    "message": "地域"
+  },
+  "field.billingProfile": {
+    "message": "請求書のタイトル"
+  },
+  "field.invoiceType": {
+    "message": "請求書タイプ"
+  },
+  "field.itemType": {
+    "message": "請求書項目"
+  },
+  "field.amount": {
+    "message": "金額"
+  },
+  "field.taxRate": {
+    "message": "税率"
+  },
+  "field.failureReason": {
+    "message": "インボイス発行失敗の理由"
+  },
+  "type.general": {
+    "message": "通常請求書"
+  },
+  "type.special": {
+    "message": "専用請求書"
+  },
+  "item.technical_service": {
+    "message": "技術サービス料"
+  },
+  "item.information_system_service": {
+    "message": "情報システムサービス"
+  },
+  "button.view": {
+    "message": "請求書を表示"
+  },
+  "button.apply": {
+    "message": "請求書を申請"
+  },
+  "button.reapply": {
+    "message": "インボイス発行を再申請"
+  },
+  "button.cancel": {
+    "message": "申請をキャンセル"
+  },
+  "button.submit": {
+    "message": "送信"
+  },
+  "button.editProfile": {
+    "message": "宛名を変更"
+  },
+  "message.noProfile": {
+    "message": "先に auth.acedata.cloud で請求書のタイトルを登録してください"
+  },
+  "message.goRegister": {
+    "message": "タイトルを登録"
+  },
+  "message.taxNumberTooLong": {
+    "message": "購入者の納税者番号は20桁以内で入力してください。先にインボイスの宛名を変更してください。"
+  },
+  "message.specialNeedsTaxNumber": {
+    "message": "専用請求書を発行するには、請求書のヘッダーに税番号を記入する必要があります。"
+  },
+  "message.taxRateFixed": {
+    "message": "税率は 1% で固定です"
+  },
+  "message.notEligible": {
+    "message": "This order is not eligible for an invoice (unpaid / crypto / reward, etc.)"
+  },
+  "message.failureReasonUnknown": {
+    "message": "インボイスの発行が完了していません。宛名を確認して再申請してください。再度失敗した場合は、カスタマーサポートまでお問い合わせください。"
+  },
+  "message.confirmCancel": {
+    "message": "この請求書の申請をキャンセルしますか？"
+  },
+  "message.cancelled": {
+    "message": "キャンセルしました"
+  },
+  "message.applied": {
+    "message": "請求書の申請を送信しました"
+  },
+  "status.Pending": {
+    "message": "保留中"
+  },
+  "status.Processing": {
+    "message": "処理中"
+  },
+  "status.Issued": {
+    "message": "発行済み"
+  },
+  "status.Failed": {
+    "message": "インボイス発行失敗"
+  },
+  "status.Rejected": {
+    "message": "却下"
+  },
+  "status.Cancelled": {
+    "message": "キャンセル済み"
+  },
+  "status.Voided": {
+    "message": "無効化済み"
+  },
+  "automation.state.processing": {
+    "message": "請求書発行中"
+  },
+  "automation.state.retry_pending": {
+    "message": "再試行待ち"
+  },
+  "automation.state.manual_review": {
+    "message": "手動処理が必要です"
+  },
+  "automation.red.ready": {
+    "message": "赤伝票の申請待ち"
+  },
+  "automation.red.applying": {
+    "message": "赤伝票確認申請中"
+  },
+  "automation.red.waiting_confirmation": {
+    "message": "赤伝票確認待ち"
+  },
+  "automation.red.waiting_red_invoice": {
+    "message": "赤伝票発行待ち"
+  },
+  "automation.red.manual_review": {
+    "message": "赤伝票は手動処理が必要です"
+  },
+  "automation.red.submitting": {
+    "message": "赤字訂正を送信中"
+  },
+  "automation.red.unknown": {
+    "message": "赤字訂正の結果を確認中"
+  },
+  "automation.red.processing": {
+    "message": "赤票を発行中"
+  },
+  "automation.red.retry_pending": {
+    "message": "赤字訂正の再試行待ち"
+  },
+  "automation.red.archiving": {
+    "message": "赤票をアーカイブ中"
+  },
+  "automation.red.manual_takeover": {
+    "message": "赤字訂正は手動処理に移行しました"
+  },
+  "message.loadFailed": {
+    "message": "請求書情報を読み込めませんでした。もう一度お試しください。"
+  },
+  "message.submitFailed": {
+    "message": "請求書の申請を送信できませんでした。もう一度お試しください。"
+  },
+  "message.cancelFailed": {
+    "message": "申請を取り消せませんでした。請求書のステータスを更新してから、もう一度お試しください。"
+  },
+  "message.downloadFailed": {
+    "message": "請求書を開けませんでした。もう一度お試しください。"
+  }
+}

@@ -1,0 +1,170 @@
+{
+  "title.invoice": {
+    "message": "인보이스"
+  },
+  "title.apply": {
+    "message": "인보이스 신청"
+  },
+  "tab.china": {
+    "message": "중국"
+  },
+  "tab.overseas": {
+    "message": "중국 외"
+  },
+  "field.region": {
+    "message": "지역"
+  },
+  "field.billingProfile": {
+    "message": "인보이스 제목"
+  },
+  "field.invoiceType": {
+    "message": "세금계산서 유형"
+  },
+  "field.itemType": {
+    "message": "청구 항목"
+  },
+  "field.amount": {
+    "message": "금액"
+  },
+  "field.taxRate": {
+    "message": "세율"
+  },
+  "field.failureReason": {
+    "message": "발행 실패 사유"
+  },
+  "type.general": {
+    "message": "일반 세금계산서"
+  },
+  "type.special": {
+    "message": "전용 세금계산서"
+  },
+  "item.technical_service": {
+    "message": "기술 서비스 비용"
+  },
+  "item.information_system_service": {
+    "message": "정보 시스템 서비스"
+  },
+  "button.view": {
+    "message": "인보이스 보기"
+  },
+  "button.apply": {
+    "message": "인보이스 신청"
+  },
+  "button.reapply": {
+    "message": "세금계산서 재신청"
+  },
+  "button.cancel": {
+    "message": "요청 취소"
+  },
+  "button.submit": {
+    "message": "제출"
+  },
+  "button.editProfile": {
+    "message": "세금계산서 정보 수정"
+  },
+  "message.noProfile": {
+    "message": "먼저 auth.acedata.cloud에서 인보이스 제목을 등록하세요"
+  },
+  "message.goRegister": {
+    "message": "제목 등록"
+  },
+  "message.taxNumberTooLong": {
+    "message": "구매자 사업자등록번호는 20자리를 초과할 수 없습니다. 세금계산서 정보를 먼저 수정해 주세요."
+  },
+  "message.specialNeedsTaxNumber": {
+    "message": "전용 세금계산서를 발행하려면 세금 번호를 제목 정보에 먼저 입력해야 합니다."
+  },
+  "message.taxRateFixed": {
+    "message": "세율은 1%로 고정됩니다"
+  },
+  "message.notEligible": {
+    "message": "This order is not eligible for an invoice (unpaid / crypto / reward, etc.)"
+  },
+  "message.failureReasonUnknown": {
+    "message": "세금계산서 발행이 완료되지 않았습니다. 세금계산서 정보를 확인한 후 다시 신청해 주세요. 다시 실패하면 고객센터로 문의해 주세요."
+  },
+  "message.confirmCancel": {
+    "message": "이 인보이스 요청을 취소하시겠습니까?"
+  },
+  "message.cancelled": {
+    "message": "취소됨"
+  },
+  "message.applied": {
+    "message": "인보이스 요청이 제출되었습니다"
+  },
+  "status.Pending": {
+    "message": "대기 중"
+  },
+  "status.Processing": {
+    "message": "처리 중"
+  },
+  "status.Issued": {
+    "message": "발행됨"
+  },
+  "status.Failed": {
+    "message": "발행 실패"
+  },
+  "status.Rejected": {
+    "message": "거부됨"
+  },
+  "status.Cancelled": {
+    "message": "취소됨"
+  },
+  "status.Voided": {
+    "message": "무효화됨"
+  },
+  "automation.state.processing": {
+    "message": "청구서 처리 중"
+  },
+  "automation.state.retry_pending": {
+    "message": "재시도 대기 중"
+  },
+  "automation.state.manual_review": {
+    "message": "수동 처리가 필요합니다"
+  },
+  "automation.red.ready": {
+    "message": "적색 충전 신청 대기 중"
+  },
+  "automation.red.applying": {
+    "message": "적용된 적색 확인서 신청 중"
+  },
+  "automation.red.waiting_confirmation": {
+    "message": "적색 확인 대기 중"
+  },
+  "automation.red.waiting_red_invoice": {
+    "message": "적색 청구서 발행 대기 중"
+  },
+  "automation.red.manual_review": {
+    "message": "적색 충전은 수동 처리가 필요합니다"
+  },
+  "automation.red.submitting": {
+    "message": "적색 취소 제출 중"
+  },
+  "automation.red.unknown": {
+    "message": "적색 취소 결과 확인 대기 중"
+  },
+  "automation.red.processing": {
+    "message": "적색 세금계산서 발행 중"
+  },
+  "automation.red.retry_pending": {
+    "message": "적색 취소 재시도 대기 중"
+  },
+  "automation.red.archiving": {
+    "message": "적색 세금계산서 보관 중"
+  },
+  "automation.red.manual_takeover": {
+    "message": "적색 취소 처리가 수동 처리로 전환되었습니다"
+  },
+  "message.loadFailed": {
+    "message": "청구서 정보를 불러오지 못했습니다. 다시 시도해 주세요."
+  },
+  "message.submitFailed": {
+    "message": "청구서 신청을 제출하지 못했습니다. 다시 시도해 주세요."
+  },
+  "message.cancelFailed": {
+    "message": "신청을 취소하지 못했습니다. 청구서 상태를 새로 고친 후 다시 시도해 주세요."
+  },
+  "message.downloadFailed": {
+    "message": "청구서를 열지 못했습니다. 다시 시도해 주세요."
+  }
+}

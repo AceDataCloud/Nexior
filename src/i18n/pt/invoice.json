@@ -1,0 +1,170 @@
+{
+  "title.invoice": {
+    "message": "Fatura"
+  },
+  "title.apply": {
+    "message": "Solicitar fatura"
+  },
+  "tab.china": {
+    "message": "China"
+  },
+  "tab.overseas": {
+    "message": "Fora da China"
+  },
+  "field.region": {
+    "message": "Região"
+  },
+  "field.billingProfile": {
+    "message": "Título da fatura"
+  },
+  "field.invoiceType": {
+    "message": "Tipo de fatura"
+  },
+  "field.itemType": {
+    "message": "Item de fatura"
+  },
+  "field.amount": {
+    "message": "Valor"
+  },
+  "field.taxRate": {
+    "message": "Alíquota"
+  },
+  "field.failureReason": {
+    "message": "Motivo da falha na emissão da fatura"
+  },
+  "type.general": {
+    "message": "Fatura comum"
+  },
+  "type.special": {
+    "message": "Fatura especial"
+  },
+  "item.technical_service": {
+    "message": "Taxa de serviço técnico"
+  },
+  "item.information_system_service": {
+    "message": "Serviço de sistema de informação"
+  },
+  "button.view": {
+    "message": "Ver fatura"
+  },
+  "button.apply": {
+    "message": "Solicitar fatura"
+  },
+  "button.reapply": {
+    "message": "Solicitar nova emissão da fatura"
+  },
+  "button.cancel": {
+    "message": "Cancelar solicitação"
+  },
+  "button.submit": {
+    "message": "Enviar"
+  },
+  "button.editProfile": {
+    "message": "Editar dados da fatura"
+  },
+  "message.noProfile": {
+    "message": "Registre primeiro um título de fatura em auth.acedata.cloud"
+  },
+  "message.goRegister": {
+    "message": "Registrar um título"
+  },
+  "message.taxNumberTooLong": {
+    "message": "O número fiscal do comprador não pode exceder 20 caracteres. Edite primeiro os dados da fatura."
+  },
+  "message.specialNeedsTaxNumber": {
+    "message": "Para emitir uma fatura especial, é necessário preencher o número fiscal no cabeçalho da fatura"
+  },
+  "message.taxRateFixed": {
+    "message": "Alíquota fixa em 1%"
+  },
+  "message.notEligible": {
+    "message": "This order is not eligible for an invoice (unpaid / crypto / reward, etc.)"
+  },
+  "message.failureReasonUnknown": {
+    "message": "A emissão da fatura não foi concluída. Verifique os dados da fatura e solicite novamente. Se falhar novamente, entre em contato com o atendimento ao cliente."
+  },
+  "message.confirmCancel": {
+    "message": "Cancelar esta solicitação de fatura?"
+  },
+  "message.cancelled": {
+    "message": "Cancelada"
+  },
+  "message.applied": {
+    "message": "Solicitação de fatura enviada"
+  },
+  "status.Pending": {
+    "message": "Pendente"
+  },
+  "status.Processing": {
+    "message": "Processando"
+  },
+  "status.Issued": {
+    "message": "Emitida"
+  },
+  "status.Failed": {
+    "message": "Falha na emissão da fatura"
+  },
+  "status.Rejected": {
+    "message": "Recusada"
+  },
+  "status.Cancelled": {
+    "message": "Cancelada"
+  },
+  "status.Voided": {
+    "message": "Anulada"
+  },
+  "automation.state.processing": {
+    "message": "Processando fatura"
+  },
+  "automation.state.retry_pending": {
+    "message": "Aguardando nova tentativa"
+  },
+  "automation.state.manual_review": {
+    "message": "Requer revisão manual"
+  },
+  "automation.red.ready": {
+    "message": "Aguardando solicitação de nota fiscal complementar"
+  },
+  "automation.red.applying": {
+    "message": "Solicitando confirmação de redirecionamento"
+  },
+  "automation.red.waiting_confirmation": {
+    "message": "Aguardando confirmação da nota fiscal complementar"
+  },
+  "automation.red.waiting_red_invoice": {
+    "message": "Aguardando emissão da nota fiscal complementar"
+  },
+  "automation.red.manual_review": {
+    "message": "Redução requer revisão manual"
+  },
+  "automation.red.submitting": {
+    "message": "Enviando solicitação de estorno"
+  },
+  "automation.red.unknown": {
+    "message": "Resultado do estorno a verificar"
+  },
+  "automation.red.processing": {
+    "message": "Emitindo nota fiscal de estorno"
+  },
+  "automation.red.retry_pending": {
+    "message": "Estorno aguardando nova tentativa"
+  },
+  "automation.red.archiving": {
+    "message": "Arquivando nota fiscal de estorno"
+  },
+  "automation.red.manual_takeover": {
+    "message": "Estorno encaminhado para processamento manual"
+  },
+  "message.loadFailed": {
+    "message": "Não foi possível carregar os dados da fatura. Tente novamente."
+  },
+  "message.submitFailed": {
+    "message": "Não foi possível enviar a solicitação de fatura. Tente novamente."
+  },
+  "message.cancelFailed": {
+    "message": "Não foi possível cancelar a solicitação. Atualize o status da fatura e tente novamente."
+  },
+  "message.downloadFailed": {
+    "message": "Não foi possível abrir a fatura. Tente novamente."
+  }
+}

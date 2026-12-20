@@ -1,0 +1,170 @@
+{
+  "title.invoice": {
+    "message": "فاتورة"
+  },
+  "title.apply": {
+    "message": "طلب فاتورة"
+  },
+  "tab.china": {
+    "message": "الصين"
+  },
+  "tab.overseas": {
+    "message": "خارج الصين"
+  },
+  "field.region": {
+    "message": "المنطقة"
+  },
+  "field.billingProfile": {
+    "message": "عنوان الفاتورة"
+  },
+  "field.invoiceType": {
+    "message": "نوع الفاتورة"
+  },
+  "field.itemType": {
+    "message": "عنصر الفوترة"
+  },
+  "field.amount": {
+    "message": "المبلغ"
+  },
+  "field.taxRate": {
+    "message": "معدل الضريبة"
+  },
+  "field.failureReason": {
+    "message": "سبب فشل إصدار الفاتورة"
+  },
+  "type.general": {
+    "message": "فاتورة عادية"
+  },
+  "type.special": {
+    "message": "فاتورة خاصة"
+  },
+  "item.technical_service": {
+    "message": "رسوم الخدمة التقنية"
+  },
+  "item.information_system_service": {
+    "message": "خدمة النظام المعلوماتي"
+  },
+  "button.view": {
+    "message": "عرض الفاتورة"
+  },
+  "button.apply": {
+    "message": "طلب فاتورة"
+  },
+  "button.reapply": {
+    "message": "إعادة طلب إصدار الفاتورة"
+  },
+  "button.cancel": {
+    "message": "إلغاء الطلب"
+  },
+  "button.submit": {
+    "message": "إرسال"
+  },
+  "button.editProfile": {
+    "message": "تعديل بيانات الفاتورة"
+  },
+  "message.noProfile": {
+    "message": "يرجى تسجيل عنوان فاتورة على auth.acedata.cloud أولًا"
+  },
+  "message.goRegister": {
+    "message": "تسجيل عنوان"
+  },
+  "message.taxNumberTooLong": {
+    "message": "يجب ألا يتجاوز الرقم الضريبي للمشتري 20 خانة. يُرجى تعديل بيانات الفاتورة أولًا."
+  },
+  "message.specialNeedsTaxNumber": {
+    "message": "لإصدار فاتورة خاصة، يجب أولاً ملء رقم الضريبة في رأس الفاتورة"
+  },
+  "message.taxRateFixed": {
+    "message": "معدل الضريبة ثابت عند 1%"
+  },
+  "message.notEligible": {
+    "message": "This order is not eligible for an invoice (unpaid / crypto / reward, etc.)"
+  },
+  "message.failureReasonUnknown": {
+    "message": "لم يكتمل إصدار الفاتورة. يُرجى التحقق من بيانات الفاتورة وإعادة الطلب. إذا فشلت المحاولة مرة أخرى، يُرجى التواصل مع خدمة العملاء."
+  },
+  "message.confirmCancel": {
+    "message": "إلغاء طلب الفاتورة هذا؟"
+  },
+  "message.cancelled": {
+    "message": "تم الإلغاء"
+  },
+  "message.applied": {
+    "message": "تم إرسال طلب الفاتورة"
+  },
+  "status.Pending": {
+    "message": "قيد الانتظار"
+  },
+  "status.Processing": {
+    "message": "قيد المعالجة"
+  },
+  "status.Issued": {
+    "message": "صادرة"
+  },
+  "status.Failed": {
+    "message": "فشل إصدار الفاتورة"
+  },
+  "status.Rejected": {
+    "message": "مرفوضة"
+  },
+  "status.Cancelled": {
+    "message": "ملغاة"
+  },
+  "status.Voided": {
+    "message": "مُبطلة"
+  },
+  "automation.state.processing": {
+    "message": "جارٍ معالجة الفاتورة"
+  },
+  "automation.state.retry_pending": {
+    "message": "في انتظار إعادة المحاولة"
+  },
+  "automation.state.manual_review": {
+    "message": "يتطلب مراجعة يدوية"
+  },
+  "automation.red.ready": {
+    "message": "في انتظار طلب الإلغاء"
+  },
+  "automation.red.applying": {
+    "message": "يتم تقديم طلب تأكيد الحرف الأحمر"
+  },
+  "automation.red.waiting_confirmation": {
+    "message": "في انتظار تأكيد الإلغاء"
+  },
+  "automation.red.waiting_red_invoice": {
+    "message": "في انتظار إصدار الفاتورة الحمراء"
+  },
+  "automation.red.manual_review": {
+    "message": "يتطلب الإلغاء مراجعة يدوية"
+  },
+  "automation.red.submitting": {
+    "message": "جارٍ إرسال طلب تصحيح الفاتورة الحمراء"
+  },
+  "automation.red.unknown": {
+    "message": "نتيجة تصحيح الفاتورة الحمراء بانتظار التحقق"
+  },
+  "automation.red.processing": {
+    "message": "جارٍ إصدار الفاتورة الحمراء"
+  },
+  "automation.red.retry_pending": {
+    "message": "تصحيح الفاتورة الحمراء بانتظار إعادة المحاولة"
+  },
+  "automation.red.archiving": {
+    "message": "جارٍ أرشفة الفاتورة الحمراء"
+  },
+  "automation.red.manual_takeover": {
+    "message": "تم تحويل تصحيح الفاتورة الحمراء إلى المعالجة اليدوية"
+  },
+  "message.loadFailed": {
+    "message": "تعذر تحميل بيانات الفاتورة. يرجى المحاولة مرة أخرى."
+  },
+  "message.submitFailed": {
+    "message": "تعذر إرسال طلب الفاتورة. يرجى المحاولة مرة أخرى."
+  },
+  "message.cancelFailed": {
+    "message": "تعذر إلغاء الطلب. حدّث حالة الفاتورة ثم أعد المحاولة."
+  },
+  "message.downloadFailed": {
+    "message": "تعذر فتح الفاتورة. يرجى المحاولة مرة أخرى."
+  }
+}
