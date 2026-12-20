@@ -125,26 +125,28 @@
     </div>
     <div v-else class="market-grid card-gap">
       <article v-for="item in items" :key="item.id" class="skill-card">
-        <div class="skill-card-top">
-          <span class="publisher-monogram" aria-hidden="true">{{ item.publisher.slice(0, 1).toUpperCase() }}</span
-          ><span class="publisher">{{ item.publisher }}</span
-          ><meta-tag v-if="item.installed" density="compact" tone="success">{{
+        <div class="skill-card-header">
+          <span class="publisher-monogram" aria-hidden="true">{{ item.publisher.slice(0, 1).toUpperCase() }}</span>
+          <div class="skill-identity">
+            <button type="button" class="skill-title" @click="selectedItem = item">{{ item.name || item.slug }}</button>
+            <span class="publisher" :title="item.publisher">{{ item.publisher }}</span>
+          </div>
+          <meta-tag v-if="item.installed" density="compact" tone="success">{{
             $t('skill.directory.installed')
           }}</meta-tag>
         </div>
-        <button type="button" class="skill-title" @click="selectedItem = item">{{ item.name || item.slug }}</button>
-        <p class="skill-description">{{ item.description || $t('skill.marketplace.sourceDescription') }}</p>
+        <p v-if="item.description" class="skill-description">{{ item.description }}</p>
         <div class="skill-card-footer">
-          <span class="skill-metric" :title="metricLabel(item)"
-            >{{ formatCount(metricCount(item)) }} <span>{{ metricLabel(item) }}</span></span
-          >
+          <span class="skill-metric" :title="metricLabel(item)">
+            <strong>{{ formatCount(metricCount(item)) }}</strong> {{ metricLabel(item) }}
+          </span>
           <button
             type="button"
             class="skill-details"
             :aria-label="$t('skill.marketplace.detailsFor', { name: item.name })"
             @click="selectedItem = item"
           >
-            {{ $t('skill.marketplace.details') }} <span aria-hidden="true">↗</span>
+            {{ $t('skill.marketplace.details') }} <chevron-right :size="14" aria-hidden="true" />
           </button>
         </div>
       </article>
@@ -260,6 +262,7 @@ import { computed, onMounted, ref, watch } from 'vue';
 import i18n from '@/i18n';
 import { ElButton, ElDialog, ElInput, ElMessage, ElOption, ElPagination, ElSelect } from 'element-plus';
 import { FilterChip, MetaTag } from '@acedatacloud/core/components';
+import { ChevronRight } from '@lucide/vue';
 import { MarketplaceIcon, SearchIcon } from '@acedatacloud/core/icons/components';
 import VueMarkdown from '@/components/common/VueMarkdown.vue';
 import {
@@ -565,55 +568,66 @@ a:hover {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 .skill-card {
-  min-width: 0;
   display: flex;
   flex-direction: column;
-  background: var(--el-card-bg-color);
-  padding: 18px;
+  gap: 16px;
+  min-width: 0;
+  padding: 18px 20px 14px;
+  background: var(--app-bg-surface);
   border: 1px solid var(--app-border-subtle);
-  border-radius: var(--adc-radius-control);
+  border-radius: var(--adc-radius-card);
   box-shadow: var(--app-shadow-xs);
   transition:
     border-color 0.15s,
     box-shadow 0.15s;
 }
-.skill-card:hover {
+.skill-card:hover,
+.skill-card:focus-within {
   border-color: var(--el-border-color);
   box-shadow: var(--app-shadow-sm);
 }
-.skill-card-top {
+.skill-card-header {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 16px;
+  align-items: flex-start;
+  gap: 12px;
 }
 .publisher-monogram {
-  flex-shrink: 0;
+  flex: none;
   display: grid;
   place-items: center;
-  width: 26px;
-  height: 26px;
-  background: var(--el-fill-color);
-  border-radius: 7px;
-  font-size: 11px;
-  font-weight: 700;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--adc-radius-small);
+  background: var(--el-fill-color-light);
+  color: var(--el-text-color-regular);
+  font-size: 15px;
+  font-weight: 650;
+}
+.skill-identity {
+  display: grid;
+  flex: 1;
+  gap: 3px;
+  min-width: 0;
 }
 .publisher {
-  flex: 1;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: var(--el-text-color-secondary);
+  color: var(--el-text-color-regular);
   font-size: 12px;
+  line-height: 1.4;
 }
 .skill-title {
-  color: inherit;
+  justify-self: start;
+  max-width: 100%;
+  color: var(--el-text-color-primary);
   border: 0;
   background: none;
   padding: 0;
-  text-align: left;
+  text-align: start;
   font-size: 16px;
   font-weight: 650;
+  line-height: 1.35;
   letter-spacing: -0.02em;
   cursor: pointer;
   overflow-wrap: anywhere;
@@ -622,15 +636,15 @@ a:hover {
   color: var(--el-color-primary);
 }
 .skill-description {
-  color: var(--el-text-color-secondary);
-  font-size: 13px;
-  line-height: 1.7;
-  margin: 9px 0 20px;
   display: -webkit-box;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  min-height: 66px;
+  overflow-wrap: anywhere;
+  margin: 0;
+  color: var(--el-text-color-regular);
+  font-size: 13px;
+  line-height: 1.55;
 }
 .skill-card-footer {
   display: flex;
@@ -638,28 +652,40 @@ a:hover {
   align-items: center;
   gap: 10px;
   margin-top: auto;
-  padding-top: 13px;
+  padding-top: 10px;
   border-top: 1px solid var(--app-border-subtle);
 }
 .skill-metric {
   font-size: 12px;
-  font-weight: 600;
+  color: var(--el-text-color-regular);
 }
-.skill-metric > span {
-  font-size: 11px;
-  font-weight: 400;
-  color: var(--el-text-color-secondary);
+.skill-metric strong {
+  color: var(--el-text-color-primary);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 .skill-details {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex: none;
+  min-height: 28px;
   border: none;
+  border-radius: var(--adc-radius-small);
   background: none;
-  padding: 3px 0;
+  padding-inline: 5px;
   font-size: 12px;
+  font-weight: 600;
   color: var(--el-text-color-regular);
   cursor: pointer;
 }
-.skill-details:hover {
-  color: var(--el-color-primary);
+.skill-details:hover,
+.skill-details:focus-visible {
+  background: var(--el-color-primary-light-9);
+  color: var(--el-text-color-primary);
+}
+.skill-details:dir(rtl) svg {
+  transform: scaleX(-1);
 }
 .market-empty {
   min-height: 240px;
@@ -701,8 +727,9 @@ a:hover {
   justify-content: flex-end;
 }
 .skeleton {
-  min-height: 218px;
-  gap: 18px;
+  min-height: 128px;
+  justify-content: space-between;
+  gap: 10px;
 }
 .skeleton span {
   height: 16px;
@@ -713,7 +740,8 @@ a:hover {
   width: 40%;
 }
 .skeleton span:last-child {
-  height: 60px;
+  width: 70%;
+  height: 12px;
 }
 .detail-meta,
 .detail-actions {
