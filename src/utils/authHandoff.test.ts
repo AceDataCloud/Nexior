@@ -51,12 +51,12 @@ describe('AuthFrontend session handoff', () => {
   });
 
   it('carries an explicit theme to Auth while leaving third-party targets untouched', async () => {
-    document.cookie = 'THEME_PREFERENCE=light; Path=/';
+    document.cookie = 'THEME=light; Path=/';
     try {
       expect(new URL(buildAuthLoginUrl(AUTH_TARGET)).searchParams.get('theme')).toBe('light');
       await expect(prepareConnectorAuthorizationUrl(CONTEXT7_TARGET)).resolves.toBe(CONTEXT7_TARGET);
     } finally {
-      document.cookie = 'THEME_PREFERENCE=; Path=/; Max-Age=0';
+      document.cookie = 'THEME=; Path=/; Max-Age=0';
     }
   });
 
