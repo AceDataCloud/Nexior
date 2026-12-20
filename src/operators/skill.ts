@@ -249,11 +249,12 @@ export interface ISkillMarketplaceEntry {
   source_repo: string;
   source_url: string;
   marketplace_url: string;
-  metric: 'installs' | 'stars';
+  metric: 'installs' | 'stars' | 'downloads';
   metric_count: number;
   upstream_updated_at: string | null;
   reference: string;
   installed: boolean;
+  installable?: boolean;
 }
 
 export const skillMarketplaceOperator = {

@@ -25,13 +25,13 @@
     <p class="market-intro">{{ $t(`skill.marketplace.source.${selectedSource}`) }}</p>
 
     <div v-if="loadError !== 'not_configured'" class="market-toolbar">
-      <form class="market-search" @submit.prevent="resetAndLoad">
+      <form class="market-search" @submit.prevent="search">
         <el-input
           v-model="query"
           clearable
           :placeholder="$t('skill.marketplace.search')"
           :aria-label="$t('skill.marketplace.search')"
-          @clear="resetAndLoad"
+          @clear="search"
         >
           <template #prefix><search-icon :size="16" aria-hidden="true" /></template>
         </el-input>
@@ -65,18 +65,13 @@
         <el-option v-for="item in categories" :key="item" :label="item" :value="item" />
       </el-select>
       <el-select
-        v-if="selectedSource !== 'skills-sh'"
+        v-if="sourceDefaults[selectedSource].popularLabel && !(selectedSource === 'clawhub' && appliedQuery)"
         v-model="sort"
         class="market-sort"
         :aria-label="$t('skill.marketplace.sort')"
         @change="resetAndLoad"
       >
-        <el-option
-          :label="
-            $t(selectedSource === 'catalog' ? 'skill.marketplace.popularLocal' : 'skill.marketplace.popularExternal')
-          "
-          value="popular"
-        />
+        <el-option :label="$t(sourceDefaults[selectedSource].popularLabel)" value="popular" />
         <el-option
           :label="$t(selectedSource === 'catalog' ? 'skill.marketplace.discovered' : 'skill.marketplace.updated')"
           value="recent"
@@ -198,7 +193,7 @@
         </div>
         <p class="detail-description">{{ selectedItem.description }}</p>
         <dl class="detail-facts">
-          <div>
+          <div v-if="isCatalog(selectedItem) || selectedItem.source_url !== selectedItem.marketplace_url">
             <dt>{{ $t('skill.marketplace.repository') }}</dt>
             <dd>
               <a :href="selectedItem.source_url" target="_blank" rel="noopener noreferrer"
@@ -225,7 +220,11 @@
           :source="selectedItem.content.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, '')"
           sanitize
         />
-        <p v-else class="external-note">{{ $t('skill.marketplace.importHint') }}</p>
+        <p v-else class="external-note">
+          {{
+            $t(selectedItem.installable === false ? 'skill.marketplace.licenseBlocked' : 'skill.marketplace.importHint')
+          }}
+        </p>
         <p v-if="installError" class="install-error" role="alert">{{ installError }}</p>
       </template>
       <template #footer>
@@ -238,7 +237,7 @@
             >{{ $t('skill.marketplace.originalListing') }} ↗</a
           >
           <el-button v-if="selectedItem.installed" disabled>{{ $t('skill.directory.installed') }}</el-button>
-          <el-button v-else-if="isCatalog(selectedItem) && !selectedItem.installable" disabled>{{
+          <el-button v-else-if="!canInstall(selectedItem)" disabled>{{
             $t('skill.directory.notInstallable')
           }}</el-button>
           <el-button
@@ -275,18 +274,20 @@ const emit = defineEmits<{ installed: [id: string] }>();
 const marketRoot = ref<HTMLElement | null>(null);
 const t = (key: string, params?: Record<string, unknown>) => i18n.global.t(key, params || {});
 const locale = computed(() => i18n.global.locale as string);
-type SourceKey = 'catalog' | 'skills-sh' | 'skillsmp';
 type Item = ISkillCatalogItem | ISkillMarketplaceEntry;
 const sourceDefaults = {
-  catalog: { name: 'AceDataCloud', url: '' },
-  'skills-sh': { name: 'skills.sh', url: 'https://skills.sh' },
-  skillsmp: { name: 'SkillsMP', url: 'https://skillsmp.com' }
+  catalog: { name: 'AceDataCloud', url: '', popularLabel: 'skill.marketplace.popularLocal' },
+  'skills-sh': { name: 'skills.sh', url: 'https://skills.sh', popularLabel: '' },
+  skillsmp: { name: 'SkillsMP', url: 'https://skillsmp.com', popularLabel: 'skill.marketplace.popularExternal' },
+  clawhub: { name: 'ClawHub', url: 'https://clawhub.ai', popularLabel: 'skill.marketplace.mostDownloaded' }
 };
+type SourceKey = keyof typeof sourceDefaults;
 const selectedSource = ref<SourceKey>('catalog');
 const sourceCards = (Object.keys(sourceDefaults) as SourceKey[]).map((key) => ({ key, ...sourceDefaults[key] }));
 const items = ref<Item[]>([]);
 const selectedItem = ref<Item | null>(null);
 const query = ref('');
+const appliedQuery = ref('');
 const sort = ref<'popular' | 'recent'>('popular');
 const namespace = ref('');
 const category = ref('');
@@ -316,19 +317,19 @@ const installError = ref('');
 const unavailableSources = ref(new Set<SourceKey>());
 let requestId = 0;
 const isCatalog = (item: Item): item is ISkillCatalogItem => 'identifier' in item;
+const canInstall = (item: Item) => (isCatalog(item) ? item.installable : item.installable !== false);
 const restrictedSurfaces = (item: ISkillCatalogItem) =>
   Array.isArray(item.frontmatter?.surfaces)
     ? item.frontmatter.surfaces.filter((s): s is string => typeof s === 'string')
     : [];
 const metricCount = (item: Item) => (isCatalog(item) ? item.install_count : item.metric_count);
+const externalMetricLabels: Record<ISkillMarketplaceEntry['metric'], string> = {
+  stars: 'skill.marketplace.repoStars',
+  installs: 'skill.marketplace.marketInstalls',
+  downloads: 'skill.marketplace.marketDownloads'
+};
 const metricLabel = (item: Item) =>
-  t(
-    isCatalog(item)
-      ? 'skill.marketplace.localInstalls'
-      : item.metric === 'stars'
-        ? 'skill.marketplace.repoStars'
-        : 'skill.marketplace.marketInstalls'
-  );
+  t(isCatalog(item) ? 'skill.marketplace.localInstalls' : externalMetricLabels[item.metric]);
 const formatCount = (count: number) =>
   new Intl.NumberFormat(locale.value, { notation: 'compact', maximumFractionDigits: 1 }).format(count);
 const formatDate = (date: string) =>
@@ -363,7 +364,7 @@ async function load() {
     const params = {
       namespace: namespace.value || undefined,
       category: category.value || undefined,
-      q: query.value.trim() || undefined,
+      q: appliedQuery.value || undefined,
       sort: sort.value,
       limit: pageSize,
       offset: (page.value - 1) * pageSize,
@@ -411,6 +412,10 @@ function resetAndLoad() {
   page.value = 1;
   void load();
 }
+function search() {
+  appliedQuery.value = query.value.trim();
+  resetAndLoad();
+}
 function onPublisherChange() {
   category.value = '';
   resetAndLoad();
@@ -422,7 +427,7 @@ function selectSource(key: SourceKey) {
   category.value = '';
   query.value = '';
   sort.value = 'popular';
-  resetAndLoad();
+  search();
 }
 function selectCollection(value: string) {
   collection.value = value;
@@ -441,8 +446,8 @@ watch(selectedItem, () => {
 });
 watch(() => props.siteId, resetAndLoad);
 async function install(item: Item) {
-  if (installing.value || item.installed) return;
-  if (isCatalog(item) && (!item.installable || !isSurfaceSupported(restrictedSurfaces(item)))) return;
+  if (installing.value || item.installed || !canInstall(item)) return;
+  if (isCatalog(item) && !isSurfaceSupported(restrictedSurfaces(item))) return;
   installing.value = true;
   installError.value = '';
   try {
