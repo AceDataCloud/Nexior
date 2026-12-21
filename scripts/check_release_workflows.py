@@ -67,6 +67,8 @@ def main() -> None:
     android = read("release-android.yaml")
     ios = read("release-ios.yaml")
     require("workflow_call:" in android, "Android release must be reusable")
+    require("runs-on: xcode-27" in ios, "iOS release must use the Xcode 27 image")
+    require("xcrun --sdk iphoneos --show-sdk-version" in ios, "Check the device SDK before building")
     require("workflow_call:" in ios, "iOS release must be reusable")
     require("CHANGES_NOT_SENT_FOR_REVIEW: ${{ vars.ANDROID_CHANGES_NOT_SENT_FOR_REVIEW }}" in android,
             "Play review staging must remain explicit")
