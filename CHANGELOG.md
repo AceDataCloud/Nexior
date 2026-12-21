@@ -1,8 +1,16 @@
 # Change Log - @acedatacloud/nexior
 
-<!-- This log was last generated on Sun, 20 Dec 2026 20:19:07 GMT and should not be manually modified. -->
+<!-- This log was last generated on Mon, 21 Dec 2026 20:14:27 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 3.396.1
+
+Mon, 21 Dec 2026 20:14:27 GMT
+
+### Patches
+
+- Build iOS releases with the iOS 27 SDK or later for App Store compatibility. (dev@acedata.cloud)
 
 ## 3.396.0
 
