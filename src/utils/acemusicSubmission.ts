@@ -12,7 +12,7 @@ export function pendingAcemusicSubmission(store: Store<any>, operation: Operatio
   const scope = scopeFor(store, operation);
   return scope ? store.state.acemusic?.submissions?.[scope] : undefined;
 }
-/** Persist the original body and key before sending. A retry never adopts edited form values. */
+/** Keep a local marker for each pending submission so a stale response cannot clear a newer one. */
 export function prepareAcemusicSubmission(
   store: Store<any>,
   operation: Operation,
@@ -37,5 +37,5 @@ export function settleAcemusicSubmission(store: Store<any>, submission: IAcemusi
 /** Definite input/auth/limit rejections did not create an unknown upstream task. */
 export function isDefiniteAcemusicRejection(error: unknown): boolean {
   const status = (error as { response?: { status?: number } })?.response?.status;
-  return status !== undefined && [400, 401, 403, 404, 422, 429].includes(status);
+  return status !== undefined && [400, 401, 403, 404, 413, 415, 422, 429].includes(status);
 }

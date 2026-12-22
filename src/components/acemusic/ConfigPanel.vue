@@ -184,8 +184,10 @@
     </div>
     <div v-if="(pendingLyricsSubmission && !writingLyrics) || pendingLyrics" class="px-5 pb-3 shrink-0">
       <div v-if="pendingLyricsSubmission && !writingLyrics" class="lyrics-recovery mb-2">
-        <p class="text-xs mb-2">{{ $t('acemusic.message.recover') }}</p>
-        <el-button size="small" @click="generateLyrics(true)">{{ $t('acemusic.button.recoverLyrics') }}</el-button>
+        <p class="text-xs mb-2">{{ $t('acemusic.message.unknown') }}</p>
+        <el-button size="small" @click="settleAcemusicSubmission(store, pendingLyricsSubmission)">{{
+          $t('common.button.close')
+        }}</el-button>
       </div>
       <div v-if="pendingLyrics" class="lyrics-recovery">
         <p class="text-xs mb-2">{{ $t('acemusic.message.unknown') }}</p>
@@ -387,11 +389,12 @@ function clearDraft() {
   lyricsPrompt.value = '';
   lyricsStyle.value = '';
 }
-async function generateLyrics(recover = false) {
+async function generateLyrics() {
   if (
     writingLyrics.value ||
     pendingLyrics.value ||
-    (!recover && (pendingLyricsSubmission.value || !lyricsPrompt.value.trim())) ||
+    pendingLyricsSubmission.value ||
+    !lyricsPrompt.value.trim() ||
     !ensureLoggedIn()
   )
     return;
@@ -407,8 +410,7 @@ async function generateLyrics(recover = false) {
   writingLyrics.value = true;
   try {
     const { data } = await acemusicOperator.lyrics(submission.request as { prompt: string; style?: string }, {
-      token,
-      idempotencyKey: submission.key
+      token
     });
     if (data.task_id || data.success === true) settleAcemusicSubmission(store, submission);
     if (token !== store.state.acemusic.credential?.token) return;

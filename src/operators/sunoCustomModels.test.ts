@@ -30,12 +30,9 @@ describe('Suno custom model integration contract', () => {
     expect(panel).toContain('const pricingConfig = this.usesCustomModel');
   });
 
-  it('reuses an idempotency key for the same failed submission and rotates it after edits', () => {
+  it('submits custom models with authentication only', () => {
     const dialog = source('components/suno/model/CustomModelCreateDialog.vue');
 
-    expect(dialog).toContain('if (fingerprint !== this.submittedFingerprint)');
-    expect(dialog).toContain('this.idempotencyKey = crypto.randomUUID()');
-    expect(dialog).toContain('idempotencyKey: this.idempotencyKey');
-    expect(dialog.match(/crypto\.randomUUID\(\)/g)).toHaveLength(1);
+    expect(dialog).toContain('sunoOperator.createCustomModel(payload, { token })');
   });
 });

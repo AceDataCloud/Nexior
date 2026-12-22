@@ -25,9 +25,9 @@
             type="info"
           />
           <div v-if="pendingGeneration && !submitting" class="m-3 p-3 rounded-lg bg-[var(--el-color-warning-light-9)]">
-            <p class="text-sm mb-2">{{ $t('acemusic.message.recover') }}</p>
-            <el-button size="small" :loading="submitting" @click="generate(true)">{{
-              $t('acemusic.button.recoverAudio')
+            <p class="text-sm mb-2">{{ $t('acemusic.message.unknown') }}</p>
+            <el-button size="small" :loading="submitting" @click="dismissPendingGeneration()">{{
+              $t('common.button.close')
             }}</el-button>
           </div>
           <recent-panel
@@ -172,26 +172,22 @@ export default defineComponent({
       if (window.innerWidth < 768) this.drawer = true;
       ElMessage.success(this.$t('acemusic.message.reused'));
     },
-    async generate(recover = false) {
-      if (this.submitting || (!this.enabled && !recover) || (!recover && this.pendingGeneration) || !ensureLoggedIn())
-        return;
+    dismissPendingGeneration() {
+      if (this.pendingGeneration) settleAcemusicSubmission(this.$store, this.pendingGeneration);
+    },
+    async generate() {
+      if (this.submitting || !this.enabled || this.pendingGeneration || !ensureLoggedIn()) return;
       const token = this.credential?.token;
       if (!token || !this.$store.state.user?.id || !this.$store.state.acemusic.application?.id) {
         ElMessage.warning(this.$t('acemusic.message.credential'));
         return;
       }
-      const request =
-        recover && this.pendingGeneration
-          ? (this.pendingGeneration.request as import('@/models').IAcemusicAudioRequest)
-          : buildAcemusicAudioRequest(this.$store.state.acemusic.config);
+      const request = buildAcemusicAudioRequest(this.$store.state.acemusic.config);
       if (!isAcemusicRequestValid(request)) return;
       const submission = prepareAcemusicSubmission(this.$store, 'audios', request);
       this.submitting = true;
       try {
-        const { data } = await instrumentGeneration(
-          'acemusic',
-          acemusicOperator.audio(request, { token, idempotencyKey: submission.key })
-        );
+        const { data } = await instrumentGeneration('acemusic', acemusicOperator.audio(request, { token }));
         if (data.task_id) settleAcemusicSubmission(this.$store, submission);
         if (token !== this.credential?.token) return;
         if (!data.task_id || data.success === false) throw new Error(this.$t('acemusic.message.failed'));

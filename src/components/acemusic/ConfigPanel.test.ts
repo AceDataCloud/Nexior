@@ -102,7 +102,7 @@ describe('ACE Music creation form', () => {
     await flushPromises();
     expect(acemusicOperator.uploadAsset).toHaveBeenCalledWith(
       { action: 'upload', type: 'midi', url: 'https://example.test/second.mid', async: true },
-      expect.objectContaining({ idempotencyKey: expect.any(String) })
+      { token: 'test-key' }
     );
     expect(wrapper.get('.asset-import [aria-expanded]').attributes('aria-expanded')).toBe('true');
     wrapper.unmount();
@@ -176,7 +176,7 @@ describe('ACE Music creation form', () => {
     await flushPromises();
     expect(acemusicOperator.lyrics).toHaveBeenCalledWith(
       { prompt: 'A song about home', style: 'folk' },
-      expect.objectContaining({ token: 'test-key', idempotencyKey: expect.any(String) })
+      { token: 'test-key' }
     );
     expect(store.state.acemusic.config).toMatchObject({ custom: true, title: 'Home', lyric: '[Verse]\nNew lyrics' });
     expect(wrapper.emitted('generate')).toBeUndefined();
@@ -219,7 +219,7 @@ describe('ACE Music creation form', () => {
     expect(store.state.acemusic.config.lyric).toBe('Recovered lyrics');
     wrapper.unmount();
   });
-  it('resubmits a lost lyrics response with the same idempotency key and original body', async () => {
+  it('dismisses an uncertain lyrics submission without another paid call', async () => {
     vi.mocked(acemusicOperator.lyrics).mockRejectedValueOnce(new Error('Connection lost'));
     const { wrapper } = setup();
     await wrapper
@@ -233,23 +233,13 @@ describe('ACE Music creation form', () => {
       .at(-1)!
       .trigger('click');
     await flushPromises();
-    const originalCall = vi.mocked(acemusicOperator.lyrics).mock.calls[0];
     await wrapper
       .findAll('button')
-      .find((b) => b.text() === 'acemusic.button.lyrics')!
-      .trigger('click');
-    await wrapper.find('textarea[id$="-lyrics-prompt"]').setValue('Changed idea after disconnect');
-    vi.mocked(acemusicOperator.lyrics).mockResolvedValueOnce({
-      data: { success: true, task_id: 'recovered-task', data: [{ title: 'Recovered', text: 'Original result' }] }
-    } as any);
-    await wrapper
-      .findAll('button')
-      .find((b) => b.text() === 'acemusic.button.recoverLyrics')!
+      .find((b) => b.text() === 'common.button.close')!
       .trigger('click');
     await flushPromises();
-    expect(vi.mocked(acemusicOperator.lyrics).mock.calls[1]).toEqual(originalCall);
-    expect(originalCall[1]).toMatchObject({ idempotencyKey: expect.any(String) });
-    expect(wrapper.text()).not.toContain('acemusic.button.recoverLyrics');
+    expect(acemusicOperator.lyrics).toHaveBeenCalledTimes(1);
+    expect(wrapper.text()).not.toContain('acemusic.message.unknown');
     wrapper.unmount();
   });
 });
