@@ -41,9 +41,7 @@ export default defineComponent({
       name: '',
       urlsText: '',
       rightsConfirmed: false,
-      loading: false,
-      submittedFingerprint: '',
-      idempotencyKey: ''
+      loading: false
     };
   },
   computed: {
@@ -80,20 +78,13 @@ export default defineComponent({
       this.loading = true;
       try {
         const payload = { action: 'create' as const, name: this.name.trim(), audio_urls: this.urls };
-        const fingerprint = JSON.stringify(payload);
-        if (fingerprint !== this.submittedFingerprint) {
-          this.submittedFingerprint = fingerprint;
-          this.idempotencyKey = crypto.randomUUID();
-        }
-        await sunoOperator.createCustomModel(payload, { token, idempotencyKey: this.idempotencyKey });
+        await sunoOperator.createCustomModel(payload, { token });
         ElMessage.success(this.$t('suno.customModel.createAccepted'));
         this.$emit('created');
         this.visible = false;
         this.name = '';
         this.urlsText = '';
         this.rightsConfirmed = false;
-        this.submittedFingerprint = '';
-        this.idempotencyKey = '';
       } catch (error: any) {
         ElMessage.error(error?.response?.data?.error?.message || this.$t('suno.customModel.createFailed'));
       } finally {

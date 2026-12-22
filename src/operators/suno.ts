@@ -275,13 +275,12 @@ class SunoOperator extends BaseTaskOperator<
 
   async createCustomModel(
     data: ISunoCustomModelCreateRequest,
-    options: { token: string; idempotencyKey: string }
+    options: { token: string }
   ): Promise<AxiosResponse<{ success: boolean; id: string; task_id: string; status: string }>> {
     return axios.post('/suno/custom-models', data, {
       headers: {
         ...HEADERS,
-        authorization: `Bearer ${options.token}`,
-        'Idempotency-Key': options.idempotencyKey
+        authorization: `Bearer ${options.token}`
       },
       baseURL: BASE_URL_API
     });

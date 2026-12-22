@@ -12,7 +12,6 @@ import type {
   IAcemusicTaskFilter
 } from '@/models';
 import type { OperatorRequestOptions } from './x402';
-type AcemusicRequestOptions = OperatorRequestOptions & { idempotencyKey?: string };
 
 export function buildAcemusicAudioRequest(config?: IAcemusicConfig): IAcemusicAudioRequest {
   const action = config?.action || 'generate';
@@ -91,38 +90,37 @@ export function isAcemusicRequestValid(request: IAcemusicAudioRequest): boolean 
 }
 
 class AcemusicOperator {
-  private post<T>(path: string, data: unknown, options: AcemusicRequestOptions) {
+  private post<T>(path: string, data: unknown, options: OperatorRequestOptions) {
     if (options.mode === 'x402' || !options.token) throw new Error('An application API key is required');
     return axios.post<T>(path, data, {
       baseURL: BASE_URL_API,
       headers: {
         authorization: `Bearer ${options.token}`,
-        'content-type': 'application/json',
-        ...(options.idempotencyKey ? { 'Idempotency-Key': options.idempotencyKey } : {})
+        'content-type': 'application/json'
       }
     });
   }
-  audio(data: IAcemusicAudioRequest, options: AcemusicRequestOptions) {
+  audio(data: IAcemusicAudioRequest, options: OperatorRequestOptions) {
     return this.post<IAcemusicResponse>('/acemusic/audios', data, options);
   }
-  uploadAsset(data: IAcemusicAssetUpload, options: AcemusicRequestOptions) {
+  uploadAsset(data: IAcemusicAssetUpload, options: OperatorRequestOptions) {
     return this.post<{ task_id: string; status: string; data?: IAcemusicAsset }>('/acemusic/assets', data, options);
   }
-  asset(id: string, options: AcemusicRequestOptions) {
+  asset(id: string, options: OperatorRequestOptions) {
     return this.post<{ success: boolean; data: IAcemusicAsset }>(
       '/acemusic/assets',
       { action: 'retrieve', id },
       options
     );
   }
-  assets(page: number, options: AcemusicRequestOptions, type?: AcemusicAssetType) {
+  assets(page: number, options: OperatorRequestOptions, type?: AcemusicAssetType) {
     return this.post<{ items: IAcemusicAsset[]; count: number }>(
       '/acemusic/assets',
       { action: 'retrieve', page, page_size: 20, ...(type ? { type } : {}) },
       options
     );
   }
-  lyrics(data: { prompt: string; style?: string }, options: AcemusicRequestOptions) {
+  lyrics(data: { prompt: string; style?: string }, options: OperatorRequestOptions) {
     return this.post<{
       success?: boolean;
       task_id?: string;
@@ -130,10 +128,10 @@ class AcemusicOperator {
       error?: { message?: string };
     }>('/acemusic/lyrics', data, options);
   }
-  task<T = IAcemusicTask>(id: string, options: AcemusicRequestOptions) {
+  task<T = IAcemusicTask>(id: string, options: OperatorRequestOptions) {
     return this.post<T>('/acemusic/tasks', { action: 'retrieve', id }, options);
   }
-  tasks(filter: IAcemusicTaskFilter, options: AcemusicRequestOptions) {
+  tasks(filter: IAcemusicTaskFilter, options: OperatorRequestOptions) {
     return this.post<{ count: number; items: IAcemusicTask[] }>(
       '/acemusic/tasks',
       {

@@ -65,7 +65,12 @@
           <p v-if="pending?.taskId" class="break-all text-xs">
             {{ $t('acemusic.field.taskId') }} · {{ pending.taskId }}
           </p>
+          <template v-if="pending && !pending.taskId && !submitting">
+            <p>{{ $t('acemusic.message.unknown') }}</p>
+            <el-button @click="settleAcemusicSubmission(store, pending)">{{ $t('common.button.close') }}</el-button>
+          </template>
           <el-button
+            v-else
             :loading="submitting"
             :disabled="busy || (!pending && (!type || !url.trim()))"
             @click="submitOrCheck"
@@ -249,6 +254,7 @@ async function submitOrCheck() {
   const owner = scope.value,
     options = { token: token.value };
   let saved: IAcemusicSubmission | undefined = pending.value;
+  if (saved && !saved.taskId) return;
   if (!saved) {
     if (!type.value || !props.types.includes(type.value)) return;
     saved = prepareAcemusicSubmission(store, 'assets', {
@@ -262,10 +268,7 @@ async function submitOrCheck() {
   submitting.value = true;
   try {
     if (!saved.taskId) {
-      const { data } = await acemusicOperator.uploadAsset(saved.request as IAcemusicAssetUpload, {
-        ...options,
-        idempotencyKey: saved.key
-      });
+      const { data } = await acemusicOperator.uploadAsset(saved.request as IAcemusicAssetUpload, options);
       if (!current(owner)) return;
       if (!data.task_id) throw new Error('Missing task ID');
       saved = { ...saved, taskId: data.task_id };

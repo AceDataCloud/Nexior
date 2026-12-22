@@ -53,12 +53,12 @@ describe('ACE Music API contract', () => {
     expect(axios.post).toHaveBeenCalledWith('/acemusic/lyrics', { prompt: 'home', style: 'folk' }, expect.anything());
     expect(() => acemusicOperator.audio(buildAcemusicAudioRequest(), { mode: 'x402' })).toThrow();
   });
-  it('forwards a durable idempotency key for generation recovery', async () => {
-    await acemusicOperator.audio(buildAcemusicAudioRequest(), { token: 'test-key', idempotencyKey: 'original-key' });
+  it('sends generation without a caller retry header', async () => {
+    await acemusicOperator.audio(buildAcemusicAudioRequest(), { token: 'test-key' });
     expect(axios.post).toHaveBeenCalledWith(
       '/acemusic/audios',
       expect.anything(),
-      expect.objectContaining({ headers: expect.objectContaining({ 'Idempotency-Key': 'original-key' }) })
+      expect.objectContaining({ headers: { authorization: 'Bearer test-key', 'content-type': 'application/json' } })
     );
   });
   it('keeps imports separate from paid generation and omits stale generation fields', () => {
