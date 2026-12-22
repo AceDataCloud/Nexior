@@ -1,8 +1,16 @@
 # Change Log - @acedatacloud/nexior
 
-<!-- This log was last generated on Mon, 21 Dec 2026 20:14:27 GMT and should not be manually modified. -->
+<!-- This log was last generated on Tue, 22 Dec 2026 20:15:26 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 3.396.2
+
+Tue, 22 Dec 2026 20:15:26 GMT
+
+### Patches
+
+- Avoid resubmitting music requests after an uncertain response. (dev@acedata.cloud)
 
 ## 3.396.1
 
