@@ -104,3 +104,17 @@ describe('Studio distribution', () => {
     expect(wrapper.find('a').exists()).toBe(status === 'published');
   });
 });
+
+it('explains a browser upgrade without disabling a usable API account', async () => {
+  const preview = payload();
+  Object.assign(preview.detail.targets[0], { browserIssue: 'extension_too_old' });
+  Object.assign(preview.detail.targets[1], { accounts: [], browserIssue: 'device_offline' });
+  const card = mount(DistributionCard, { global, props: { payload: preview, resolved: false } });
+  await flushPromises();
+  expect(card.text()).toContain('connection.message.browserIncompatibility.extension_too_old');
+  expect(card.text()).toContain('common.button.downloadBrowserExtension');
+  expect(card.text()).toContain('connection.message.browserIncompatibility.device_offline');
+  for (const image of card.findAll('img')) await image.trigger('load');
+  await card.findAll('button')[1].trigger('click');
+  expect(card.emitted('submit')![0][0]).toMatchObject({ values: { targets: [{ channel: 'facebook' }] } });
+});

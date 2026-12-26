@@ -57,7 +57,16 @@
             </option>
           </select>
         </div>
-        <p v-if="!row.accounts.length">{{ $t('chat.distribution.offline') }}</p>
+        <p v-if="!resolved && row.browserIssue === 'extension_too_old'">
+          {{ $t('connection.message.browserIncompatibility.extension_too_old') }}
+          <a :href="BROWSER_EXTENSION_DOWNLOAD_URL" target="_blank" rel="noopener noreferrer"
+            >{{ $t('common.button.downloadBrowserExtension') }} ↗</a
+          >
+        </p>
+        <p v-else-if="!resolved && row.browserIssue === 'device_offline'">
+          {{ $t('connection.message.browserIncompatibility.device_offline') }}
+        </p>
+        <p v-else-if="!row.accounts.length">{{ $t('chat.distribution.offline') }}</p>
         <fieldset v-if="row.checked" :disabled="busy || resolved">
           <div v-if="account(row)?.browser" class="browser">
             <p v-if="!resolved">{{ $t('chat.distribution.browser') }}</p>
@@ -110,10 +119,17 @@
 import { computed, onMounted, reactive, ref } from 'vue';
 import { ElButton } from 'element-plus';
 import type { IActionConfirmationPayload, IActionConfirmationResult } from '@/models';
+import { BROWSER_EXTENSION_DOWNLOAD_URL } from '@/constants/extension';
 import { httpClient } from '@/operators/common';
 
 type Account = { id: string; label: string; browser: boolean; method: string; limit: number };
-type Target = { channel: string; title: string; caption: string; accounts: Account[] };
+type Target = {
+  channel: string;
+  title: string;
+  caption: string;
+  accounts: Account[];
+  browserIssue?: 'extension_too_old' | 'device_offline';
+};
 type Row = Target & { checked: boolean; identity: string; connection_id: string; format: string };
 type Media = { source: string; file_url: string; file_id: string; mime: string; receipt_expires_at: number };
 type Plan = { media: string[]; targets: Target[]; expires: number; video: boolean };
