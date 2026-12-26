@@ -66,6 +66,8 @@
                 v-if="
                   item.type === 'tool_use' &&
                   item.execution !== 'browser' &&
+                  item.tool_name !== 'prepare_distribution' &&
+                  item.tool_name !== 'distribution_delivery' &&
                   !(
                     item.tool_name === 'ask_user_question' &&
                     (item.status === 'awaiting_input' || item.status === 'done')
@@ -80,6 +82,25 @@
                   )
                 "
                 :item="item"
+              />
+              <distribution-card
+                v-if="
+                  item.type === 'tool_use' &&
+                  item.tool_name === 'prepare_distribution' &&
+                  item.pending_action_confirmation?.kind === 'social.distribute'
+                "
+                :key="item.pending_action_confirmation.action_confirmation_id + item.status"
+                :payload="item.pending_action_confirmation"
+                :resolved="readonly || item.status !== 'awaiting_input'"
+                :previous-output="item.output"
+                @submit="onActionConfirmationSubmit(item, $event)"
+              />
+              <distribution-result
+                v-if="item.type === 'tool_use' && item.tool_name === 'distribution_delivery'"
+                :item="item"
+                :readonly="readonly"
+                :answering="answering"
+                @retry="$emit('retryDistribution', $event, item.input?.batch)"
               />
               <tripo-result
                 v-if="item.type === 'tool_use' && item.status === 'done' && !item.is_error"
@@ -313,6 +334,8 @@ import EntityCard from './EntityCard.vue';
 import ThinkingBlock from './ThinkingBlock.vue';
 import AskUserQuestionCard from './AskUserQuestionCard.vue';
 import ConnectorConsentCard from './ConnectorConsentCard.vue';
+import DistributionCard from './DistributionCard.vue';
+import DistributionResult from './DistributionResult.vue';
 import ActionConfirmationCard from './ActionConfirmationCard.vue';
 import {
   ERROR_CODE_API_ERROR,
@@ -358,6 +381,8 @@ export default defineComponent({
     ThinkingBlock,
     AskUserQuestionCard,
     ConnectorConsentCard,
+    DistributionCard,
+    DistributionResult,
     ActionConfirmationCard,
     ElButton,
     ElImage,
@@ -417,6 +442,7 @@ export default defineComponent({
     'skipAskUserQuestion',
     'respondConnectorConsent',
     'respondActionConfirmation',
+    'retryDistribution',
     'authorizeConnector',
     'stopBrowserSession',
     'browserRecovery'
@@ -447,6 +473,13 @@ export default defineComponent({
         !this.readonly &&
         this.message.role === ROLE_ASSISTANT &&
         this.message === this.messages[this.messages.length - 1] &&
+        !(
+          Array.isArray(this.message.content) &&
+          this.message.content.some(
+            (item: IChatMessageContentItem) =>
+              item.tool_name === 'distribution_delivery' || item.tool_name === 'prepare_distribution'
+          )
+        ) &&
         (this.message.state === IChatMessageState.FINISHED || this.message.state === IChatMessageState.FAILED)
       );
     },

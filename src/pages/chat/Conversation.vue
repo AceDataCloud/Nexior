@@ -86,6 +86,7 @@
             @skip-ask-user-question="onSkipAskUserQuestion"
             @respond-connector-consent="onRespondConnectorConsent"
             @respond-action-confirmation="onRespondActionConfirmation"
+            @retry-distribution="onRetryDistribution"
             @authorize-connector="onAuthorizeConnector"
             @stop-browser-session="onStopBrowserSession"
             @browser-recovery="onBrowserRecovery"
@@ -587,6 +588,37 @@ export default defineComponent({
       console.debug('start onGetApplication');
       await this.$store.dispatch('chat/getApplications');
       console.debug('end onGetApplication');
+    },
+    onRetryDistribution(channel: string, batch: unknown) {
+      if (
+        this.answering ||
+        this.question ||
+        !['xiaohongshu', 'douyin', 'weibo', 'wechat', 'x', 'facebook'].includes(channel) ||
+        typeof batch !== 'string' ||
+        !/^actconf_[a-f0-9-]{36}$/.test(batch)
+      )
+        return;
+      const token = this.credential?.token;
+      if (!token || !this.conversationId || this.references.length || this.isScheduledConversation) return;
+      const question = this.$t('chat.distribution.retry') + ' · ' + channel;
+      this.messages.push(
+        { content: question, role: ROLE_USER },
+        { content: '', role: ROLE_ASSISTANT, state: IChatMessageState.PENDING }
+      );
+      this.answering = true;
+      this.canceler = new AbortController();
+      this.onScrollDown();
+      this._streamAssistantTurn(
+        {
+          question,
+          id: this.conversationId,
+          model: this.model.name,
+          stateful: true,
+          metadata: { distribution_retry: { channel, batch } }
+        },
+        token,
+        this.conversationId
+      );
     },
     async onDraft(question: string) {
       this.question = question;

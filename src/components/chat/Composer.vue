@@ -78,6 +78,10 @@
               <file-text-icon class="menu-icon" :size="'1em' as any" aria-hidden="true" focusable="false" />
               <span>{{ $t('chat.composer.addFiles') }}</span>
             </el-dropdown-item>
+            <el-dropdown-item v-if="showOfficialTools" :disabled="answering" @click="onDistribute">
+              <connection-icon class="menu-icon" :size="'1em' as any" aria-hidden="true" focusable="false" />
+              <span>{{ $t('chat.distribution.title') }}</span>
+            </el-dropdown-item>
             <el-dropdown-item v-if="showOfficialTools" @click="onOpenSkills">
               <magic-icon class="menu-icon" :size="'1em' as any" aria-hidden="true" focusable="false" />
               <span>{{ $t('chat.composer.skills') }}</span>
@@ -431,6 +435,10 @@ export default defineComponent({
           (root?.querySelector('input[type="file"]') as HTMLInputElement | null);
         input?.click();
       });
+    },
+    onDistribute() {
+      this.questionValue = [this.questionValue, this.$t('chat.distribution.prompt')].filter(Boolean).join('\n');
+      this.$nextTick(() => (this.$refs.textarea as HTMLTextAreaElement | undefined)?.focus());
     },
     onOpenSkills() {
       openSkillsManager(this.$router);
