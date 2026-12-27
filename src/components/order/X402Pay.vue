@@ -220,12 +220,17 @@ import {
 } from 'element-plus';
 
 import SolanaWalletPickerDialog from '@/components/common/SolanaWalletPickerDialog.vue';
-import { IOrder } from '@/models';
+import { IOrder, OrderState } from '@/models/order';
 import { httpClient, orderOperator } from '@/operators';
 import { buildEVMPaymentSignatureHeader } from '@/operators/x402';
 import { trackWalletConnected, trackX402OrderPaymentStage } from '@/plugins/telemetry';
 import { isMobile } from '@/utils';
-import { evmWalletRailForNetwork, getEvmPaymentNetwork, type EvmWalletRail } from '@/utils/x402/networks';
+import {
+  evmWalletRailForNetwork,
+  getEvmPaymentNetwork,
+  paymentNetworkForRail,
+  type EvmWalletRail
+} from '@/utils/x402/networks';
 import { canFundSolanaUsdc } from '@/utils/x402/solanaFunding';
 import { buildSolanaX402Header, executeSolanaPayment, SolanaPaymentRequirements } from '@/utils/x402/solana';
 import { discoverEvmWallets, type EvmWalletInfo } from '@/utils/x402/evmWallet';
@@ -347,7 +352,10 @@ export default defineComponent({
       return Boolean(
         (import.meta.env.VITE_SURFACE ?? 'web') === 'web' &&
         this.visible &&
-        this.isSolanaNetwork &&
+        this.modelValue?.id &&
+        this.modelValue.state === OrderState.PENDING &&
+        (this.selectedNetworkResolved === 'solana' ||
+          this.selectedNetworkResolved === paymentNetworkForRail('solana').toLowerCase()) &&
         this.solanaConnected &&
         this.solanaAddress &&
         !this.requirementsLoading &&

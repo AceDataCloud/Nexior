@@ -11,6 +11,9 @@ export function canFundSolanaUsdc(provider: string | undefined, requirement?: Re
     if (!extra || typeof extra !== 'object' || Array.isArray(extra)) return false;
     if ('decimals' in extra && extra.decimals !== 6) return false;
   }
-  const amount = requirement.maxAmountRequired ?? requirement.max_amount_required;
-  return typeof amount === 'string' && /^[1-9]\d*$/.test(amount);
+  const { maxAmountRequired, max_amount_required: legacy } = requirement;
+  if (maxAmountRequired !== undefined && legacy !== undefined && maxAmountRequired !== legacy) return false;
+  const amount = maxAmountRequired ?? legacy;
+  // SPL TransferChecked encodes the token amount in an unsigned 64-bit field.
+  return typeof amount === 'string' && /^[1-9]\d{0,19}$/.test(amount) && BigInt(amount) <= 0xffffffffffffffffn;
 }

@@ -20,6 +20,17 @@ describe('Solana checkout funding', () => {
     expect(canFundSolanaUsdc('bitpont', { ...legacy, amount: '1' })).toBe(false);
   });
 
+  it('requires an unambiguous amount that fits the transfer instruction', () => {
+    const max = '18446744073709551615';
+    expect(canFundSolanaUsdc('bitpont', { ...requirement, maxAmountRequired: max })).toBe(true);
+    for (const amount of ['18446744073709551616', '1'.repeat(100)]) {
+      expect(canFundSolanaUsdc('bitpont', { ...requirement, maxAmountRequired: amount })).toBe(false);
+    }
+    const aliases = { ...requirement, max_amount_required: requirement.maxAmountRequired };
+    expect(canFundSolanaUsdc('bitpont', aliases)).toBe(true);
+    expect(canFundSolanaUsdc('bitpont', { ...aliases, max_amount_required: '1' })).toBe(false);
+  });
+
   it('rejects lookalike tokens, test networks and malformed challenges', () => {
     for (const change of [
       { network: 'solana:devnet' },
