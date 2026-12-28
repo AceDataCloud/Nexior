@@ -53,3 +53,19 @@ it.each(['happywan-prime', 'wan3.0-video-prime'])('preserves %s with typed media
   expect(request.media?.[0].type).toBe('first_frame');
   expect(request.output_format).toBe(model === 'happywan-prime' ? 'mov' : undefined);
 });
+
+it.each(['wan2.7-i2v', 'wan2.7-r2v', 'wan2.7-videoedit', 'wan2.6-r2v-flash'])('builds typed media for %s', (model) => {
+  const role = model === 'wan2.7-videoedit' ? 'video' : model === 'wan2.7-i2v' ? 'first_frame' : 'reference_video';
+  const request = buildWanRequest({
+    model,
+    resolution: '720p',
+    action: 'text2video',
+    ratio: 'adaptive',
+    audio: false,
+    media_text: role + '=https://media.test/a'
+  });
+  expect(request.resolution).toBe('720P');
+  expect(request.action).toBeUndefined();
+  expect(request.media).toEqual([{ type: role, url: 'https://media.test/a' }]);
+  expect(request.audio).toBe(model === 'wan2.6-r2v-flash' ? false : undefined);
+});

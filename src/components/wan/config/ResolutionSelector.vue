@@ -11,6 +11,7 @@
 
 <script lang="ts">
 import { defineComponent } from 'vue';
+import { isWan27OrFlash } from '@/constants/wan';
 import { ElSelect, ElOption } from 'element-plus';
 
 const DEFAULT_RESOLUTION = '720p';
@@ -36,7 +37,7 @@ export default defineComponent({
           value: '1080p',
           label: this.$t('wan.name.resolution1080p')
         }
-      ];
+      ].filter((option) => option.value !== '480p' || !isWan27OrFlash(this.$store.state.wan?.config?.model));
     },
     value: {
       get() {

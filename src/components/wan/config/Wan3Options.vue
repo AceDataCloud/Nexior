@@ -1,6 +1,6 @@
 <template>
   <div class="space-y-4">
-    <div class="field">
+    <div v-if="model !== 'wan2.7-i2v'" class="field">
       <span class="label">{{ $t('wan.name.ratio') }}</span
       ><el-select v-model="ratio" :disabled="fixedRatio"
         ><el-option v-for="x in ratios" :key="x" :label="x" :value="x"
@@ -10,8 +10,8 @@
       <span class="label">{{ $t('wan.name.duration') }}</span
       ><el-input-number
         v-model="duration"
-        :min="-1"
-        :max="happyWan ? 45 : 30"
+        :min="modern ? (model === 'wan2.7-videoedit' ? 0 : 2) : -1"
+        :max="maximumDuration"
         :disabled="mode === 'edit' && happyWan"
       />
     </div>
@@ -30,23 +30,41 @@
       </div>
       <el-checkbox v-model="lastFrame">{{ $t('seedance.name.returnLastFrame') }}</el-checkbox>
     </template>
-    <el-checkbox v-model="audio">{{ $t('wan.name.audio') }}</el-checkbox>
+    <el-checkbox v-if="!modern || model === 'wan2.6-r2v-flash'" v-model="audio">{{ $t('wan.name.audio') }}</el-checkbox>
   </div>
 </template>
 <script lang="ts">
 import { defineComponent } from 'vue';
-import { isHappyWan } from '@/constants/wan';
+import { isHappyWan, isWan27OrFlash } from '@/constants/wan';
 import { ElSelect, ElOption, ElInputNumber, ElCheckbox } from 'element-plus';
 export default defineComponent({
   name: 'Wan3Options',
   components: { ElSelect, ElOption, ElInputNumber, ElCheckbox },
   data: () => ({ modes: ['auto', 'reference', 'edit', 'extend'] }),
   computed: {
+    model(): string {
+      return this.$store.state.wan?.config?.model || '';
+    },
+    modern(): boolean {
+      return isWan27OrFlash(this.model);
+    },
+    maximumDuration(): number {
+      if (!this.modern) return this.happyWan ? 45 : 30;
+      const hasVideo = this.$store.state.wan?.config?.media_text
+        ?.split('\n')
+        .some((line: string) => line.trim().startsWith('reference_video='));
+      return this.model === 'wan2.7-videoedit' ||
+        this.model === 'wan2.6-r2v-flash' ||
+        (this.model === 'wan2.7-r2v' && hasVideo)
+        ? 10
+        : 15;
+    },
     happyWan(): boolean {
       return isHappyWan(this.$store.state.wan?.config?.model);
     },
     ratios(): string[] {
       const ratios = ['adaptive', '16:9', '4:3', '1:1', '3:4', '9:16'];
+      if (this.modern) return ratios.filter((ratio) => ratio !== 'adaptive');
       return this.happyWan ? [...ratios, '21:9'] : ratios;
     },
     mode: {
@@ -77,10 +95,12 @@ export default defineComponent({
       }
     },
     ratio: {
-      get(): string {
-        return this.fixedRatio ? 'adaptive' : this.$store.state.wan?.config?.ratio || 'adaptive';
+      get(): string | undefined {
+        return this.fixedRatio
+          ? 'adaptive'
+          : this.$store.state.wan?.config?.ratio || (this.modern ? undefined : 'adaptive');
       },
-      set(ratio: string) {
+      set(ratio: string | undefined) {
         this.set({ ratio });
       }
     },
@@ -91,12 +111,12 @@ export default defineComponent({
           : (this.$store.state.wan?.config?.duration ?? (this.happyWan ? -1 : 5));
       },
       set(duration: number) {
-        this.set({ duration: duration < 2 ? -1 : duration });
+        this.set({ duration: this.modern ? (duration === 1 ? 2 : duration) : duration < 2 ? -1 : duration });
       }
     },
     audio: {
       get(): boolean {
-        return this.$store.state.wan?.config?.audio !== false;
+        return this.$store.state.wan?.config?.audio ?? !this.modern;
       },
       set(audio: boolean) {
         this.set({ audio });
