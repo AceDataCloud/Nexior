@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { enableAutoUnmount, mount } from '@vue/test-utils';
+import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
 import { afterEach, expect, it, vi } from 'vitest';
 import { OrderState } from '@/models/order';
 import X402Pay from './X402Pay.vue';
@@ -75,11 +75,38 @@ it('withdraws funding when the order disappears or requirements are refreshing',
   expect(dialog.find('details').exists()).toBe(false);
 });
 
+it.each(['before', 'after'])('hides previous funding when orders change %s a lookup resolves', async (when) => {
+  vi.stubEnv('VITE_SURFACE', 'web');
+  vi.stubEnv('VITE_X402_USDC_FUNDING', 'bitpont');
+  const dialog = checkout();
+  let finish!: (value: typeof request) => void;
+  const lookup = new Promise<typeof request>((resolve) => {
+    finish = resolve;
+  });
+  const fetch = vi.spyOn(dialog.vm, 'getFreshRequirements').mockReturnValue(lookup);
+  await dialog.setProps({ session: undefined });
+  await dialog.setData({ selectedNetwork: 'solana' });
+  expect(fetch).toHaveBeenCalledOnce();
+  const changeOrder = () => dialog.setProps({ modelValue: { id: 'next-order', state: OrderState.PENDING } });
+  if (when === 'before') await changeOrder();
+  finish(request);
+  await flushPromises();
+  if (when === 'after') {
+    expect(dialog.find('details').exists()).toBe(true);
+    await changeOrder();
+  }
+  expect(dialog.find('details').exists()).toBe(false);
+});
+
 it('hides funding when polling updates the order despite cached requirements', async () => {
   vi.stubEnv('VITE_SURFACE', 'web');
   vi.stubEnv('VITE_X402_USDC_FUNDING', 'bitpont');
   const dialog = checkout();
-  await dialog.setData({ selectedNetwork: 'solana', runtimeRequirementsByNetwork: { solana: request } });
+  await dialog.setData({
+    selectedNetwork: 'solana',
+    runtimeRequirementsByNetwork: { solana: request },
+    fundingOrderByNetwork: { solana: 'private-order' }
+  });
   expect(dialog.find('details').exists()).toBe(true);
   for (const state of [
     OrderState.PAID,
@@ -99,13 +126,15 @@ it('ignores a mainnet requirement cached under a different network', async () =>
   const dialog = checkout();
   await dialog.setData({
     selectedNetwork: 'solana:devnet',
-    runtimeRequirementsByNetwork: { 'solana:devnet': request }
+    runtimeRequirementsByNetwork: { 'solana:devnet': request },
+    fundingOrderByNetwork: { 'solana:devnet': 'private-order' }
   });
   expect(dialog.find('details').exists()).toBe(false);
   const mainnet = 'solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp';
   await dialog.setData({
     selectedNetwork: mainnet,
-    runtimeRequirementsByNetwork: { [mainnet.toLowerCase()]: request }
+    runtimeRequirementsByNetwork: { [mainnet.toLowerCase()]: request },
+    fundingOrderByNetwork: { [mainnet.toLowerCase()]: 'private-order' }
   });
   expect(dialog.find('details').exists()).toBe(true);
 });

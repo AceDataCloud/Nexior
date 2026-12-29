@@ -253,6 +253,7 @@ interface IData {
   evmAddress?: string;
   requirementsLoading: boolean;
   runtimeRequirementsByNetwork: Record<string, Record<string, any> | undefined>;
+  fundingOrderByNetwork: Record<string, string | undefined>;
   requirementsAttemptedByNetwork: Record<string, boolean>;
   paymentError?: X402ErrorPresentation;
 }
@@ -291,6 +292,7 @@ export default defineComponent({
       evmAddress: undefined,
       requirementsLoading: false,
       runtimeRequirementsByNetwork: {},
+      fundingOrderByNetwork: {},
       requirementsAttemptedByNetwork: {},
       paymentError: undefined
     };
@@ -349,13 +351,14 @@ export default defineComponent({
       return this.formatNetworkLabel(this.expectedNetwork);
     },
     showSolanaFunding(): boolean {
+      const network = this.selectedNetworkResolved || '';
       return Boolean(
         (import.meta.env.VITE_SURFACE ?? 'web') === 'web' &&
         this.visible &&
         this.modelValue?.id &&
         this.modelValue.state === OrderState.PENDING &&
-        (this.selectedNetworkResolved === 'solana' ||
-          this.selectedNetworkResolved === paymentNetworkForRail('solana').toLowerCase()) &&
+        (network === 'solana' || network === paymentNetworkForRail('solana').toLowerCase()) &&
+        (!this.runtimeRequirementsByNetwork[network] || this.fundingOrderByNetwork[network] === this.modelValue.id) &&
         this.solanaConnected &&
         this.solanaAddress &&
         !this.requirementsLoading &&
@@ -717,9 +720,12 @@ export default defineComponent({
 
       this.requirementsAttemptedByNetwork[network] = true;
       this.requirementsLoading = true;
+      // The dialog can switch orders while this lookup is in flight.
+      const orderId = this.modelValue?.id;
       try {
         const req = await this.getFreshRequirements();
         if (req) {
+          this.fundingOrderByNetwork[network] = orderId;
           this.runtimeRequirementsByNetwork[network] = req;
         }
       } finally {
