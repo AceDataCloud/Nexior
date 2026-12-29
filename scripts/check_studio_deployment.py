@@ -38,7 +38,11 @@ for manifest in ('studio-service.yaml', 'studio-proxy.yaml', 'legacy-hub-redirec
 assert release.index('studio-proxy.yaml') < release.index('studio-ingress.yaml')
 assert 'kubectl apply -f "$rendered"' in release
 assert 'rollout status' not in release and 'last-successful-revision' not in release
-assert workflow.index('preflight-release.sh') < workflow.index('Build and push bridge and final images') < workflow.index('Publish final image to Docker Hub') < workflow.index('bash deploy/run.sh')
+assert 'Build and push web image' in workflow
+assert '--push' in workflow and 'KUBE_CONFIG' not in workflow
+assert 'kubectl' not in workflow.lower() and 'preflight-release.sh' not in workflow
+assert 'deploy/run.sh' not in workflow and 'verify-cutover.sh' not in workflow
+assert "Publish final image to Docker Hub" in workflow
 ci = (ROOT / '.github/workflows/check-pr.yaml').read_text()
 assert 'test-compatible-images.sh studio-frontend' in ci
 prepare = (ROOT / 'deploy/prepare-previous-assets.sh').read_text()
