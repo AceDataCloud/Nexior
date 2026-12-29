@@ -23,9 +23,6 @@ permissions:
   contents: read
   packages: write
 
-env:
-  RELEASE_TAG: ${{ github.run_id }}-${{ github.run_attempt }}
-
 jobs:
   deploy:
     if: github.ref == 'refs/heads/main'
@@ -58,7 +55,11 @@ jobs:
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Build and push web image
-        run: docker buildx build --pull --tag "ghcr.io/acedatacloud/studio-frontend:${RELEASE_TAG}" --push .
+        run: |
+          BUILD_NUMBER="$(TZ=Asia/Shanghai date +%Y%m%d).$GITHUB_RUN_NUMBER"
+          if (( GITHUB_RUN_ATTEMPT > 1 )); then BUILD_NUMBER+="-$GITHUB_RUN_ATTEMPT"; fi
+          docker buildx build --pull --tag "ghcr.io/acedatacloud/studio-frontend:$BUILD_NUMBER" --push \
+            --provenance=mode=min --annotation "index:org.opencontainers.image.revision=$GITHUB_SHA" .
 
       - name: Publish final image to Docker Hub
         run: |
