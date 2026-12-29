@@ -17,6 +17,7 @@ afterEach(() => vi.unstubAllEnvs());
 const request = {
   network: 'solana',
   asset: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v',
+  payTo: '2'.repeat(44),
   maxAmountRequired: '123456'
 };
 
@@ -51,6 +52,19 @@ it('keeps funding separate from payment and sends no order or payer data', async
   expect(dialog.find('details').exists()).toBe(false);
   await dialog.setData({ paying: false, paymentError: { title: 'Review payment' } });
   expect(dialog.find('details').exists()).toBe(false);
+});
+
+it('withdraws the funding links when the session loses a usable recipient', async () => {
+  vi.stubEnv('VITE_SURFACE', 'web');
+  vi.stubEnv('VITE_X402_USDC_FUNDING', 'bitpont');
+  const dialog = checkout();
+  expect(dialog.findAll('details a')).toHaveLength(2);
+  await dialog.setProps({ session: { accepts: [{ ...request, payTo: undefined }] } });
+  expect(dialog.find('details').exists()).toBe(false);
+  await dialog.setProps({ session: { accepts: [{ ...request, pay_to: '3'.repeat(44) }] } });
+  expect(dialog.find('details').exists()).toBe(false);
+  await dialog.setProps({ session: { accepts: [{ ...request, payTo: undefined, pay_to: request.payTo }] } });
+  expect(dialog.findAll('details a')).toHaveLength(2);
 });
 
 it('stays hidden without opt-in, a connected wallet or a web deployment', () => {
