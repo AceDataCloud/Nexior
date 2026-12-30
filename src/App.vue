@@ -37,6 +37,7 @@ import { Browser } from '@capacitor/browser';
 import { ElMessage } from 'element-plus';
 import { isNative, isDesktop } from '@/utils/surface';
 import { desktopBridge } from '@/utils/desktop';
+import { isGrantReference, studioExchange } from '@/utils/executionGrant';
 import { currentSiteOrigin, ensureLoggedIn } from '@/utils';
 import { installUploadAuthGuard } from '@/utils/uploadAuthGuard';
 import { parseInviterFromDeepLink, writeInviterCookie } from '@/utils/attribution';
@@ -178,8 +179,9 @@ export default defineComponent({
       this.offCredentialWatch = this.$watch(
         () => this.$store.state.chat?.credential?.token as string | undefined,
         (token) => {
+          if (studioExchange() || isGrantReference(token)) return;
           if (token) void bridge?.scheduler?.setCredentials(token, currentSiteOrigin());
-          else void bridge?.scheduler?.clearCredentials();
+          else if (!this.$store.state.token?.access) void bridge?.scheduler?.clearCredentials();
         },
         { immediate: true }
       );

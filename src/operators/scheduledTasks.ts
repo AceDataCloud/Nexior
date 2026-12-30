@@ -1,3 +1,4 @@
+import { scheduledExecution } from '@/utils/executionGrant';
 import axios from 'axios';
 import { BASE_URL_API } from '@/constants';
 import { currentSiteOrigin } from '@/utils';
@@ -359,7 +360,7 @@ class ScheduledTasksOperator {
   async createTask(token: string, payload: ScheduledTaskPayload, force = false): Promise<IScheduledTask> {
     const { data } = await axios.post(
       BASE,
-      { action: 'create', ...payload, ...(force ? { force: true } : {}) },
+      { action: 'create', ...payload, ...(await scheduledExecution(token)), ...(force ? { force: true } : {}) },
       { headers: headers(token) }
     );
     return data;
@@ -481,7 +482,7 @@ class ScheduledTasksOperator {
   ): Promise<IScheduledTask> {
     const { data } = await axios.post(
       BASE,
-      { action: 'instantiate_template', ...payload },
+      { action: 'instantiate_template', ...payload, ...(await scheduledExecution(token)) },
       { headers: headers(token) }
     );
     return data;

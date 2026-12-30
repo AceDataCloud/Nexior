@@ -1,3 +1,4 @@
+import { installExecutionGrants } from './utils/installExecutionGrants';
 import { isAccountTransitioning } from '@/utils/auth/accountSessions';
 import { ViteSSG } from 'vite-ssg';
 import { Capacitor } from '@capacitor/core';
@@ -81,6 +82,7 @@ export const createApp = ViteSSG(App, { routes, base: import.meta.env.BASE_URL }
       ensureLoggedIn();
     }
   });
+  installExecutionGrants();
   installServiceRequestAuthGuard();
   syncFeaturesFromUrl();
   initializeChunkLoadErrorHandler();

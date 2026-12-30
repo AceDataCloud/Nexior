@@ -85,9 +85,7 @@ export default defineComponent({
     applications() {
       // Combine individual and global applications
       const individualApplications = this.appName ? (this.$store.state[this.appName]?.applications ?? []) : [];
-      console.debug('individualApplications', individualApplications);
       const globalApplications = this.$store.state.applications ?? [];
-      console.debug('globalApplications', globalApplications);
       return globalApplications.concat(individualApplications);
     },
     loading() {
@@ -179,7 +177,6 @@ export default defineComponent({
       if (!this.$store.state.token?.access) {
         return;
       }
-      console.debug('Fetching all individual and global applications for', this.appName);
       await Promise.allSettled([
         this.$store.dispatch('getApplications'),
         this.$store.dispatch(`${this.appName}/getApplications`)
@@ -187,7 +184,6 @@ export default defineComponent({
       if (runId !== this.initializeRunId) {
         return;
       }
-      console.debug('Fetched all applications', this.applications);
       // First-time users: silently create the global application. The welcome
       // toast only appears after creation and a refresh verifies that application.
       if (this.$store.state.applications?.length === 0) {
@@ -195,11 +191,8 @@ export default defineComponent({
       }
       // set the application if it exists
       const currentApplication = this.$store.state[this.appName]?.application;
-      console.debug('current application', currentApplication);
       const finalApplication = getFinalApplication(this.applications, currentApplication);
-      console.debug('final application', finalApplication);
       if (finalApplication) {
-        console.debug('set final application', finalApplication, finalApplication?.type);
         await this.$store.dispatch(`${this.appName}/setApplication`, finalApplication);
       }
       console.debug('finished initialization');

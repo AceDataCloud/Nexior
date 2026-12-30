@@ -1,3 +1,4 @@
+import { delegatedPoivelle } from '@/utils/executionGrant';
 import type { ActionContext } from 'vuex';
 import {
   Status,
@@ -419,7 +420,9 @@ export const dryRun = async (
 export const confirmDryRun = async ({ state, commit, rootState }: Context): Promise<IPoivelleRun | undefined> => {
   if (!state.currentProjectId || !state.dryRun) return;
   const project = state.projects.find((item) => item.id === state.currentProjectId);
-  const credential = project?.managed_execution ? undefined : await createExecutionCredential(rootState, state.dryRun);
+  const delegated = !project?.managed_execution && delegatedPoivelle();
+  const credential =
+    project?.managed_execution || delegated ? undefined : await createExecutionCredential(rootState, state.dryRun);
   let data;
   try {
     const response = await poivelleOperator.confirmAction(
@@ -429,7 +432,7 @@ export const confirmDryRun = async ({ state, commit, rootState }: Context): Prom
         revision_id: state.dryRun.revision_id,
         confirmation_nonce: state.dryRun.confirmation_nonce,
         idempotency_key: `confirm-${state.dryRun.id}`,
-        execution_credential: credential?.token
+        ...(delegated ? { execution_mode: 'delegated' } : { execution_credential: credential?.token })
       },
       { token: token(rootState) }
     );

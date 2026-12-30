@@ -1,0 +1,190 @@
+import type { IApplication, ICredential } from '@/models';
+
+export type GrantTarget = 'api' | 'x402' | 'ws';
+type Authority = { account: string; user: string; origin: string };
+type Grant = { id: string; credential_id: string; application_id: string; site_id: string; purpose: string };
+type Choices = { items: Grant[]; eligible_credential_ids: string[] };
+type Ticket = { access_token: string; token_type: string; expires_in: number };
+type Runtime = {
+  current: () => Authority | undefined;
+  feature: (name: string) => boolean;
+  request: <T>(path: string, account: string, body?: object) => Promise<T>;
+  choose: (app: IApplication, choices: string[]) => Promise<string>;
+  offlineConsent: () => Promise<void>;
+  failed: (status?: number) => void;
+};
+let runtime: Runtime | undefined;
+let serial = 0;
+const prefix = 'studio-ref:';
+const pending = new Map<string, Promise<string>>();
+const cache = new Map<string, { value: string; renewAt: number }>();
+const leases = new Map<string, { auth: Authority; grant: Grant }>();
+const selections = new WeakMap<object, number>();
+const currentLease = new WeakMap<object, string>();
+
+export function configureExecutionGrants(options: Runtime) {
+  resetExecutionGrants();
+  runtime = options;
+}
+
+export function resetExecutionGrants() {
+  leases.clear();
+  pending.clear();
+  cache.clear();
+}
+
+export function studioExchange() {
+  return !!runtime?.feature('api-token-exchange') && runtime.feature('studio-token-exchange');
+}
+
+export const isGrantReference = (value?: string) => !!value?.startsWith(prefix);
+
+function matches(auth: Authority) {
+  const current = runtime?.current();
+  return (
+    studioExchange() &&
+    current?.account === auth.account &&
+    current.user === auth.user &&
+    current.origin === auth.origin
+  );
+}
+
+function release(reference?: string) {
+  if (!reference) return;
+  leases.delete(reference);
+  for (const target of ['api', 'x402']) {
+    pending.delete(reference + target);
+    cache.delete(reference + target);
+  }
+}
+
+type Context = {
+  state: object;
+  rootState: { user?: { id?: string } };
+  commit: (mutation: string, value: unknown) => void;
+  dispatch: (action: string) => Promise<unknown>;
+};
+
+// Service operators historically accept a string. In exchange mode the store only
+// gets a local, non-bearer handle. Only a reviewed transport may dereference it.
+export async function setApplication({ state, rootState, commit, dispatch }: Context, app: IApplication) {
+  const run = ++serial;
+  selections.set(state, run);
+  release(currentLease.get(state));
+  commit('setApplication', app);
+  if (!app) {
+    commit('setCredential', undefined);
+    return;
+  }
+  if (!studioExchange()) {
+    const grantee = app.role === 'grantee';
+    const existing =
+      app.credentials?.find((c) => c?.host === window.location.origin) ??
+      (grantee ? app.credentials?.find((c) => c?.user_id === rootState?.user?.id) : undefined);
+    if (existing || grantee) commit('setCredential', existing);
+    else await dispatch('createCredential');
+    return;
+  }
+
+  commit('setCredential', undefined);
+  const auth = runtime?.current();
+  if (!runtime || !auth || !app.id) return;
+  const active = () => selections.get(state) === run && matches(auth);
+  const endpoint = '/applications/' + encodeURIComponent(app.id) + '/execution-grants/';
+  try {
+    const { items, eligible_credential_ids: eligible } = await runtime.request<Choices>(endpoint, auth.account);
+    if (!active()) return;
+    const ids = [...new Set([...items.map((g) => g.credential_id), ...eligible])];
+    if (!ids.length && app.role !== 'owner') throw new Error('No execution grant');
+    const id = ids.length > 1 ? await runtime.choose(app, ids) : ids[0];
+    if (!active() || (ids.length && !ids.includes(id))) return;
+    const grant =
+      items.find((g) => g.credential_id === id) ??
+      (await runtime.request<Grant>(endpoint, auth.account, id ? { credential_id: id } : {}));
+    if (!active()) return;
+    if (!grant.id || !grant.credential_id || grant.application_id !== app.id || (id && grant.credential_id !== id))
+      throw new Error('Execution grant mismatch');
+    const reference = prefix + run;
+    leases.set(reference, { grant, auth });
+    currentLease.set(state, reference);
+    const credential: ICredential = {
+      id: grant.credential_id,
+      user_id: auth.user,
+      application_id: app.id,
+      token: reference
+    };
+    commit('setCredential', credential);
+  } catch (error) {
+    if (active() && error !== 'cancel' && error !== 'close') runtime.failed((error as { status?: number })?.status);
+  }
+}
+
+export async function resolveServiceToken(
+  value: string,
+  target: GrantTarget = 'api',
+  ws?: { path: string; model: string }
+) {
+  if (!isGrantReference(value)) return value;
+  const lease = leases.get(value);
+  if (!runtime || !lease || !matches(lease.auth)) throw new Error('Execution grant no longer active');
+  const key = value + target;
+  const existing = cache.get(key);
+  if (target !== 'ws') {
+    if (existing && existing.renewAt > Date.now()) return existing.value;
+    const inFlight = pending.get(key);
+    if (inFlight) return inFlight;
+  }
+  const { grant, auth } = lease;
+  const active = () => leases.get(value) === lease && matches(auth);
+  const start = Date.now();
+  const exchange = runtime
+    .request<Ticket>('/credentials/' + encodeURIComponent(grant.credential_id) + '/exchange/', auth.account, {
+      grant_id: grant.id,
+      target,
+      ...(target === 'ws' ? ws : {})
+    })
+    .then((ticket) => {
+      const ttl = ticket.expires_in * 1000;
+      if (
+        !active() ||
+        ticket.token_type !== 'Bearer' ||
+        !ticket.access_token?.startsWith('ace-session-v1.') ||
+        !Number.isFinite(ttl) ||
+        start + ttl <= Date.now()
+      )
+        throw new Error('Execution grant unavailable');
+      if (target !== 'ws')
+        cache.set(key, {
+          value: ticket.access_token,
+          renewAt: start + ttl - Math.min(ttl / 3, 60000 + Math.random() * 10000)
+        });
+      return ticket.access_token;
+    })
+    .catch((error) => {
+      if (active()) {
+        const status = (error as { status?: number })?.status;
+        if (status === 403 || status === 404) release(value);
+        runtime?.failed(status);
+      }
+      throw new Error('Execution grant unavailable');
+    })
+    .finally(() => {
+      if (target !== 'ws') pending.delete(key);
+    });
+  if (target !== 'ws') pending.set(key, exchange);
+  return exchange;
+}
+
+export async function scheduledExecution(reference: string) {
+  if (!isGrantReference(reference)) return {};
+  if (!runtime?.feature('scheduled-execution-exchange')) {
+    runtime?.failed();
+    throw new Error('Scheduled execution is unavailable');
+  }
+  await runtime.offlineConsent();
+  return { execution_mode: 'delegated' };
+}
+
+export function delegatedPoivelle() {
+  return studioExchange() && runtime?.feature('poivelle-execution-exchange') === true;
+}

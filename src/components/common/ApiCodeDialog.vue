@@ -104,6 +104,7 @@
 
 <script lang="ts">
 import { withAppPreferences } from '@/utils/appNavigation';
+import { resolveServiceToken } from '@/utils/executionGrant';
 import { requireServiceToken } from '@/utils/requestAuth';
 import {
   CodeIcon,
@@ -222,7 +223,7 @@ export default defineComponent({
       return `${base}${p}`;
     },
     bearer(): string {
-      return this.token ? this.token : '<YOUR_API_KEY>';
+      return '<YOUR_API_KEY>';
     },
     rawHeaders(): IRenderHeader[] {
       const out: IRenderHeader[] = [
@@ -306,9 +307,10 @@ export default defineComponent({
       this.activeTab = 'response';
       try {
         const res = await fetch(this.url, {
+          redirect: 'error',
           method: (this.method || 'POST').toUpperCase(),
           headers: {
-            authorization: `Bearer ${requireServiceToken(this.token)}`,
+            authorization: `Bearer ${await resolveServiceToken(requireServiceToken(this.token))}`,
             'content-type': 'application/json'
           },
           body: JSON.stringify(this.body || {})

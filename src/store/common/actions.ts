@@ -1,3 +1,4 @@
+import { resetExecutionGrants, studioExchange } from '@/utils/executionGrant';
 import axios from 'axios';
 import {
   activateAccount,
@@ -49,7 +50,7 @@ export const resetToken = ({ commit }: ActionContext<IRootState, IRootState>) =>
   commit('resetToken');
 };
 
-export const setToken = async ({ state, commit }: ActionContext<IRootState, IRootState>, payload: IToken) => {
+export const setToken = async ({ state, commit, dispatch }: ActionContext<IRootState, IRootState>, payload: IToken) => {
   if (isAddingAccount() || (state.token?.access && state.token.access !== payload.access)) {
     const user = await validateAccountToken(payload);
     if (!isAddingAccount() && user.id === state.user?.id) {
@@ -63,6 +64,7 @@ export const setToken = async ({ state, commit }: ActionContext<IRootState, IRoo
     return true;
   }
   commit('setToken', payload);
+  await dispatch('fetchConfig');
 };
 
 export const setUser = ({ commit }: ActionContext<IRootState, IRootState>, payload: IUser) => {
@@ -112,13 +114,11 @@ export const getFingerprint = async ({ commit }: ActionContext<IRootState, IRoot
 };
 
 export const getToken = async ({ commit, dispatch }: ActionContext<IRootState, IRootState>, code: string) => {
-  console.debug('start to get token using code', code);
   try {
     if (!isAddingAccount()) commit('resetToken');
     const { data } = await ssoOperator.token({
       code
     });
-    console.debug('get token success', data);
     const token = {
       access: data.access_token,
       refresh: data.refresh_token,
@@ -129,7 +129,7 @@ export const getToken = async ({ commit, dispatch }: ActionContext<IRootState, I
       return;
     }
     commit('setToken', token);
-    console.debug('get token success', data);
+    await dispatch('fetchConfig');
     return token;
   } catch (error) {
     console.error('get token failed', error);
@@ -195,10 +195,12 @@ export const getSite = async ({ state, commit }: ActionContext<IRootState, IRoot
   }
 };
 
-export const fetchConfig = async ({ commit }: ActionContext<IRootState, IRootState>) => {
+export const fetchConfig = async ({ commit, state }: ActionContext<IRootState, IRootState>) => {
   console.debug('start to fetch config');
   try {
-    const { data } = await configOperator.get();
+    const access = state.token?.access;
+    const { data } = await configOperator.get(!!access);
+    if (state.token?.access !== access) return;
     commit('setConfig', data);
     return data;
   } catch (error) {
@@ -209,7 +211,6 @@ export const fetchConfig = async ({ commit }: ActionContext<IRootState, IRootSta
 };
 
 export const setApplications = async ({ commit }: any, payload: IApplication[]): Promise<void> => {
-  console.debug('set applications', payload);
   commit('setApplications', payload);
 };
 
@@ -217,7 +218,6 @@ export const getApplications = async ({
   commit,
   state
 }: ActionContext<IRootState, IRootState>): Promise<IApplication[] | undefined> => {
-  console.debug('start to get applications for global');
   state.status.getApplications = Status.Request;
   try {
     const { data: applications } = await applicationOperator.getAll({
@@ -234,7 +234,6 @@ export const getApplications = async ({
       // Apps I own + GLOBAL apps another user granted me access to.
       affiliation: ['owner', 'granted']
     });
-    console.debug('global applications from online', applications);
     state.status.getApplications = Status.Success;
     commit('setApplications', applications.items);
     return applications.items;
@@ -247,19 +246,15 @@ export const getApplications = async ({
 
 export const createCredential = async ({ commit, state }: any): Promise<ICredential | undefined> => {
   const application = state.application;
-  console.debug('prepare to create credential for application', application);
   if (!application) {
     console.error('Application not found');
     return undefined;
   }
-  console.debug('creating create credential for application', application);
   const { data: credential } = await credentialOperator.create({
     application_id: application?.id,
     host: window.location.origin
   });
-  console.debug('created credential success', credential);
   commit('setCredential', credential);
-  console.debug('end createCredential');
   return credential;
 };
 
@@ -374,8 +369,17 @@ export const login = async (
   }
 };
 
-export const logout = async ({ dispatch, commit }: ActionContext<IRootState, IRootState>) => {
+export const logout = async ({ dispatch, commit, state }: ActionContext<IRootState, IRootState>) => {
   cancelAddingAccount();
+  resetExecutionGrants();
+  if (studioExchange() && state.token?.access) {
+    await fetch(getBaseUrlAuth() + '/api/v1/auth/session/end/', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + state.token.access },
+      redirect: 'error',
+      signal: AbortSignal.timeout(5000)
+    }).catch(() => undefined);
+  }
   commit('forgetCurrentAccount');
   await dispatch('resetAll');
   if (isNative() || isDesktop() || isIframeLoginEnabled()) {

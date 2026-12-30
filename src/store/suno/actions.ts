@@ -1,3 +1,4 @@
+import { setApplication } from '@/utils/executionGrant';
 import { applicationOperator, sunoOperator, serviceOperator, credentialOperator } from '@/operators';
 import { ISunoState } from './models';
 import { ActionContext } from 'vuex';
@@ -19,37 +20,9 @@ export const resetAll = ({ commit }: ActionContext<ISunoState, IRootState>): voi
   commit('resetAll');
 };
 
-export const setApplication = async ({ commit, dispatch, rootState }: any, payload: IApplication): Promise<void> => {
-  console.debug('set application', payload);
-  commit('setApplication', payload);
-  if (!payload) {
-    console.debug('application is null, return');
-    return;
-  }
-  // Credential-as-Authorization: when the current user is a grantee on this
-  // application, never auto-create — just pick the credential that already
-  // belongs to them. Backend (PR #540) only returns the caller's own
-  // credentials for granted apps, so user_id-matching is sufficient.
-  const me = rootState?.user?.id;
-  const isGranted = payload?.role === 'grantee';
-  let credential = payload?.credentials?.find((credential) => credential?.host === window.location.origin);
-  if (!credential && isGranted) {
-    credential = payload?.credentials?.find((credential) => credential?.user_id === me);
-  }
-  if (credential) {
-    console.debug('credential exists, set credential', credential);
-    commit('setCredential', credential);
-  } else if (!isGranted) {
-    console.debug('credential not exists, start to create credential for application', payload);
-    await dispatch('createCredential');
-  } else {
-    console.warn('no credential available for granted application', payload);
-    commit('setCredential', undefined);
-  }
-};
+export { setApplication };
 
 export const setApplications = async ({ commit }: any, payload: IApplication[]): Promise<void> => {
-  console.debug('set applications', payload);
   commit('setApplications', payload);
 };
 
@@ -59,25 +32,20 @@ export const setService = async ({ commit }: any, payload: IService): Promise<vo
 };
 
 export const setCredential = async ({ commit }: any, payload: ICredential): Promise<void> => {
-  console.debug('set credential', payload);
   commit('setCredential', payload);
 };
 
 export const createCredential = async ({ commit, state }: any): Promise<ICredential | undefined> => {
   const application = state.application;
-  console.debug('prepare to create credential for application', application);
   if (!application) {
     console.error('Application not found');
     return undefined;
   }
-  console.debug('creating create credential for application', application);
   const { data: credential } = await credentialOperator.create({
     application_id: application?.id,
     host: window.location.origin
   });
-  console.debug('created credential success', credential);
   commit('setCredential', credential);
-  console.debug('end createCredential');
   return credential;
 };
 
@@ -101,10 +69,7 @@ export const getApplications = async ({
   commit,
   state
 }: ActionContext<ISunoState, IRootState>): Promise<IApplication[] | undefined> => {
-  console.debug('start to get applications for chat');
   state.status.getApplications = Status.Request;
-  const currentApplication = state.application;
-  console.debug('current application', currentApplication);
   try {
     const { data: applications } = await applicationOperator.getAll({
       user_id: 'me',
