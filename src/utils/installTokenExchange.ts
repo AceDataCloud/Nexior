@@ -1,5 +1,4 @@
-import { h } from 'vue';
-import { ElMessage, ElMessageBox } from 'element-plus';
+import { ElMessage } from 'element-plus';
 import store from '@/store';
 import { i18n } from '@/i18n';
 import { isAccountTransitioning } from './auth/accountSessions';
@@ -30,37 +29,12 @@ export function installTokenExchange() {
         signal: AbortSignal.timeout(20000)
       });
       if (!response.ok) throw Object.assign(new Error('Request failed'), { status: response.status });
-      return response.json();
-    },
-    async select(rows) {
-      let choice = '';
-      const title = String(i18n.global.t('application.field.apiKey'));
-      const options = rows.map((row) =>
-        h('option', { value: row.id }, [row.name, row.id?.slice(-8)].filter(Boolean).join(' · '))
-      );
-      await ElMessageBox({
-        title,
-        showCancelButton: true,
-        message: h(
-          'select',
-          {
-            'aria-label': title,
-            class: 'w-full bg-transparent',
-            onChange: (e: Event) => {
-              choice = (e.target as HTMLSelectElement).value;
-            }
-          },
-          [h('option', { value: '', disabled: true, selected: true }, title), ...options]
-        ),
-        beforeClose(action, _instance, done) {
-          if (action !== 'confirm' || choice) done();
-        }
-      });
-      return choice;
+      const data = await response.json();
+      return path === '/credentials/' ? { id: data.id } : data;
     },
     failed(status) {
       if (status === 401) requestReauthentication();
-      else ElMessage.error(String(i18n.global.t('chat.consent.installFailed')));
+      else ElMessage.error(String(i18n.global.t('chat.actions.tokenMissing')));
     }
   });
   store.watch(

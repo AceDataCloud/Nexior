@@ -1,4 +1,4 @@
-import { setApplication } from '@/utils/tokenExchange';
+import { setApplication as selectApplication } from '@/utils/tokenExchange';
 import { applicationOperator, credentialOperator, serviceOperator } from '@/operators';
 import { ActionContext } from 'vuex';
 import { IRootState } from '../common/models';
@@ -56,7 +56,8 @@ export const createCredential = async ({ commit, state }: any): Promise<ICredent
   }
 };
 
-export { setApplication };
+export const setApplication = (ctx: ActionContext<IRealtimeState, IRootState>, app: IApplication) =>
+  selectApplication(ctx, app, true);
 
 // Orchestrate provisioning: service -> applications -> selected app -> credential.
 export const init = async ({ dispatch, state, rootState }: any): Promise<ICredential | undefined> => {

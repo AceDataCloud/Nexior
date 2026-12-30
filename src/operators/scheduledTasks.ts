@@ -20,7 +20,6 @@ const BASE = `${BASE_URL_API}/aichat2/scheduled-tasks`;
 const RUN_REQUEST_TIMEOUT_MS = 20_000;
 
 export interface IScheduledTask {
-  exchange_only?: boolean;
   id: string;
   name: string;
   description?: string;
@@ -363,11 +362,6 @@ class ScheduledTasksOperator {
       { action: 'create', ...payload, ...(force ? { force: true } : {}) },
       { headers: headers(token) }
     );
-    return data;
-  }
-
-  async migrateTask(token: string, id: string): Promise<IScheduledTask> {
-    const { data } = await axios.post(BASE, { action: 'update', id, exchange_only: true }, { headers: headers(token) });
     return data;
   }
 

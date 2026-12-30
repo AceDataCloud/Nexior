@@ -24,18 +24,14 @@ export class UnauthorizedError extends Error {
 async function post<T>(url: string, body: unknown, siteOrigin?: string, timeoutMs = 30_000): Promise<T> {
   const token = getToken();
   if (!token) throw new UnauthorizedError();
-  const session = token.split('.').length === 3;
-  if (session && API_BASE !== 'https://api.acedata.cloud') throw new UnauthorizedError();
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const res = await fetch(url, {
       method: 'POST',
-      redirect: 'error',
       headers: {
         Authorization: `Bearer ${token}`,
-        ...(session ? { Origin: 'app://bundle' } : {}),
         'Content-Type': 'application/json',
         ...(siteOrigin ? { 'x-site-origin': siteOrigin } : {})
       },

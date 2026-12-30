@@ -285,7 +285,6 @@ class PoivelleOperator {
       revision_id: string;
       confirmation_nonce: string;
       idempotency_key: string;
-      exchange_only?: boolean;
       execution_credential?: string;
     },
     options: IPoivelleRequestOptions

@@ -39,8 +39,7 @@ describe('x402 continuous payment contract', () => {
     const chat = source('operators/chat.ts');
     expect(chat).toContain("scenarioPaymentState('chat').mode === 'wallet'");
     expect(chat).toContain('continuous ? BASE_URL_X402 : BASE_URL_API');
-    expect(chat).toContain("resolveServiceToken(requireServiceToken(options.token), continuous ? 'x402' : 'api')");
-    expect(chat).toContain('continuousPaymentHeaders(token)');
+    expect(chat).toContain('continuousPaymentHeaders(options.token)');
     expect(chat).toContain('payment_authorization_required');
     expect(chat).toContain("Accept: 'text/event-stream'");
   });

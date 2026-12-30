@@ -1,4 +1,3 @@
-import { resolveServiceToken } from './tokenExchange';
 import { REALTIME_DEFAULT_VOICE, REALTIME_SAMPLE_RATE, WS_URL_REALTIME } from '@/constants';
 import { requireServiceToken } from './requestAuth';
 
@@ -106,12 +105,7 @@ export class RealtimeClient {
 
     stage = 'connection';
     console.debug('[voice] Connecting');
-    const ticket = await resolveServiceToken(requireServiceToken(this.token), 'ws', {
-      path: new URL(WS_URL_REALTIME).pathname,
-      model: this.model
-    });
-    if (this.disposed) return;
-    this.ws = new WebSocket(WS_URL_REALTIME, ['live', `acedata-token.${ticket}`]);
+    this.ws = new WebSocket(WS_URL_REALTIME, ['live', `acedata-token.${requireServiceToken(this.token)}`]);
     this.ws.onopen = () => {
       if (this.disposed) {
         this.ws?.close();

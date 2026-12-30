@@ -1,21 +1,21 @@
+import axios from 'axios';
+import { installServiceRequestAuthGuard } from './requestAuth';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import {
   configureTokenExchange,
   isCredentialRef,
   resetTokenExchange,
-  restoreSchedulerReference,
+  existingKey,
   resolveServiceToken,
-  schedulerSession,
   setApplication
 } from './tokenExchange';
 import { cleanCredentialStorage } from './credentialStorage';
-import type { IApplication } from '@/models';
+import type { IApplication, ICredentialType } from '@/models';
 
 const post = vi.fn(),
-  select = vi.fn(),
   failed = vi.fn();
 const origin = 'https://studio.example';
-const row = { id: 'credential', host: origin, user_id: 'holder', exchange_eligible: true };
+const row = { id: 'credential', host: origin, user_id: 'holder', type: 'Token' as ICredentialType };
 const app: IApplication = { id: 'app', user_id: 'holder', role: 'owner', credentials: [row] };
 const ticket = {
   access_token: 'eyJ0eXAiOiJhdCtqd3QifQ.e30.c2ln',
@@ -25,7 +25,17 @@ const ticket = {
 };
 let enabled = true;
 let account = 'account';
-const context = () => ({ state: {}, rootState: { user: { id: 'holder' } }, commit: vi.fn(), dispatch: vi.fn() });
+const context = () => {
+  const state: { application?: IApplication } = {};
+  return {
+    state,
+    rootState: { user: { id: 'holder' } },
+    commit: vi.fn((name: string, value: any) => {
+      if (name === 'setApplication') state.application = value;
+    }),
+    dispatch: vi.fn()
+  };
+};
 async function reference(ctx = context(), application = app) {
   await setApplication(ctx, application);
   return ctx.commit.mock.calls.at(-1)?.[1]?.token;
@@ -40,7 +50,7 @@ beforeEach(() => {
     enabled: () => enabled,
     current: () => ({ origin, account, user: 'holder' }),
     post,
-    select,
+
     failed
   });
   post.mockResolvedValue(ticket);
@@ -58,12 +68,14 @@ it('retains legacy owner creation and grantee behavior with exchange disabled', 
   expect(await reference(ctx, { ...app, role: 'grantee', credentials: [legacy] })).toBe('saved');
   expect(post).not.toHaveBeenCalled();
 });
-it('selects matching site before general keys and excludes unapproved or foreign rows', async () => {
-  const ctx = context();
-  const ref = await reference(ctx, {
+it('selects matching site before general keys and excludes delegated, managed and foreign rows', async () => {
+  const ref = await reference(context(), {
     ...app,
     credentials: [
-      { ...row, id: 'not-eligible', exchange_eligible: false },
+      { ...row, id: 'managed', metadata: { purpose: 'poivelle_execution' } },
+      { ...row, id: 'oauth', metadata: { oauth_delegation: {} } },
+      { ...row, id: 'mcp', tags: ['mcp'] },
+      { ...row, id: 'expired', expired_at: '2000-01-01T00:00:00Z' },
       { ...row, id: 'general', host: '' },
       { ...row, id: 'other', user_id: 'other' },
       { ...row, id: 'different', host: 'https://other.example' },
@@ -73,52 +85,70 @@ it('selects matching site before general keys and excludes unapproved or foreign
   expect(isCredentialRef(ref)).toBe(true);
   await resolveServiceToken(ref);
   expect(post).toHaveBeenCalledExactlyOnceWith('/auth/exchange/', 'account', { credential_id: 'credential' });
-  expect(select).not.toHaveBeenCalled();
 });
-it('asks when more than one eligible ID exists and never creates a replacement for a denied request', async () => {
-  select.mockResolvedValue('other');
-  const ref = await reference(context(), { ...app, credentials: [row, { ...row, id: 'other' }] });
+it('honours a granted hostless ID and never creates a replacement after an exchange denial', async () => {
+  const ref = await reference(context(), {
+    ...app,
+    role: 'grantee',
+    user_id: 'owner',
+    credentials: [{ ...row, host: '', token: 'old' }]
+  });
   post.mockRejectedValueOnce({ status: 403 });
   await expect(resolveServiceToken(ref)).rejects.toThrow();
-  expect(select).toHaveBeenCalledOnce();
-  expect(post).toHaveBeenCalledExactlyOnceWith('/auth/exchange/', 'account', { credential_id: 'other' });
+  expect(post).toHaveBeenCalledExactlyOnceWith('/auth/exchange/', 'account', { credential_id: 'credential' });
 });
-it('only owners without a usable selection may provision a keyless reference', async () => {
+it('copies only the ID from an ordinary first-use creation and coalesces concurrent requests', async () => {
   await reference(context(), { ...app, role: 'grantee', credentials: [] });
-  await reference(context(), { ...app, credentials: [{ ...row, exchange_eligible: false }] });
+  await reference(context(), { ...app, credentials: [{ ...row, expired_at: '2000-01-01T00:00:00Z' }] });
+  await setApplication(context(), { ...app, credentials: [] }, true);
   expect(post).not.toHaveBeenCalled();
-  post.mockResolvedValueOnce(row);
-  const ref = await reference(context(), { ...app, credentials: [] });
+  post.mockResolvedValueOnce({ id: 'first', token: 'do-not-use' });
+  const ctx = context();
+  const [ref] = await Promise.all([
+    reference(ctx, { ...app, credentials: [] }),
+    reference(context(), { ...app, credentials: [] })
+  ]);
   expect(isCredentialRef(ref)).toBe(true);
-  expect(post).toHaveBeenCalledExactlyOnceWith('/credentials/', 'account', {
-    application_id: 'app',
-    host: origin,
-    exchange_only: true
-  });
+  expect(existingKey(ref)).toBeUndefined();
+  expect(JSON.stringify(ctx.commit.mock.calls)).not.toContain('do-not-use');
+  expect(post).toHaveBeenCalledExactlyOnceWith('/credentials/', 'account', { application_id: 'app', host: origin });
+  await resolveServiceToken(ref);
+  expect(post).toHaveBeenLastCalledWith('/auth/exchange/', 'account', { credential_id: 'first' });
 });
-it('coalesces concurrent calls, renews before expiry and isolates x402 and one-use WS tickets', async () => {
+it('coalesces concurrent calls and renews before expiry', async () => {
   const ref = await reference();
   await Promise.all([resolveServiceToken(ref), resolveServiceToken(ref)]);
   expect(post).toHaveBeenCalledOnce();
-  const session = await schedulerSession(ref);
-  expect(session.token).toBe(ticket.access_token);
   vi.advanceTimersByTime(46000);
   await resolveServiceToken(ref);
-  post.mockResolvedValueOnce({ ...ticket, scope: 'x402.identity' });
-  await resolveServiceToken(ref, 'x402');
-  post.mockResolvedValue({ ...ticket, scope: 'realtime.connect' });
-  const ws = { model: 'gpt-live-1', path: '/aichat2/live' };
-  await resolveServiceToken(ref, 'ws', ws);
-  await resolveServiceToken(ref, 'ws', ws);
-  const body = { credential_id: 'credential' };
-  const socket = { ...body, ...ws, audience: 'https://realtime.acedata.cloud/' };
-  expect(post.mock.calls.map((c) => c[2])).toEqual([
-    body,
-    body,
-    { ...body, audience: 'https://x402.acedata.cloud/' },
-    socket,
-    socket
-  ]);
+  expect(post).toHaveBeenCalledTimes(2);
+  expect(await resolveServiceToken('manual')).toBe('manual');
+});
+it('keeps scheduled work and wallet calls on existing keys, and scrubs HTTP headers', async () => {
+  const client = axios.create();
+  installServiceRequestAuthGuard(client);
+  const send = vi.fn();
+  client.defaults.adapter = async (config) => {
+    send(config.headers.get('authorization'));
+    return { data: {}, status: 200, statusText: 'OK', headers: {}, config };
+  };
+  const api = 'https://api.acedata.cloud';
+  const wallet = 'https://x402.acedata.cloud';
+  const request = (token: string, url: string) =>
+    client.post(url, {}, { headers: { authorization: 'Bearer ' + token } });
+  const ref = await reference(context(), { ...app, credentials: [{ ...row, token: 'old' }] });
+  expect(existingKey(ref)).toBe('old');
+  await request(ref, api + '/aichat2/scheduled-tasks');
+  await request(ref, wallet + '/suno/audios');
+  await expect(request(ref, 'https://other.example/api')).rejects.toThrow();
+  const hidden = await reference();
+  await expect(request(hidden, api + '/aichat2/scheduled-tasks')).rejects.toThrow();
+  await expect(request(hidden, wallet + '/suno/audios')).rejects.toThrow();
+  expect(post).not.toHaveBeenCalled();
+  const result = await request(hidden, api + '/suno/tasks');
+  expect(result.config.headers.get('authorization')).toBeUndefined();
+  expect(send.mock.calls.map(([h]) => h)).toEqual(['Bearer old', 'Bearer old', 'Bearer ' + ticket.access_token]);
+  expect(post).toHaveBeenCalledOnce();
 });
 it('discards late exchange and cached results after account and application changes', async () => {
   const ctx = context();
@@ -143,20 +173,6 @@ it.each([
   post.mockResolvedValue({ ...ticket, ...invalid });
   await expect(resolveServiceToken(await reference())).rejects.toThrow();
   expect(post).toHaveBeenCalledOnce();
-});
-it('resumes only the signed-in desktop account and exchanges the saved ID again', async () => {
-  expect(restoreSchedulerReference('old', 'holder')).toBeUndefined();
-  configureTokenExchange({
-    enabled: () => true,
-    current: () => ({ account, user: 'holder', origin: 'app://bundle' }),
-    select,
-    failed,
-    post
-  });
-  expect(restoreSchedulerReference('old', 'other')).toBeUndefined();
-  const ref = restoreSchedulerReference('old', 'holder');
-  expect((await schedulerSession(ref!)).token).toBe(ticket.access_token);
-  expect(post).toHaveBeenCalledExactlyOnceWith('/auth/exchange/', 'account', { credential_id: 'old' });
 });
 it('drops service secrets on reload and preserves unrelated account state', () => {
   const saved = {

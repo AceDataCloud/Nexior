@@ -195,16 +195,14 @@ export const getSite = async ({ state, commit }: ActionContext<IRootState, IRoot
 };
 
 export const fetchConfig = async ({ commit, state }: ActionContext<IRootState, IRootState>) => {
-  console.debug('start to fetch config');
+  const access = state.token?.access;
   try {
-    const access = state.token?.access;
     const { data } = await configOperator.get(!!access);
     if (state.token?.access !== access) return;
     commit('setConfig', data);
     return data;
-  } catch (error) {
-    console.error('fetch config failed', error);
-    commit('setConfig', undefined);
+  } catch {
+    if (state.token?.access === access) commit('setConfig', undefined);
     return undefined;
   }
 };

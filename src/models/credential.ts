@@ -14,7 +14,6 @@ export interface ICredential {
   used_amount?: number;
   expired_at?: string;
   token?: string;
-  exchange_eligible?: boolean;
   tags?: string[];
   username?: string;
   password?: string;

@@ -112,9 +112,6 @@
               {{ nextRunLabel(selectedTask) }}
             </div>
             <div class="detail-section-label">{{ $t('chat.scheduledTasks.form.prompt') }}</div>
-            <el-button v-if="offerMigration" size="small" :loading="saving" @click="migrateTask(selectedTask)">
-              {{ $t('chat.consent.authorize') }}
-            </el-button>
             <div class="detail-prompt">{{ selectedTask.template.question }}</div>
           </el-card>
 
@@ -916,7 +913,6 @@ import type {
 } from '@/operators/scheduledTasks';
 import { findSavedChatModel, CHAT_MODEL_GROUPS, CHAT_MODEL_NAME_GPT_5_6_SOL } from '@/constants';
 import { getSurface, isDesktop } from '@/utils/surface';
-import { isCredentialRef } from '@/utils/tokenExchange';
 import { desktopBridge, localExec, type LocalToolSpec } from '@/utils/desktop';
 import type { IChatModel, IChatModelGroup, ISite } from '@/models';
 import { resolveModelDisplayName, selectableChatModels } from '@/utils/modelPresentation';
@@ -1112,9 +1108,6 @@ export default defineComponent({
      * Android could in principle but needs a scheduler we have not built. Both
      * are offered the cloud, which is what they use today.
      */
-    offerMigration(): boolean {
-      return isCredentialRef(this.token) && this.selectedTask?.exchange_only !== true;
-    },
     canRunLocally(): boolean {
       return isDesktop() && !!this.deviceIdentity;
     },
@@ -2075,24 +2068,6 @@ export default defineComponent({
           ? [...names, ...mcpNames].join(', ')
           : [...Array.from(selected), ...Array.from(selectedMcp)].join(', ')
       }) as string;
-    },
-    async migrateTask(task: IScheduledTask) {
-      if (!this.token || !this.offerMigration || this.saving) return;
-      const token = this.token;
-      this.saving = true;
-      try {
-        await ElMessageBox.confirm(this.$t('credential.message.offlineConsent') as string, task.name);
-        if (token !== this.token || task.id !== this.selectedTask?.id) return;
-        const updated = await scheduledTasksOperator.migrateTask(token, task.id);
-        const index = this.tasks.findIndex((item) => item.id === task.id);
-        if (index !== -1) this.tasks[index] = updated;
-        if (this.selectedTask?.id === task.id) this.selectedTask = updated;
-        ElMessage.success(this.$t('chat.scheduledTasks.saveSuccess') as string);
-      } catch (error) {
-        if (error !== 'cancel' && error !== 'close') ElMessage.error(this.$t('chat.consent.installFailed') as string);
-      } finally {
-        this.saving = false;
-      }
     },
     async toggleState(task: IScheduledTask, enabled: boolean) {
       if (this.togglingIds.includes(task.id)) return;

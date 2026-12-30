@@ -1,4 +1,4 @@
-import { isCredentialRef, resolveServiceToken } from './tokenExchange';
+import { existingKey, isCredentialRef, resolveServiceToken } from './tokenExchange';
 import axios, { type AxiosInstance, type InternalAxiosRequestConfig } from 'axios';
 import { BASE_URL_API, BASE_URL_X402 } from '@/constants';
 
@@ -77,7 +77,7 @@ const requestOrigin = (config: InternalAxiosRequestConfig): string | undefined =
 };
 
 export const installServiceRequestAuthGuard = (client: AxiosInstance = axios): (() => void) => {
-  const handles = new WeakMap<InternalAxiosRequestConfig, string>();
+  const handles = new WeakSet<InternalAxiosRequestConfig>();
   const interceptor = client.interceptors.request.use(async (config) => {
     const origin = requestOrigin(config);
     const token = bearerToken(config);
@@ -85,8 +85,9 @@ export const installServiceRequestAuthGuard = (client: AxiosInstance = axios): (
     if (api) requireServiceToken(token);
     if (token && isCredentialRef(token)) {
       if (!api && origin !== new URL(BASE_URL_X402).origin) throw new CredentialNotReadyError();
-      const bearer = await resolveServiceToken(token, api ? 'api' : 'x402');
-      handles.set(config, token);
+      const scheduled = /^\/aichat2\/scheduled-tasks\/?$/.test(new URL(config.url || '', config.baseURL).pathname);
+      const bearer = api && !scheduled ? await resolveServiceToken(token) : requireServiceToken(existingKey(token));
+      handles.add(config);
       config.headers.set('Authorization', 'Bearer ' + bearer);
     }
     return config;
