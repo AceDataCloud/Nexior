@@ -29,7 +29,7 @@ afterEach(() => fs.rmSync(state.folder, { force: true, recursive: true }));
 it('refuses short sessions or local handles and never stores a device proof without a keychain', () => {
   const token = 'ace-device-v1.device';
   const id = getDeviceId();
-  for (const invalid of [token, 'studio-ref:1', 'ace-session-v1.sample'])
+  for (const invalid of [token, 'studio-ref:1', 'eyJ0eXAiOiJhdCtqd3QifQ.e30.c2ln', 'eyJ0eXAiOiJKV1QifQ.e30.c2ln'])
     expect(() => setCredentials(invalid)).toThrow();
   expect(setDeviceToken(token, 'u', 'g', 'site')).toBe(false);
   expect(getToken()).toBeUndefined();

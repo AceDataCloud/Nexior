@@ -15,7 +15,7 @@ import { cleanGrantStorage } from './grantPersistence';
 
 const flags = new Set<string>();
 const grant = { id: 'grant', application_id: 'app', credential_id: 'cred', site_id: 'site', purpose: 'studio' };
-const response = { access_token: 'ace-session-v1.sample', token_type: 'Bearer', expires_in: 900 };
+const response = { access_token: 'eyJ0eXAiOiJhdCtqd3QifQ.e30.c2ln', token_type: 'Bearer', expires_in: 900 };
 const app: IApplication = { id: 'app', role: 'owner', credentials: [{ id: 'cred' }] };
 let account = 'account';
 const current = () => ({ account, user: 'holder', origin: window.location.origin });
@@ -103,14 +103,54 @@ describe('Studio execution grants', () => {
     await resolveServiceToken(ref);
     await resolveServiceToken(ref, 'x402');
     const ws = { model: 'gpt-live-1', path: '/aichat2/live' };
+    request.mockResolvedValue({ ...response, expires_in: 60 });
     await resolveServiceToken(ref, 'ws', ws);
     await resolveServiceToken(ref, 'ws', ws);
-    expect(request.mock.calls.slice(1).map((c) => c[2].target)).toEqual(['api', 'api', 'x402', 'ws', 'ws']);
-    expect(request).toHaveBeenLastCalledWith('/credentials/cred/exchange/', 'account', {
-      grant_id: 'grant',
-      target: 'ws',
+    expect(request.mock.calls.slice(1).map((c) => c[2].audience)).toEqual([
+      'https://api.acedata.cloud/',
+      'https://api.acedata.cloud/',
+      'https://x402.acedata.cloud/',
+      'https://realtime.acedata.cloud/',
+      'https://realtime.acedata.cloud/'
+    ]);
+    expect(request.mock.calls[1]).toEqual([
+      '/auth/exchange/',
+      'account',
+      { credential_id: 'cred', audience: 'https://api.acedata.cloud/' }
+    ]);
+    expect(request).toHaveBeenLastCalledWith('/auth/exchange/', 'account', {
+      credential_id: 'cred',
+      audience: 'https://realtime.acedata.cloud/',
       ...ws
     });
+  });
+  it.each([
+    { access_token: 'not-a-jwt' },
+    { access_token: 'eyJ0eXAiOiJKV1QifQ.e30.c2ln' },
+    { access_token: 'bad.e30.c2ln' },
+    { token_type: 'Other' },
+    { expires_in: '900' },
+    { expires_in: 86401 },
+    { expires_in: 0 }
+  ])('refuses malformed responses without issuing a new Key (%j)', async (invalid) => {
+    const ctx = context();
+    await setApplication(ctx, app);
+    request.mockResolvedValueOnce({ ...response, ...invalid });
+    await expect(resolveServiceToken(ctx.state.credential!.token!)).rejects.toThrow();
+    expect(request).toHaveBeenCalledTimes(2);
+    expect(ctx.dispatch).not.toHaveBeenCalled();
+  });
+
+  it('keeps one-day API sessions separate from shorter payment and WS lifetimes', async () => {
+    const ctx = context();
+    await setApplication(ctx, app);
+    const ref = ctx.state.credential!.token!;
+    request.mockResolvedValueOnce({ ...response, expires_in: 86400 });
+    await expect(resolveServiceToken(ref)).resolves.toBe(response.access_token);
+    request.mockResolvedValueOnce({ ...response, expires_in: 901 });
+    await expect(resolveServiceToken(ref, 'x402')).rejects.toThrow();
+    request.mockResolvedValueOnce({ ...response, expires_in: 61 });
+    await expect(resolveServiceToken(ref, 'ws', { model: 'gpt-live-1', path: '/aichat2/live' })).rejects.toThrow();
   });
   it('rejects stale responses after account or application changes', async () => {
     const ctx = context();

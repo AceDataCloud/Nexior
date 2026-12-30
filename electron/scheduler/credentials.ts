@@ -95,8 +95,7 @@ export function getSiteOrigin(): string | undefined {
 
 export function setCredentials(token: string, siteOrigin?: string, account?: string, credentialId?: string): void {
   const current = read();
-  if (token.startsWith('studio-ref:') || token.startsWith('ace-session-v1.') || token.startsWith('ace-device-v1.'))
-    throw new Error('Expected a legacy API key');
+  if (token.startsWith('studio-ref:') || token.includes('.')) throw new Error('Expected a legacy API key');
   write({
     ...current,
     account,
@@ -120,7 +119,7 @@ export function deviceBinding() {
 }
 
 export function setDeviceToken(token: string, account: string, grant: string, siteOrigin: string) {
-  if (!deviceAccessAvailable() || !token.startsWith('ace-device-v1.') || !account || !grant) return false;
+  if (!deviceAccessAvailable() || !/^ace-device-v1\.[a-zA-Z0-9_-]+$/.test(token) || !account || !grant) return false;
   const { device_id, device_name } = read();
   const cipher = safeStorage.encryptString(token).toString('base64');
   write({ device_id, device_name, token: cipher, encrypted: true, account, grant, site_origin: siteOrigin });

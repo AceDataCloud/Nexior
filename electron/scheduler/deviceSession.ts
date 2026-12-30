@@ -2,7 +2,26 @@ import { getDeviceId, getToken } from './credentials';
 
 // The scheduler is also present when the renderer is closed. It never receives
 // the user's login JWT. This endpoint is fixed, independent of task/model input.
-const endpoint = 'https://platform.acedata.cloud/api/v1/credentials/device-session/';
+const revocationEndpoint = 'https://platform.acedata.cloud/api/v1/credentials/device-session/';
+const exchangeEndpoint = 'https://auth.acedata.cloud/api/v1/auth/exchange/';
+
+// Check the response envelope only. Gateway owns verification and authorization.
+// Do not decode payload claims or use them for client-side permission decisions.
+export function hasAccessTokenHeader(value: unknown): value is string {
+  if (
+    typeof value !== 'string' ||
+    value.length > 8192 ||
+    !/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(value)
+  )
+    return false;
+  try {
+    const header = value.split('.', 1)[0].replace(/-/g, '+').replace(/_/g, '/');
+    return JSON.parse(atob(header))?.typ === 'at+jwt';
+  } catch {
+    return false;
+  }
+}
+
 const prefix = 'ace-device-v1.';
 const claimed = new Map<string, string>();
 
@@ -16,7 +35,7 @@ export function clearDeviceRuns() {
 
 export async function revokeDeviceToken(token?: string) {
   if (!isDeviceToken(token)) return;
-  const result = await fetch(endpoint, {
+  const result = await fetch(revocationEndpoint, {
     method: 'DELETE',
     redirect: 'error',
     signal: AbortSignal.timeout(5000),
@@ -56,12 +75,14 @@ export async function deviceRequest(token: string, isChat: boolean, body: unknow
   ) {
     throw new Error('Unsupported local execution request');
   }
-  const result = await fetch(endpoint, {
+  const result = await fetch(exchangeEndpoint, {
     method: 'POST',
+    cache: 'no-store',
+    credentials: 'omit',
     redirect: 'error',
     signal: AbortSignal.timeout(15000),
     headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ device_id: device })
+    body: JSON.stringify({ device_id: device, audience: 'https://api.acedata.cloud/' })
   });
   if ([401, 403, 404].includes(result.status)) return;
   if (!result.ok) throw new Error('Device session unavailable');
@@ -69,8 +90,11 @@ export async function deviceRequest(token: string, isChat: boolean, body: unknow
   if (
     getToken() !== token ||
     data.token_type !== 'Bearer' ||
-    !data.access_token?.startsWith('ace-session-v1.') ||
-    !(Number(data.expires_in) > 0)
+    !hasAccessTokenHeader(data.access_token) ||
+    typeof data.expires_in !== 'number' ||
+    !Number.isSafeInteger(data.expires_in) ||
+    data.expires_in <= 0 ||
+    data.expires_in > 300
   )
     return;
   return data.access_token;

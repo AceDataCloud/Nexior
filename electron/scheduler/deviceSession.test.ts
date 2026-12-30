@@ -9,7 +9,7 @@ import { api, UnauthorizedError } from './api';
 import { revokeDeviceToken, clearDeviceRuns } from './deviceSession';
 const fetchMock = vi.fn();
 const json = (data: unknown, status = 200) => ({ ok: status === 200, status, json: async () => data });
-const session = { token_type: 'Bearer', access_token: 'ace-session-v1.session', expires_in: 60 };
+const session = { token_type: 'Bearer', access_token: 'eyJ0eXAiOiJhdCtqd3QifQ.e30.c2ln', expires_in: 60 };
 const message = { metadata: { source: 'scheduled_task', scheduled_task_id: 'task', run_id: 'run' } };
 beforeEach(() => {
   fetchMock.mockReset();
@@ -23,7 +23,13 @@ it('only uses the device proof for exchange and restricts chat to an active loca
   expect(fetchMock).not.toHaveBeenCalled();
   fetchMock.mockResolvedValueOnce(json(session)).mockResolvedValueOnce(json({ run_id: 'run' }));
   await api.claimRun('task', 'device', 1);
-  expect(fetchMock.mock.calls[0][0]).toBe('https://platform.acedata.cloud/api/v1/credentials/device-session/');
+  expect(fetchMock.mock.calls[0][0]).toBe('https://auth.acedata.cloud/api/v1/auth/exchange/');
+  expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({
+    device_id: 'device',
+    audience: 'https://api.acedata.cloud/'
+  });
+  expect(fetchMock.mock.calls[0][1].headers.Origin).toBeUndefined();
+  expect(fetchMock.mock.calls[0][1].redirect).toBe('error');
   expect(fetchMock.mock.calls[0][1].headers.Authorization).toBe('Bearer ' + context.token);
   expect(fetchMock.mock.calls[1][1].headers.Authorization).toBe('Bearer ' + session.access_token);
   await expect(api.chat({ metadata: { ...message.metadata, scheduled_task_id: 'other' } })).rejects.toThrow();
@@ -45,9 +51,15 @@ it('fails closed on mismatched device, revoked proof or changed account', async 
   await expect(api.listLocalTasks('device')).rejects.toBeInstanceOf(UnauthorizedError);
   expect(fetchMock).toHaveBeenCalledTimes(2);
 });
+it('rejects a login-shaped response and does not send it to API', async () => {
+  fetchMock.mockResolvedValueOnce(json({ ...session, access_token: 'eyJ0eXAiOiJKV1QifQ.e30.c2ln' }));
+  await expect(api.listLocalTasks('device')).rejects.toBeInstanceOf(UnauthorizedError);
+  expect(fetchMock).toHaveBeenCalledOnce();
+});
 it('revokes only device credentials, retains legacy API transport unchanged', async () => {
   fetchMock.mockResolvedValueOnce(json({}));
   await revokeDeviceToken(context.token);
+  expect(fetchMock.mock.calls[0][0]).toBe('https://platform.acedata.cloud/api/v1/credentials/device-session/');
   expect(fetchMock.mock.calls[0][1].method).toBe('DELETE');
   context.token = 'legacy';
   await revokeDeviceToken(context.token);

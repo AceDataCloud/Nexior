@@ -1,6 +1,31 @@
 import type { IApplication, ICredential } from '@/models';
 
 export type GrantTarget = 'api' | 'x402' | 'ws';
+export const AUTH_EXCHANGE = '/auth/exchange/';
+const maxLifetime: Record<GrantTarget, number> = { api: 86400, x402: 900, ws: 60 };
+const audiences: Record<GrantTarget, string> = {
+  api: 'https://api.acedata.cloud/',
+  x402: 'https://x402.acedata.cloud/',
+  ws: 'https://realtime.acedata.cloud/'
+};
+
+// Check the response envelope only. Gateway owns verification and authorization.
+// Do not decode payload claims or use them for client-side permission decisions.
+export function hasAccessTokenHeader(value: unknown): value is string {
+  if (
+    typeof value !== 'string' ||
+    value.length > 8192 ||
+    !/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(value)
+  )
+    return false;
+  try {
+    const header = value.split('.', 1)[0].replace(/-/g, '+').replace(/_/g, '/');
+    return JSON.parse(atob(header))?.typ === 'at+jwt';
+  } catch {
+    return false;
+  }
+}
+
 type Authority = { account: string; user: string; origin: string };
 type Grant = { id: string; credential_id: string; application_id: string; site_id: string; purpose: string };
 type Choices = { items: Grant[]; eligible_credential_ids: string[] };
@@ -124,7 +149,7 @@ export async function setApplication({ state, rootState, commit, dispatch }: Con
       heldApp === app.id &&
       held.id === grant.credential_id &&
       !isGrantReference(held.token) &&
-      !held.token.startsWith('ace-session-v1.') &&
+      !held.token.includes('.') &&
       (!runtime.feature('scheduled-execution-exchange') || !runtime.feature('device-execution-exchange'))
         ? held.token
         : undefined;
@@ -148,6 +173,7 @@ export async function resolveServiceToken(
   ws?: { path: string; model: string }
 ) {
   if (!isGrantReference(value)) return value;
+  if (target === 'ws' && (!ws?.model || !ws.path?.startsWith('/'))) throw new Error('Missing WebSocket binding');
   const lease = leases.get(value);
   if (!runtime || !lease || !matches(lease.auth)) throw new Error('Execution grant no longer active');
   const key = value + target;
@@ -161,18 +187,20 @@ export async function resolveServiceToken(
   const active = () => leases.get(value) === lease && matches(auth);
   const start = Date.now();
   const exchange = runtime
-    .request<Ticket>('/credentials/' + encodeURIComponent(grant.credential_id) + '/exchange/', auth.account, {
-      grant_id: grant.id,
-      target,
-      ...(target === 'ws' ? ws : {})
+    .request<Ticket>(AUTH_EXCHANGE, auth.account, {
+      credential_id: grant.credential_id,
+      audience: audiences[target],
+      ...(target === 'ws' ? { path: ws?.path, model: ws?.model } : {})
     })
     .then((ticket) => {
       const ttl = ticket.expires_in * 1000;
       if (
         !active() ||
         ticket.token_type !== 'Bearer' ||
-        !ticket.access_token?.startsWith('ace-session-v1.') ||
-        !Number.isFinite(ttl) ||
+        ticket.access_token === auth.account ||
+        !hasAccessTokenHeader(ticket.access_token) ||
+        !Number.isSafeInteger(ticket.expires_in) ||
+        ticket.expires_in > maxLifetime[target] ||
         start + ttl <= Date.now()
       )
         throw new Error('Execution grant unavailable');

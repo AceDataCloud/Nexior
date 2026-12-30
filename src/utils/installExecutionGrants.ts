@@ -2,9 +2,9 @@ import { h } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import store from '@/store';
 import { i18n } from '@/i18n';
-import { getBaseUrlPlatform } from './baseUrl';
+import { getBaseUrlAuth, getBaseUrlPlatform } from './baseUrl';
 import { isAccountTransitioning } from './auth/accountSessions';
-import { configureExecutionGrants, resetExecutionGrants } from './executionGrant';
+import { AUTH_EXCHANGE, configureExecutionGrants, resetExecutionGrants } from './executionGrant';
 import { desktopBridge } from './desktop';
 import { currentSiteOrigin } from './is';
 import { requestReauthentication } from './login';
@@ -22,7 +22,10 @@ export function installExecutionGrants() {
     // Only the authenticated backend response controls this feature.
     feature: (name) => store.getters.config?.features?.[name] === true,
     async request(path, account, body) {
-      const response = await fetch(getBaseUrlPlatform() + '/api/v1' + path, {
+      const base = new URL(path === AUTH_EXCHANGE ? getBaseUrlAuth() : getBaseUrlPlatform());
+      if (base.protocol !== 'https:' || base.username || base.password || base.search || base.hash)
+        throw new Error('Invalid service endpoint');
+      const response = await fetch(new URL('/api/v1' + path, base).href, {
         method: body ? 'POST' : 'GET',
         redirect: 'error',
         cache: 'no-store',
@@ -31,6 +34,7 @@ export function installExecutionGrants() {
         body: body ? JSON.stringify(body) : undefined,
         signal: AbortSignal.timeout(20000)
       });
+      if (isAccountTransitioning() || store.state.token?.access !== account) throw new Error('Account changed');
       if (!response.ok) {
         const error = await response.json().catch(() => ({}));
         throw Object.assign(new Error('Grant request failed'), {

@@ -463,14 +463,7 @@ ipcMain.handle(
     }: { token: string; siteOrigin?: string; account?: string; credentialId?: string }
   ) => {
     if (event.senderFrame !== event.sender.mainFrame || !isAppOrigin(event.senderFrame?.url)) return false;
-    if (
-      typeof token !== 'string' ||
-      !token ||
-      token.startsWith('studio-ref:') ||
-      token.startsWith('ace-session-v1.') ||
-      isDeviceToken(token)
-    )
-      return false;
+    if (typeof token !== 'string' || !token || token.startsWith('studio-ref:') || token.includes('.')) return false;
     const previous = getToken();
     clearDeviceRuns();
     if (isDeviceToken(previous)) void revokeDeviceToken(previous).catch(() => undefined);
