@@ -86,6 +86,10 @@ contextBridge.exposeInMainWorld('desktop', {
   scheduler: {
     identity: (): Promise<{ device_id: string; device_name: string; open_at_login: boolean }> =>
       ipcRenderer.invoke('scheduler:identity'),
+    deviceAccess: (account: string) => ipcRenderer.invoke('scheduler:deviceAccess', account),
+    bindDevice: (payload: { token: string; account: string; grant: string; siteOrigin: string }) =>
+      ipcRenderer.invoke('scheduler:bindDevice', payload),
+    syncDevice: (account: string) => ipcRenderer.invoke('scheduler:syncDevice', account),
     setCredentials: (token: string, siteOrigin?: string): Promise<boolean> =>
       ipcRenderer.invoke('scheduler:setCredentials', { token, siteOrigin }),
     clearCredentials: (): Promise<boolean> => ipcRenderer.invoke('scheduler:clearCredentials'),

@@ -112,6 +112,14 @@
               {{ nextRunLabel(selectedTask) }}
             </div>
             <div class="detail-section-label">{{ $t('chat.scheduledTasks.form.prompt') }}</div>
+            <div v-if="canAuthorizeTask" class="flex items-center gap-2">
+              <el-button size="small" :loading="saving" @click="authorizeTask(selectedTask)">{{
+                $t('chat.consent.authorize')
+              }}</el-button>
+              <el-button v-if="selectedTask.execution === 'local'" size="small" @click="disconnectScheduler">{{
+                $t('connection.button.disconnect')
+              }}</el-button>
+            </div>
             <div class="detail-prompt">{{ selectedTask.template.question }}</div>
           </el-card>
 
@@ -913,6 +921,7 @@ import type {
 } from '@/operators/scheduledTasks';
 import { findSavedChatModel, CHAT_MODEL_GROUPS, CHAT_MODEL_NAME_GPT_5_6_SOL } from '@/constants';
 import { getSurface, isDesktop } from '@/utils/surface';
+import { canDelegate, isGrantReference } from '@/utils/executionGrant';
 import { desktopBridge, localExec, type LocalToolSpec } from '@/utils/desktop';
 import type { IChatModel, IChatModelGroup, ISite } from '@/models';
 import { resolveModelDisplayName, selectableChatModels } from '@/utils/modelPresentation';
@@ -1109,7 +1118,18 @@ export default defineComponent({
      * are offered the cloud, which is what they use today.
      */
     canRunLocally(): boolean {
-      return isDesktop() && !!this.deviceIdentity;
+      return (
+        isDesktop() &&
+        !!this.deviceIdentity &&
+        (!isGrantReference(this.token) || (!!desktopBridge()?.scheduler?.bindDevice && !!canDelegate(this.token, true)))
+      );
+    },
+    canAuthorizeTask(): boolean {
+      const task = this.selectedTask;
+      if (!task || !canDelegate(this.token, task.execution === 'local')) return false;
+      return task.execution === 'local'
+        ? isDesktop() && !!task.device_id && !!desktopBridge()?.scheduler?.bindDevice
+        : task.execution_mode !== 'delegated';
     },
     /** Why the local option is unavailable, if it is. Shown as a tooltip so the
      *  disabled radio explains itself instead of just being dead. */
@@ -2068,6 +2088,28 @@ export default defineComponent({
           ? [...names, ...mcpNames].join(', ')
           : [...Array.from(selected), ...Array.from(selectedMcp)].join(', ')
       }) as string;
+    },
+    async authorizeTask(task: IScheduledTask) {
+      if (!this.token || this.saving || !this.canAuthorizeTask) return;
+      this.saving = true;
+      try {
+        const updated = await scheduledTasksOperator.authorizeTask(this.token, task);
+        if (this.selectedTask?.id === task.id) this.selectedTask = updated;
+        const idx = this.tasks.findIndex((item) => item.id === task.id);
+        if (idx !== -1) this.tasks[idx] = updated;
+        ElMessage.success(this.$t('chat.scheduledTasks.saveSuccess') as string);
+      } catch (error) {
+        if (error !== 'cancel' && error !== 'close')
+          ElMessage.error(this.$t('credential.message.grantUnavailable') as string);
+      } finally {
+        this.saving = false;
+      }
+    },
+    async disconnectScheduler() {
+      await ElMessageBox.confirm(
+        this.$t('connection.message.disconnectConfirm', { provider: this.$t('chat.scheduledTasks.title') }) as string
+      );
+      await desktopBridge()?.scheduler?.clearCredentials();
     },
     async toggleState(task: IScheduledTask, enabled: boolean) {
       if (this.togglingIds.includes(task.id)) return;

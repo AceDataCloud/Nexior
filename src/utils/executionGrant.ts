@@ -11,6 +11,13 @@ type Runtime = {
   request: <T>(path: string, account: string, body?: object) => Promise<T>;
   choose: (app: IApplication, choices: string[]) => Promise<string>;
   offlineConsent: () => Promise<void>;
+  bindDevice?: (data: {
+    deviceId: string;
+    account: string;
+    grant: string;
+    active: () => boolean;
+    issue: () => Promise<{ device_token: string; grant_id: string; expires_in: number }>;
+  }) => Promise<void>;
   failed: (status?: number) => void;
 };
 let runtime: Runtime | undefined;
@@ -175,13 +182,42 @@ export async function resolveServiceToken(
   return exchange;
 }
 
-export async function scheduledExecution(reference: string) {
+export function canDelegate(reference?: string, local = false) {
+  return (
+    studioExchange() &&
+    isGrantReference(reference) &&
+    runtime?.feature('scheduled-execution-exchange') &&
+    (!local || runtime?.feature('device-execution-exchange'))
+  );
+}
+
+export async function scheduledExecution(reference: string, deviceId?: string) {
   if (!isGrantReference(reference)) return {};
-  if (!runtime?.feature('scheduled-execution-exchange')) {
+  if (!runtime || !canDelegate(reference, !!deviceId)) {
     runtime?.failed();
     throw new Error('Scheduled execution is unavailable');
   }
+  const lease = leases.get(reference);
+  if (!lease || !matches(lease.auth)) throw new Error('No active grant');
+  const active = () => !!canDelegate(reference, !!deviceId) && matches(lease.auth) && leases.get(reference) === lease;
   await runtime.offlineConsent();
+  if (!active()) throw new Error('Grant changed');
+  if (deviceId) {
+    const context = runtime;
+    if (!context.bindDevice) throw new Error('Unsupported scheduler');
+    await context.bindDevice({
+      deviceId,
+      account: lease.auth.user,
+      grant: lease.grant.id,
+      active,
+      issue: () =>
+        context.request('/credentials/device-grants/', lease.auth.account, {
+          grant_id: lease.grant.id,
+          device_id: deviceId
+        })
+    });
+    if (!active()) throw new Error('Grant changed');
+  }
   return { execution_mode: 'delegated' };
 }
 

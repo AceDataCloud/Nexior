@@ -5,6 +5,8 @@ import { i18n } from '@/i18n';
 import { getBaseUrlPlatform } from './baseUrl';
 import { isAccountTransitioning } from './auth/accountSessions';
 import { configureExecutionGrants, resetExecutionGrants } from './executionGrant';
+import { desktopBridge } from './desktop';
+import { currentSiteOrigin } from './is';
 import { requestReauthentication } from './login';
 
 export function installExecutionGrants() {
@@ -13,7 +15,8 @@ export function installExecutionGrants() {
     current() {
       const account = store.state.token?.access;
       const user = store.state.user?.id;
-      if (!account || !user || isAccountTransitioning()) return;
+      if (!account || !user || isAccountTransitioning() || !window.location.origin || window.location.origin === 'null')
+        return;
       return { account, user, origin: window.location.origin };
     },
     // Only the authenticated backend response controls this feature.
@@ -64,6 +67,23 @@ export function installExecutionGrants() {
     },
     async offlineConsent() {
       await ElMessageBox.confirm(t('message.offlineConsent'), t('field.application'));
+    },
+    async bindDevice({ account, deviceId, grant, issue, active }) {
+      const bridge = desktopBridge()?.scheduler;
+      if (!bridge?.bindDevice || !bridge.deviceAccess || (await bridge.identity()).device_id !== deviceId)
+        throw new Error('Device not supported');
+      const state = await bridge.deviceAccess(account);
+      if (!active() || !state?.available) throw new Error('Device keychain unavailable');
+      if (state.bound && state.grant === grant) return;
+      const result = await issue();
+      if (!active() || !result.device_token?.startsWith('ace-device-v1.') || !result.grant_id || result.expires_in <= 0)
+        throw new Error('Invalid device grant');
+      if (!(await bridge.bindDevice({ token: result.device_token, account, grant, siteOrigin: currentSiteOrigin() })))
+        throw new Error('Device binding failed');
+      if (!active()) {
+        await bridge.clearCredentials();
+        throw new Error('Grant changed');
+      }
     },
     failed(status) {
       if (status === 401) requestReauthentication();

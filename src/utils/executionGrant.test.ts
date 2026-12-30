@@ -136,6 +136,35 @@ describe('Studio execution grants', () => {
     expect(offlineConsent).toHaveBeenCalledOnce();
     await expect(scheduledExecution('legacy')).resolves.toEqual({});
   });
+  it('requires a separate device flag and user consent before exchanging a local grant', async () => {
+    const bindDevice = vi.fn(async ({ issue }) => {
+      await issue();
+    });
+    configureExecutionGrants({
+      current,
+      request,
+      choose,
+      failed,
+      offlineConsent,
+      feature: (key) => flags.has(key),
+      bindDevice
+    });
+    flags.add('scheduled-execution-exchange');
+    const ctx = context();
+    await setApplication(ctx, app);
+    const ref = ctx.state.credential!.token!;
+    await expect(scheduledExecution(ref, 'device')).rejects.toThrow();
+    expect(bindDevice).not.toHaveBeenCalled();
+    flags.add('device-execution-exchange');
+    offlineConsent.mockRejectedValueOnce('cancel');
+    await expect(scheduledExecution(ref, 'device')).rejects.toBe('cancel');
+    expect(bindDevice).not.toHaveBeenCalled();
+    await expect(scheduledExecution(ref, 'device')).resolves.toEqual({ execution_mode: 'delegated' });
+    expect(request).toHaveBeenLastCalledWith('/credentials/device-grants/', 'account', {
+      grant_id: 'grant',
+      device_id: 'device'
+    });
+  });
   it('never passes a local reference to an arbitrary host, resolves for API only', async () => {
     const ctx = context();
     await setApplication(ctx, app);

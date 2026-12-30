@@ -21,6 +21,8 @@ const BASE = `${BASE_URL_API}/aichat2/scheduled-tasks`;
 const RUN_REQUEST_TIMEOUT_MS = 20_000;
 
 export interface IScheduledTask {
+  execution_mode?: 'delegated';
+  execution_expires_at?: number;
   id: string;
   name: string;
   description?: string;
@@ -357,10 +359,27 @@ class ScheduledTasksOperator {
     return data;
   }
 
+  async authorizeTask(token: string, task: IScheduledTask): Promise<IScheduledTask> {
+    const delegation = await scheduledExecution(token, task.execution === 'local' ? task.device_id : undefined);
+    if (!('execution_mode' in delegation)) throw new Error('Execution grant required');
+    if (task.execution_mode === 'delegated') return task;
+    const { data } = await axios.post(
+      BASE,
+      { action: 'update', id: task.id, ...delegation },
+      { headers: headers(token) }
+    );
+    return data;
+  }
+
   async createTask(token: string, payload: ScheduledTaskPayload, force = false): Promise<IScheduledTask> {
     const { data } = await axios.post(
       BASE,
-      { action: 'create', ...payload, ...(await scheduledExecution(token)), ...(force ? { force: true } : {}) },
+      {
+        action: 'create',
+        ...payload,
+        ...(await scheduledExecution(token, payload.execution === 'local' ? payload.device_id : undefined)),
+        ...(force ? { force: true } : {})
+      },
       { headers: headers(token) }
     );
     return data;

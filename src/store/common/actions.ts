@@ -1,3 +1,4 @@
+import { desktopBridge } from '@/utils/desktop';
 import { resetExecutionGrants, studioExchange } from '@/utils/executionGrant';
 import axios from 'axios';
 import {
@@ -373,6 +374,9 @@ export const logout = async ({ dispatch, commit, state }: ActionContext<IRootSta
   cancelAddingAccount();
   resetExecutionGrants();
   if (studioExchange() && state.token?.access) {
+    await desktopBridge()
+      ?.scheduler?.clearCredentials()
+      .catch(() => undefined);
     await fetch(getBaseUrlAuth() + '/api/v1/auth/session/end/', {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + state.token.access },

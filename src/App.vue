@@ -179,7 +179,12 @@ export default defineComponent({
       this.offCredentialWatch = this.$watch(
         () => this.$store.state.chat?.credential?.token as string | undefined,
         (token) => {
-          if (studioExchange() || isGrantReference(token)) return;
+          if (studioExchange() || isGrantReference(token)) {
+            const userId = this.$store.state.user?.id;
+            if (userId) void bridge?.scheduler?.syncDevice?.(userId);
+            else if (!this.$store.state.token?.access) void bridge?.scheduler?.clearCredentials();
+            return;
+          }
           if (token) void bridge?.scheduler?.setCredentials(token, currentSiteOrigin());
           else if (!this.$store.state.token?.access) void bridge?.scheduler?.clearCredentials();
         },

@@ -18,6 +18,8 @@ import { randomUUID } from 'node:crypto';
 interface StoredCredentials {
   /** Bearer token used for the three daemon calls AND the chat request. */
   token?: string;
+  account?: string;
+  grant?: string;
   /** Set when `token` is base64 safeStorage ciphertext rather than plaintext. */
   encrypted?: boolean;
   /** Stable per-installation id. Tasks are bound to it. */
@@ -47,13 +49,13 @@ function read(): StoredCredentials {
 }
 
 function write(next: StoredCredentials): void {
-  cache = next;
   const target = FILE();
   const tmp = `${target}.${process.pid}.tmp`;
   // Atomic: a half-written credentials file reads as signed-out, which would
   // stop every local task without telling anyone why.
   fs.writeFileSync(tmp, JSON.stringify(next, null, 2), { mode: 0o600 });
   fs.renameSync(tmp, target);
+  cache = next;
 }
 
 /** Best-effort OS-keyed encryption. Falls back to plaintext-in-0600 on a box
@@ -92,7 +94,35 @@ export function getSiteOrigin(): string | undefined {
 
 export function setCredentials(token: string, siteOrigin?: string): void {
   const current = read();
-  write({ ...current, ...seal(token), ...(siteOrigin ? { site_origin: siteOrigin } : {}) });
+  if (token.startsWith('studio-ref:') || token.startsWith('ace-session-v1.') || token.startsWith('ace-device-v1.'))
+    throw new Error('Expected a legacy API key');
+  write({
+    ...current,
+    account: undefined,
+    grant: undefined,
+    ...seal(token),
+    ...(siteOrigin ? { site_origin: siteOrigin } : {})
+  });
+}
+
+export function deviceAccessAvailable() {
+  return (
+    safeStorage.isEncryptionAvailable() &&
+    (process.platform !== 'linux' || safeStorage.getSelectedStorageBackend() !== 'basic_text')
+  );
+}
+
+export function deviceBinding() {
+  const { account, grant } = read();
+  return { account, grant };
+}
+
+export function setDeviceToken(token: string, account: string, grant: string, siteOrigin: string) {
+  if (!deviceAccessAvailable() || !token.startsWith('ace-device-v1.') || !account || !grant) return false;
+  const { device_id, device_name } = read();
+  const cipher = safeStorage.encryptString(token).toString('base64');
+  write({ device_id, device_name, token: cipher, encrypted: true, account, grant, site_origin: siteOrigin });
+  return true;
 }
 
 /** Sign-out. Keeps `device_id` so re-signing in doesn't orphan tasks already

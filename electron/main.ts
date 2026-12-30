@@ -10,7 +10,18 @@ import { setRoots } from './local/fs';
 import { load as loadLocalConfig, rootsWithWorkingDir } from './local/config';
 import { daemon } from './scheduler/daemon';
 import { initTray, refreshTray, setOpenAtLogin, isOpenAtLogin } from './scheduler/tray';
-import { getDeviceId, getDeviceName, setDeviceName, setCredentials, clearCredentials } from './scheduler/credentials';
+import { clearDeviceRuns, isDeviceToken, revokeDeviceToken } from './scheduler/deviceSession';
+import {
+  deviceAccessAvailable,
+  deviceBinding,
+  getToken,
+  setDeviceToken,
+  getDeviceId,
+  getDeviceName,
+  setDeviceName,
+  setCredentials,
+  clearCredentials
+} from './scheduler/credentials';
 import { normalizeAirwallexCheckoutUrl } from './payment';
 
 const DESKTOP_SCHEME = 'acedata-desktop';
@@ -43,7 +54,12 @@ const allowedHost = (u: string, set: Set<string>): boolean => {
 };
 const isAppOrigin = (url: string | undefined): boolean => {
   try {
-    return !!url && new URL(url).origin === new URL(APP_ORIGIN).origin;
+    if (!url) return false;
+    const actual = new URL(url);
+    const expected = new URL(APP_ORIGIN);
+    return (
+      actual.protocol === expected.protocol && actual.host === expected.host && !actual.username && !actual.password
+    );
   } catch {
     return false;
   }
@@ -398,16 +414,62 @@ ipcMain.handle('scheduler:identity', () => ({
   open_at_login: isOpenAtLogin()
 }));
 
+ipcMain.handle('scheduler:deviceAccess', (event, account: string) => {
+  if (event.senderFrame !== event.sender.mainFrame || !isAppOrigin(event.senderFrame?.url)) return;
+  const binding = deviceBinding();
+  return {
+    available: deviceAccessAvailable(),
+    bound: binding.account === account && !!binding.grant && !!getToken() && daemon.getState().state !== 'signed_out',
+    grant: binding.account === account ? binding.grant : undefined
+  };
+});
+
+ipcMain.handle('scheduler:bindDevice', async (event, { token, account, grant, siteOrigin }) => {
+  if (event.senderFrame !== event.sender.mainFrame || !isAppOrigin(event.senderFrame?.url)) return false;
+  if (![token, account, grant, siteOrigin].every((value) => typeof value === 'string' && !!value)) return false;
+  const previous = getToken();
+  const oldGrant = deviceBinding().grant;
+  if (!setDeviceToken(token, account, grant, siteOrigin)) return false;
+  clearDeviceRuns();
+  if (previous !== token && oldGrant !== grant) await revokeDeviceToken(previous).catch(() => undefined);
+  daemon.start();
+  refreshTray(() => focusWindow());
+  return true;
+});
+
+ipcMain.handle('scheduler:syncDevice', async (event, account: string) => {
+  if (event.senderFrame !== event.sender.mainFrame || !isAppOrigin(event.senderFrame?.url)) return;
+  const previous = getToken();
+  if (previous && (!isDeviceToken(previous) || deviceBinding().account !== account)) {
+    clearCredentials();
+    clearDeviceRuns();
+    await revokeDeviceToken(previous).catch(() => undefined);
+  }
+});
+
 ipcMain.handle('scheduler:setCredentials', (_e, { token, siteOrigin }: { token: string; siteOrigin?: string }) => {
-  if (typeof token !== 'string' || !token) return false;
+  if (
+    typeof token !== 'string' ||
+    !token ||
+    token.startsWith('studio-ref:') ||
+    token.startsWith('ace-session-v1.') ||
+    isDeviceToken(token)
+  )
+    return false;
+  const previous = getToken();
+  clearDeviceRuns();
+  if (isDeviceToken(previous)) void revokeDeviceToken(previous).catch(() => undefined);
   setCredentials(token, typeof siteOrigin === 'string' ? siteOrigin : undefined);
   daemon.start();
   refreshTray(() => focusWindow());
   return true;
 });
 
-ipcMain.handle('scheduler:clearCredentials', () => {
+ipcMain.handle('scheduler:clearCredentials', async () => {
+  const previous = getToken();
   clearCredentials();
+  clearDeviceRuns();
+  await revokeDeviceToken(previous).catch(() => undefined);
   refreshTray(() => focusWindow());
   return true;
 });
