@@ -171,6 +171,25 @@ it('copies only the ID from an ordinary first-use creation and coalesces concurr
   await resolveServiceToken(ref);
   expect(post).toHaveBeenLastCalledWith('/auth/exchange/', 'account', { credential_id: 'first' });
 });
+it('reuses the ID after first use when another store still has the pre-creation application list', async () => {
+  const initial = { ...app, credentials: [] };
+  post.mockResolvedValueOnce({
+    id: 'new',
+    token_once: true,
+    get token() {
+      throw new Error('secret read');
+    }
+  });
+  const suno = context(),
+    video = context();
+  await setApplication(suno, initial);
+  await setApplication(video, initial);
+  await setApplication(suno, initial);
+  expect(post).toHaveBeenCalledTimes(2);
+  expect(suno.state.credential?.id).toBe('new');
+  expect(video.state.credential?.token).toBe(ticket.access_token);
+  expect(initial.credentials).toEqual([]);
+});
 it('coalesces concurrent calls and renews before expiry', async () => {
   const ctx = context();
   const ref = await select(ctx);

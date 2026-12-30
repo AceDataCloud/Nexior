@@ -16,12 +16,12 @@ type Context = {
 
 let runtime: Runtime | undefined;
 const selections = new Map<Context['state'], { commit: Context['commit']; appId: string; id?: string }>();
-const creating = new Map<string, Promise<ICredential>>();
+const firstUse = new Map<string, Promise<ICredential>>();
 const tickets = new Map<string, { renew: number; promise: Promise<string> }>();
 
 export function resetTokenExchange(sameAccount = false) {
   tickets.clear();
-  creating.clear();
+  firstUse.clear();
   for (const [state, selection] of selections) {
     if (sameAccount && state.credential?.token_once) continue;
     selections.delete(state);
@@ -121,20 +121,27 @@ export async function setApplication(
     state.application?.id === app.id;
   if (!row || state.credential?.id !== row.id || !state.credential?.token_once) commit('setCredential', undefined);
   try {
-    if (!row) {
+    const key = JSON.stringify([user, login.origin, app.id]);
+    if (row) firstUse.delete(key);
+    else {
       if (personal.length || app.role !== 'owner' || app.user_id !== user) throw new Error('No eligible credential');
-      const key = JSON.stringify([user, login.origin, app.id]);
-      let pending = creating.get(key);
+      let pending = firstUse.get(key);
       if (!pending) {
-        pending = (
-          runtime.post('/credentials/', login.account, {
-            application_id: app.id,
-            host: login.origin
-          }) as Promise<ICredential>
-        ).finally(() => {
-          if (creating.get(key) === pending) creating.delete(key);
-        });
-        creating.set(key, pending);
+        // Another service can still hold the list from before creation. Keep
+        // just the new ID until a fresh application contains the credential.
+        const created = runtime.post('/credentials/', login.account, { application_id: app.id, host: login.origin });
+        pending = created
+          .then((result: ICredential) => {
+            if (result.id && (once || result.token_once)) return { id: result.id, token_once: true };
+            if (firstUse.get(key) === pending) firstUse.delete(key);
+            if (!result.id && (once || result.token_once)) throw new Error('Missing credential ID');
+            return result;
+          })
+          .catch((error) => {
+            if (firstUse.get(key) === pending) firstUse.delete(key);
+            throw error;
+          });
+        firstUse.set(key, pending);
       }
       row = await pending;
       if (!active()) return;
