@@ -19,6 +19,7 @@ interface StoredCredentials {
   /** Bearer token used for the three daemon calls AND the chat request. */
   token?: string;
   account?: string;
+  credentialId?: string;
   grant?: string;
   /** Set when `token` is base64 safeStorage ciphertext rather than plaintext. */
   encrypted?: boolean;
@@ -92,13 +93,14 @@ export function getSiteOrigin(): string | undefined {
   return read().site_origin;
 }
 
-export function setCredentials(token: string, siteOrigin?: string): void {
+export function setCredentials(token: string, siteOrigin?: string, account?: string, credentialId?: string): void {
   const current = read();
   if (token.startsWith('studio-ref:') || token.startsWith('ace-session-v1.') || token.startsWith('ace-device-v1.'))
     throw new Error('Expected a legacy API key');
   write({
     ...current,
-    account: undefined,
+    account,
+    credentialId,
     grant: undefined,
     ...seal(token),
     ...(siteOrigin ? { site_origin: siteOrigin } : {})
@@ -113,8 +115,8 @@ export function deviceAccessAvailable() {
 }
 
 export function deviceBinding() {
-  const { account, grant } = read();
-  return { account, grant };
+  const { account, grant, credentialId } = read();
+  return { account, grant, credentialId };
 }
 
 export function setDeviceToken(token: string, account: string, grant: string, siteOrigin: string) {

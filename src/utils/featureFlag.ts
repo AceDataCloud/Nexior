@@ -37,6 +37,26 @@ export function setFeatureConfigReader(reader: () => { features?: Record<string,
   configReader = reader;
 }
 
+// PlatformBackend app/services/exchange_flags.py. Even staff previews,
+// inherited cookies and the wildcard must defer to authenticated config.
+const SERVER_ONLY = new Set([
+  'api-key-once',
+  'api-token-exchange',
+  'device-execution-exchange',
+  'studio-token-exchange',
+  'playground-token-exchange',
+  'scheduled-execution-exchange',
+  'poivelle-execution-exchange',
+  'discord-execution-exchange',
+  'mcp-token-exchange',
+  'account-mcp-token-exchange',
+  'managed-execution-exchange'
+]);
+
+export function isServerFeature(name: string) {
+  return SERVER_ONLY.has(name.trim().toLowerCase().replace(/^[!-]/, ''));
+}
+
 const COOKIE_NAME = 'FEATURES';
 const ALL_TOKEN = '__all__';
 // A `!<flag>` token in the set is an explicit force-OFF that wins over both
@@ -57,7 +77,7 @@ function readStoredFeatures(): Set<string> {
   try {
     const raw = getCookie(COOKIE_NAME);
     if (!raw) return new Set();
-    return new Set(JSON.parse(raw) as string[]);
+    return new Set((JSON.parse(raw) as string[]).filter((item) => !isServerFeature(item)));
   } catch {
     return new Set();
   }
@@ -93,7 +113,7 @@ function parseTokens(raw: string): {
   let all = false;
   for (const piece of raw.split(/[\s,]+/)) {
     const t = piece.trim().toLowerCase();
-    if (!t) continue;
+    if (!t || isServerFeature(t)) continue;
     if (t === 'clear' || t === 'none' || t === 'off') {
       clear = true;
       continue;
@@ -122,6 +142,7 @@ function readServerFlag(name: string): boolean | undefined {
     return undefined;
   }
   if (!features) return undefined;
+  if (isServerFeature(name)) return features[name.trim().toLowerCase()] === true;
   let v = features[name];
   if (v === undefined) v = features[name.toLowerCase()];
   if (v === undefined) return undefined;
@@ -132,6 +153,7 @@ function readServerFlag(name: string): boolean | undefined {
 }
 
 export function isFeatureEnabled(name: string, localOnly = false): boolean {
+  if (isServerFeature(name)) return !localOnly && readServerFlag(name) === true;
   const set = cachedFeatures ?? readStoredFeatures();
   const key = name.toLowerCase();
   if (set.has(OFF_PREFIX + key)) return false;

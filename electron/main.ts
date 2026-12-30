@@ -437,33 +437,49 @@ ipcMain.handle('scheduler:bindDevice', async (event, { token, account, grant, si
   return true;
 });
 
-ipcMain.handle('scheduler:syncDevice', async (event, account: string) => {
+ipcMain.handle('scheduler:syncDevice', async (event, account: string, credentialId?: string) => {
   if (event.senderFrame !== event.sender.mainFrame || !isAppOrigin(event.senderFrame?.url)) return;
   const previous = getToken();
-  if (previous && (!isDeviceToken(previous) || deviceBinding().account !== account)) {
+  const active = deviceBinding();
+  if (
+    previous &&
+    (active.account !== account || (!isDeviceToken(previous) && credentialId && active.credentialId !== credentialId))
+  ) {
     clearCredentials();
     clearDeviceRuns();
     await revokeDeviceToken(previous).catch(() => undefined);
   }
 });
 
-ipcMain.handle('scheduler:setCredentials', (_e, { token, siteOrigin }: { token: string; siteOrigin?: string }) => {
-  if (
-    typeof token !== 'string' ||
-    !token ||
-    token.startsWith('studio-ref:') ||
-    token.startsWith('ace-session-v1.') ||
-    isDeviceToken(token)
-  )
-    return false;
-  const previous = getToken();
-  clearDeviceRuns();
-  if (isDeviceToken(previous)) void revokeDeviceToken(previous).catch(() => undefined);
-  setCredentials(token, typeof siteOrigin === 'string' ? siteOrigin : undefined);
-  daemon.start();
-  refreshTray(() => focusWindow());
-  return true;
-});
+ipcMain.handle(
+  'scheduler:setCredentials',
+  (
+    event,
+    {
+      token,
+      siteOrigin,
+      account,
+      credentialId
+    }: { token: string; siteOrigin?: string; account?: string; credentialId?: string }
+  ) => {
+    if (event.senderFrame !== event.sender.mainFrame || !isAppOrigin(event.senderFrame?.url)) return false;
+    if (
+      typeof token !== 'string' ||
+      !token ||
+      token.startsWith('studio-ref:') ||
+      token.startsWith('ace-session-v1.') ||
+      isDeviceToken(token)
+    )
+      return false;
+    const previous = getToken();
+    clearDeviceRuns();
+    if (isDeviceToken(previous)) void revokeDeviceToken(previous).catch(() => undefined);
+    setCredentials(token, typeof siteOrigin === 'string' ? siteOrigin : undefined, account, credentialId);
+    daemon.start();
+    refreshTray(() => focusWindow());
+    return true;
+  }
+);
 
 ipcMain.handle('scheduler:clearCredentials', async () => {
   const previous = getToken();

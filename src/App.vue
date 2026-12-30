@@ -181,11 +181,17 @@ export default defineComponent({
         (token) => {
           if (studioExchange() || isGrantReference(token)) {
             const userId = this.$store.state.user?.id;
-            if (userId) void bridge?.scheduler?.syncDevice?.(userId);
+            if (userId) void bridge?.scheduler?.syncDevice?.(userId, this.$store.state.chat?.credential?.id);
             else if (!this.$store.state.token?.access) void bridge?.scheduler?.clearCredentials();
             return;
           }
-          if (token) void bridge?.scheduler?.setCredentials(token, currentSiteOrigin());
+          if (token)
+            void bridge?.scheduler?.setCredentials(
+              token,
+              currentSiteOrigin(),
+              this.$store.state.user?.id,
+              this.$store.state.chat?.credential?.id
+            );
           else if (!this.$store.state.token?.access) void bridge?.scheduler?.clearCredentials();
         },
         { immediate: true }

@@ -1,4 +1,4 @@
-import { scheduledExecution } from '@/utils/executionGrant';
+import { existingScheduleAccess, scheduledExecution } from '@/utils/executionGrant';
 import axios from 'axios';
 import { BASE_URL_API } from '@/constants';
 import { currentSiteOrigin } from '@/utils';
@@ -372,15 +372,18 @@ class ScheduledTasksOperator {
   }
 
   async createTask(token: string, payload: ScheduledTaskPayload, force = false): Promise<IScheduledTask> {
+    const legacy = existingScheduleAccess(token, payload.execution === 'local');
     const { data } = await axios.post(
       BASE,
       {
         action: 'create',
         ...payload,
-        ...(await scheduledExecution(token, payload.execution === 'local' ? payload.device_id : undefined)),
+        ...(legacy
+          ? {}
+          : await scheduledExecution(token, payload.execution === 'local' ? payload.device_id : undefined)),
         ...(force ? { force: true } : {})
       },
-      { headers: headers(token) }
+      { headers: headers(legacy || token) }
     );
     return data;
   }
@@ -499,10 +502,11 @@ class ScheduledTasksOperator {
       connection_bindings?: IScheduledConnectionBinding[];
     }
   ): Promise<IScheduledTask> {
+    const legacy = existingScheduleAccess(token);
     const { data } = await axios.post(
       BASE,
-      { action: 'instantiate_template', ...payload, ...(await scheduledExecution(token)) },
-      { headers: headers(token) }
+      { action: 'instantiate_template', ...payload, ...(legacy ? {} : await scheduledExecution(token)) },
+      { headers: headers(legacy || token) }
     );
     return data;
   }

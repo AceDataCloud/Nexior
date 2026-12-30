@@ -921,7 +921,7 @@ import type {
 } from '@/operators/scheduledTasks';
 import { findSavedChatModel, CHAT_MODEL_GROUPS, CHAT_MODEL_NAME_GPT_5_6_SOL } from '@/constants';
 import { getSurface, isDesktop } from '@/utils/surface';
-import { canDelegate, isGrantReference } from '@/utils/executionGrant';
+import { canDelegate, existingScheduleAccess, isGrantReference } from '@/utils/executionGrant';
 import { desktopBridge, localExec, type LocalToolSpec } from '@/utils/desktop';
 import type { IChatModel, IChatModelGroup, ISite } from '@/models';
 import { resolveModelDisplayName, selectableChatModels } from '@/utils/modelPresentation';
@@ -1121,7 +1121,9 @@ export default defineComponent({
       return (
         isDesktop() &&
         !!this.deviceIdentity &&
-        (!isGrantReference(this.token) || (!!desktopBridge()?.scheduler?.bindDevice && !!canDelegate(this.token, true)))
+        (!isGrantReference(this.token) ||
+          !!existingScheduleAccess(this.token, true) ||
+          (!!desktopBridge()?.scheduler?.bindDevice && !!canDelegate(this.token, true)))
       );
     },
     canAuthorizeTask(): boolean {
@@ -1135,6 +1137,8 @@ export default defineComponent({
      *  disabled radio explains itself instead of just being dead. */
     localUnavailableReason(): string {
       if (this.canRunLocally) return '';
+      if (isDesktop() && isGrantReference(this.token) && !canDelegate(this.token, true))
+        return this.$t('credential.message.unavailableSchedule') as string;
       const surface = getSurface();
       if (surface === 'ios' || surface === 'android') {
         return this.$t('chat.scheduledTasks.form.executionMobileUnsupported') as string;

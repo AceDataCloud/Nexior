@@ -85,6 +85,9 @@ export function installExecutionGrants() {
         throw new Error('Grant changed');
       }
     },
+    unavailableSchedule() {
+      ElMessage.error(t('message.unavailableSchedule'));
+    },
     failed(status) {
       if (status === 401) requestReauthentication();
       else ElMessage.error(t('message.grantUnavailable'));

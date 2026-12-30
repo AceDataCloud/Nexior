@@ -21,7 +21,7 @@ vi.mock('@/store', () => ({
 }));
 vi.mock('@/operators/common', () => ({ httpClient: { post: state.post }, anonymousHttpClient: { get: state.get } }));
 
-import { setFeatureConfigReader, syncFeaturesFromUrl } from '../featureFlag';
+import { isFeatureEnabled, setFeatureConfigReader, syncFeaturesFromUrl } from '../featureFlag';
 import { EVM_PAYMENT_NETWORKS } from './networks';
 import { assertX402NetworkEnabled, filterX402Requirements, isX402NetworkEnabled } from './featureGate';
 import { activeEvmWallet, connectEvmWallet, setActiveEvmWallet, setActiveWalletRail } from './evmWallet';
@@ -103,3 +103,30 @@ describe.each(Object.entries(EVM_PAYMENT_NETWORKS).filter(([alias]) => alias !==
     });
   }
 );
+
+it('keeps exchange and one-time-key policy out of previews and cookie overrides', () => {
+  const protectedNames = [
+    'api-key-once',
+    'api-token-exchange',
+    'device-execution-exchange',
+    'studio-token-exchange',
+    'playground-token-exchange',
+    'scheduled-execution-exchange',
+    'poivelle-execution-exchange',
+    'discord-execution-exchange',
+    'mcp-token-exchange',
+    'account-mcp-token-exchange',
+    'managed-execution-exchange'
+  ];
+  state.cookie = JSON.stringify(['__all__', ...protectedNames]);
+  url('all,optional,' + protectedNames.join(','));
+  for (const name of protectedNames) {
+    expect(isFeatureEnabled(name)).toBe(false);
+    state.flags[name] = true;
+    url('-' + name);
+    expect(isFeatureEnabled(name)).toBe(true);
+    expect(isFeatureEnabled(name, true)).toBe(false);
+    expect(state.cookie).not.toContain(name);
+  }
+  expect(isFeatureEnabled('optional')).toBe(true);
+});

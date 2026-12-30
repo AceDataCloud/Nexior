@@ -4,6 +4,7 @@ import type { IApplication, ICredential } from '@/models';
 import {
   configureExecutionGrants,
   delegatedPoivelle,
+  existingScheduleAccess,
   isGrantReference,
   resolveServiceToken,
   scheduledExecution,
@@ -136,6 +137,22 @@ describe('Studio execution grants', () => {
     expect(offlineConsent).toHaveBeenCalledOnce();
     await expect(scheduledExecution('legacy')).resolves.toEqual({});
   });
+  it.each(['holder', 'other'])(
+    'mixed rollout reuses only a prior matching in-memory schedule key for %s',
+    async (user) => {
+      const ctx = context();
+      Object.assign(ctx.state, { application: app, credential: { id: 'cred', user_id: user, token: 'legacy' } });
+      await setApplication(ctx, { ...app, credentials: [{ id: 'cred', user_id: 'holder', token: 'never-read' }] });
+      const ref = ctx.state.credential!.token!;
+      expect(existingScheduleAccess(ref)).toBe(user === 'holder' ? 'legacy' : undefined);
+      expect(request).toHaveBeenCalledOnce();
+      flags.add('scheduled-execution-exchange');
+      expect(existingScheduleAccess(ref)).toBeUndefined();
+      account = 'new-account';
+      expect(existingScheduleAccess(ref, true)).toBeUndefined();
+    }
+  );
+
   it('requires a separate device flag and user consent before exchanging a local grant', async () => {
     const bindDevice = vi.fn(async ({ issue }) => {
       await issue();

@@ -67,8 +67,8 @@ export interface SchedulerBridge {
   /** Hand main the Bearer token to persist (OS-encrypted, 0600). */
   deviceAccess?(account: string): Promise<{ available: boolean; bound: boolean; grant?: string }>;
   bindDevice?(payload: { token: string; account: string; grant: string; siteOrigin: string }): Promise<boolean>;
-  syncDevice?(account: string): Promise<void>;
-  setCredentials(token: string, siteOrigin?: string): Promise<boolean>;
+  syncDevice?(account: string, credentialId?: string): Promise<void>;
+  setCredentials(token: string, siteOrigin?: string, account?: string, credentialId?: string): Promise<boolean>;
   /** Sign-out. Keeps the device id so tasks bound to this machine survive. */
   clearCredentials(): Promise<boolean>;
   setDeviceName(name: string): Promise<boolean>;

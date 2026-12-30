@@ -18,6 +18,7 @@ type Runtime = {
     active: () => boolean;
     issue: () => Promise<{ device_token: string; grant_id: string; expires_in: number }>;
   }) => Promise<void>;
+  unavailableSchedule?: () => void;
   failed: (status?: number) => void;
 };
 let runtime: Runtime | undefined;
@@ -25,7 +26,7 @@ let serial = 0;
 const prefix = 'studio-ref:';
 const pending = new Map<string, Promise<string>>();
 const cache = new Map<string, { value: string; renewAt: number }>();
-const leases = new Map<string, { auth: Authority; grant: Grant }>();
+const leases = new Map<string, { auth: Authority; grant: Grant; legacySchedule?: string }>();
 const selections = new WeakMap<object, number>();
 const currentLease = new WeakMap<object, string>();
 
@@ -75,6 +76,11 @@ type Context = {
 // Service operators historically accept a string. In exchange mode the store only
 // gets a local, non-bearer handle. Only a reviewed transport may dereference it.
 export async function setApplication({ state, rootState, commit, dispatch }: Context, app: IApplication) {
+  const previous = state as { credential?: ICredential; application?: IApplication };
+  // Only the previously active, in-memory legacy selection can carry over
+  // during a mixed rollout. Never read a key from the new application list.
+  const held = previous.credential;
+  const heldApp = previous.application?.id;
   const run = ++serial;
   selections.set(state, run);
   release(currentLease.get(state));
@@ -112,7 +118,17 @@ export async function setApplication({ state, rootState, commit, dispatch }: Con
     if (!grant.id || !grant.credential_id || grant.application_id !== app.id || (id && grant.credential_id !== id))
       throw new Error('Execution grant mismatch');
     const reference = prefix + run;
-    leases.set(reference, { grant, auth });
+    const legacySchedule =
+      held?.token &&
+      held.user_id === auth.user &&
+      heldApp === app.id &&
+      held.id === grant.credential_id &&
+      !isGrantReference(held.token) &&
+      !held.token.startsWith('ace-session-v1.') &&
+      (!runtime.feature('scheduled-execution-exchange') || !runtime.feature('device-execution-exchange'))
+        ? held.token
+        : undefined;
+    leases.set(reference, { grant, auth, legacySchedule });
     currentLease.set(state, reference);
     const credential: ICredential = {
       id: grant.credential_id,
@@ -191,10 +207,16 @@ export function canDelegate(reference?: string, local = false) {
   );
 }
 
+export function existingScheduleAccess(reference?: string, local = false) {
+  if (!reference || canDelegate(reference, local)) return;
+  const lease = leases.get(reference);
+  return lease && matches(lease.auth) ? lease.legacySchedule : undefined;
+}
+
 export async function scheduledExecution(reference: string, deviceId?: string) {
   if (!isGrantReference(reference)) return {};
   if (!runtime || !canDelegate(reference, !!deviceId)) {
-    runtime?.failed();
+    runtime?.unavailableSchedule?.();
     throw new Error('Scheduled execution is unavailable');
   }
   const lease = leases.get(reference);
