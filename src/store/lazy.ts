@@ -72,7 +72,7 @@ function readSavedRootState(): Record<string, unknown> {
   try {
     const raw = cleanCredentialStorage(
       window.localStorage.getItem('vuex'),
-      store.state.config?.features?.['api-token-exchange'] === true
+      store.state.config?.features?.['api-key-once'] === true
     );
     if (!raw) return {};
     const parsed = JSON.parse(raw);

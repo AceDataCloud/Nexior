@@ -912,6 +912,7 @@ import type {
   IScheduledExecution
 } from '@/operators/scheduledTasks';
 import { findSavedChatModel, CHAT_MODEL_GROUPS, CHAT_MODEL_NAME_GPT_5_6_SOL } from '@/constants';
+import { credentialSelection } from '@/utils/credentialSelection';
 import { getSurface, isDesktop } from '@/utils/surface';
 import { desktopBridge, localExec, type LocalToolSpec } from '@/utils/desktop';
 import type { IChatModel, IChatModelGroup, ISite } from '@/models';
@@ -1122,6 +1123,9 @@ export default defineComponent({
       if (surface === 'web') return this.$t('chat.scheduledTasks.form.executionWebUnsupported') as string;
       return this.$t('chat.scheduledTasks.form.executionDeviceUnavailable') as string;
     },
+    selection(): string | undefined {
+      return credentialSelection(this.$store.state.chat?.credential);
+    },
     token(): string | undefined {
       return this.$store.state.chat?.credential?.token;
     },
@@ -1245,7 +1249,7 @@ export default defineComponent({
         void this.openTaskFromRoute(id);
       }
     },
-    token(token: string | undefined) {
+    selection(selected: string | undefined) {
       this.showTriggerDialog = false;
       this.resetTriggerSelection();
       this.tasksRequestId += 1;
@@ -1260,7 +1264,7 @@ export default defineComponent({
       this.connectorSkills = [];
       this.connectorMcpServers = [];
       this.connectorTemplates = [];
-      if (!token) {
+      if (!selected) {
         this.selectedTask = null;
         this.runs = [];
         this.runsRequestId += 1;
@@ -1298,6 +1302,7 @@ export default defineComponent({
     async loadConnectorIcons() {
       const loadId = ++this.connectorIconLoadId;
       if (!this.token || !this.tasks.length) return;
+      const selection = this.selection;
       const token = this.token;
       const needsTemplates = this.tasks.some((task) => !!task.template_source);
       const [catalog, capabilities, templates] = await Promise.allSettled([
@@ -1305,7 +1310,7 @@ export default defineComponent({
         scheduledTasksOperator.listAuthorizableCapabilities(token),
         needsTemplates ? scheduledTasksOperator.listTemplates(token) : Promise.resolve({ items: [] })
       ]);
-      if (this.token !== token || this.connectorIconLoadId !== loadId) return;
+      if (this.selection !== selection || this.connectorIconLoadId !== loadId) return;
       this.connectorCatalog = catalog.status === 'fulfilled' ? (catalog.value.data?.items ?? []) : [];
       this.connectorSkills = capabilities.status === 'fulfilled' ? capabilities.value.skills : [];
       this.connectorMcpServers = capabilities.status === 'fulfilled' ? capabilities.value.mcp_servers : [];

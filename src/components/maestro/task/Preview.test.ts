@@ -143,6 +143,21 @@ describe('maestro/task/Preview', () => {
     expect(wrapper.findComponent({ name: 'VideoPreview' }).exists()).toBe(true);
   });
 
+  it('keeps a loaded remix reference through renewal without using the bearer as its identity', async () => {
+    maestroOperatorMock.task.mockResolvedValueOnce({ data: sourceTask });
+    const credential = { token_once: true, id: 'key', application_id: 'app', user_id: 'user', token: 'old-token' };
+    const state = createMaestroState([remixTask], credential);
+    const wrapper = mountPreview([remixTask], state);
+    await flushPromises();
+    const vm = wrapper.vm as unknown as { referenceLoadKey: string };
+    const before = vm.referenceLoadKey;
+    expect(before).not.toContain('old-token');
+    state.credential!.token = 'renewed-token';
+    await flushPromises();
+    expect(vm.referenceLoadKey).toBe(before);
+    expect(wrapper.findComponent({ name: 'VideoPreview' }).exists()).toBe(true);
+  });
+
   it('ignores a stale response after the credential changes', async () => {
     let resolveFirst: ((value: { data: IMaestroTask }) => void) | undefined;
     maestroOperatorMock.task

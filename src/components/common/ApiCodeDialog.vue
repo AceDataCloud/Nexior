@@ -104,7 +104,7 @@
 
 <script lang="ts">
 import { withAppPreferences } from '@/utils/appNavigation';
-import { isCredentialRef, resolveServiceToken } from '@/utils/tokenExchange';
+import { isApiToken, resolveServiceToken } from '@/utils/tokenExchange';
 import { requireServiceToken } from '@/utils/requestAuth';
 import {
   CodeIcon,
@@ -223,7 +223,7 @@ export default defineComponent({
       return `${base}${p}`;
     },
     bearer(): string {
-      return this.token && !isCredentialRef(this.token) ? this.token : '<YOUR_API_KEY>';
+      return this.token && !isApiToken(this.token) ? this.token : '<YOUR_API_KEY>';
     },
     rawHeaders(): IRenderHeader[] {
       const out: IRenderHeader[] = [

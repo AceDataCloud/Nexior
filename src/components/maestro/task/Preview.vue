@@ -216,6 +216,7 @@ import AudioPreview from '@/components/common/AudioPreview.vue';
 import VideoPreview from '@/components/common/VideoPreview.vue';
 import FilePreview from '@/components/common/FilePreview.vue';
 import { isImageUrl, isVideoUrl, isAudioUrl } from '@/utils/is';
+import { credentialSelection } from '@/utils/credentialSelection';
 import { buildMaestroRemixConfig } from '@/utils/maestro';
 import { getMaestroReferenceTask } from './referenceTask';
 import ProgressSteps from './ProgressSteps.vue';
@@ -303,9 +304,9 @@ export default defineComponent({
     },
     referenceLoadKey(): string | undefined {
       const credential = this.$store.state.maestro?.credential;
-      const token = credential?.token;
-      if (!this.referenceTaskId || !token) return undefined;
-      return JSON.stringify([this.referenceTaskId, credential?.id || credential?.user_id || token, token]);
+      const selection = credentialSelection(credential);
+      if (!this.referenceTaskId || !selection) return undefined;
+      return JSON.stringify([this.referenceTaskId, credential?.id || credential?.user_id || selection, selection]);
     },
     referenceTask(): IMaestroTask | undefined {
       if (!this.referenceTaskId) return undefined;
@@ -436,7 +437,10 @@ export default defineComponent({
       const token = credential?.token;
       const taskId = this.referenceTaskId;
       if (!taskId || !token) return;
-      const credentialKey = credential?.id || credential?.user_id || token;
+      const credentialKey = credential?.token_once
+        ? credentialSelection(credential)
+        : credential?.id || credential?.user_id || token;
+      if (!credentialKey) return;
       const version = this.referenceLoadVersion;
       this.referenceLoadAttempt += 1;
       const task = await getMaestroReferenceTask(taskId, { token, credentialKey });

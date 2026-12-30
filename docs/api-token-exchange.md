@@ -1,9 +1,12 @@
-# Studio API token exchange
+# Studio credential selection
 
-The signed-in Platform configuration enables this only when `config.features['api-token-exchange'] === true`. Missing or false keeps the existing API key flow. URL previews do not opt in. Cached configuration cannot enable exchange. Legacy key snapshots survive offline startup until the server explicitly opts the account in. Short-lived API tokens and temporary references never enter these snapshots.
+Use the existing server rollout `api-key-once`. No separate Studio exchange flag is required.
+A credential marked `token_once: true` must exchange even after the holder leaves the rollout. A digest-backed key cannot be read back. A null token by itself does not authorize exchange. Ordinary unprotected selections keep using the saved key.
 
-Studio uses the existing application list. Select a personal Token held by the current user for this exact origin, then one without a host. Exclude expired, tagged, managed and delegated credentials. Only an owner without a matching personal credential can call the ordinary `POST /api/v1/credentials/` with `application_id` and `host`. The response may contain a key. Studio keeps only its ID and never retries creation after exchange denial.
+On application selection each service picks a credential held by the signed-in user for the current origin, then a personal credential without a host. Only the owner can create one on first use. The original creation response may contain both `token_once` and a plaintext key. For a protected selection take the ID and ignore the key.
 
-Studio sends its existing login bearer and `{credential_id}` to Auth at `POST /api/v1/auth/exchange/`. Ordinary API calls, chat streaming and polling use a short-lived API JWT. Studio caches it in memory, renews before expiry and clears references when login changes. It never retries the original paid request.
+Exchange the login bearer and `{credential_id}` at `POST /api/v1/auth/exchange/` during selection. Store the returned JWT in the service's in-memory `credential.token` on a separate credential object. Leave the application list untouched. Services selecting the same credential can reuse a valid JWT. A different credential needs its own token. Switching one service cannot replace the others' selections. On renewal, compare selections by user, application and credential IDs so the page keeps its drafts and in-flight results.
 
-Realtime, wallet and scheduled execution still require a readable original API key. No API JWT goes to the desktop scheduler, an offline worker, or a code example. Poivelle retains its independent credential flow. Verify these separate flows before increasing one-time key rollout. Disabling exchange cannot recover protected key material.
+Expired JWTs renew before ordinary API use. Never retry a paid request automatically. Clear the cache on account changes. Cached configuration cannot opt in, and the new bearer never enters local storage, examples, external requests or offline tasks. Legacy offline keys remain available with protection off.
+
+Realtime, x402 and scheduled execution still require their original key. Verify those paths separately before expanding one-time visibility. Deploy the compatible Auth and Gateway first, and keep verification available for protected credentials after rollback.

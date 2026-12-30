@@ -3,10 +3,10 @@ import commonPaths from '@/store/common/persist';
 const accountFields = new Set([...commonPaths, 'site', 'auth', 'status']);
 
 // A cached config is useful offline, but cannot opt a user into exchange.
-// Service keys are opaque strings. Only transient handles and compact JWTs
+// Service keys are opaque strings. Only protected credentials and compact JWTs
 // must always stay out of service credential snapshots, including on rollback.
-function transient(row?: { token?: string }) {
-  return !!row?.token && /^(?:credential-ref:|[\w-]+\.[\w-]+\.[\w-]+$)/.test(row.token);
+function transient(row?: { token?: string; token_once?: boolean }) {
+  return row?.token_once === true || (!!row?.token && /^[\w-]+\.[\w-]+\.[\w-]+$/.test(row.token));
 }
 
 export function clearServiceSelections(root: object, enabled: boolean) {
@@ -25,9 +25,9 @@ export function clearServiceSelections(root: object, enabled: boolean) {
 
 // Pass a detached reducer result or freshly parsed snapshot, never live config.
 export function credentialSnapshot(snapshot: Record<string, any>, enabled = false) {
-  if (snapshot.config?.features?.['api-token-exchange'] !== undefined) {
+  if (snapshot.config?.features?.['api-key-once'] !== undefined) {
     const features = { ...snapshot.config.features };
-    delete features['api-token-exchange'];
+    delete features['api-key-once'];
     snapshot.config = { ...snapshot.config, features };
   }
   clearServiceSelections(snapshot, enabled);

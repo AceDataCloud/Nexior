@@ -8,7 +8,7 @@ import { configureTokenExchange, resetTokenExchange } from './tokenExchange';
 
 export function installTokenExchange() {
   configureTokenExchange({
-    enabled: () => store.getters.config?.features?.['api-token-exchange'] === true,
+    enabled: () => store.getters.config?.features?.['api-key-once'] === true,
     current() {
       const user = store.state.user?.id;
       const account = store.state.token?.access;
@@ -30,7 +30,13 @@ export function installTokenExchange() {
       });
       if (!response.ok) throw Object.assign(new Error('Request failed'), { status: response.status });
       const data = await response.json();
-      return path === '/credentials/' ? { id: data.id } : data;
+      if (
+        path === '/credentials/' &&
+        (data.token_once === true || store.getters.config?.features?.['api-key-once'] === true)
+      ) {
+        return { id: data.id, token_once: true };
+      }
+      return data;
     },
     failed(status) {
       if (status === 401) requestReauthentication();

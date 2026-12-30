@@ -1,5 +1,5 @@
 export interface IConfigFeatures {
-  'api-token-exchange'?: boolean;
+  'api-key-once'?: boolean;
   DISCOUNT_FOR_X402?: number;
   ENABLE_PAYPAL?: boolean;
 }

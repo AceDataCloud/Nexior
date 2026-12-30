@@ -90,6 +90,7 @@
 </template>
 
 <script lang="ts">
+import { credentialSelection } from '@/utils/credentialSelection';
 import { CopyIcon, IdeaIcon, SuccessIcon } from '@acedatacloud/core/icons/components';
 import { defineComponent } from 'vue';
 import copy from 'copy-to-clipboard';
@@ -131,10 +132,13 @@ export default defineComponent({
     token(): string | undefined {
       const credential = this.$store?.state?.chat?.credential as ICredential | undefined;
       return credential?.token;
+    },
+    selection(): string | undefined {
+      return credentialSelection(this.$store?.state?.chat?.credential);
     }
   },
   watch: {
-    token: {
+    selection: {
       handler(value?: string) {
         if (value) {
           this.fetch();

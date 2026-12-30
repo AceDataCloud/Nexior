@@ -74,6 +74,30 @@ const setup = (referenceTypes: string[] = []) => {
 };
 describe('ACE Music creation form', () => {
   beforeEach(() => vi.clearAllMocks());
+  it('keeps an asset import draft across renewal but clears it when the credential changes', async () => {
+    vi.mocked(acemusicOperator.assets).mockResolvedValue({ data: { items: [], count: 0 } } as any);
+    const { wrapper, store } = setup(['midi']);
+    const credential = {
+      user_id: 'test-user',
+      application_id: 'test-app',
+      id: 'saved',
+      token_once: true,
+      token: 'first'
+    };
+    store.state.acemusic.credential = credential;
+    await wrapper.get('[id="tab-idea"]').trigger('click');
+    await wrapper.get('.asset-import [aria-expanded]').trigger('click');
+    const input = wrapper.get('.asset-import input[placeholder="https://…"]');
+    await input.setValue('https://example.test/draft.mid');
+    store.state.acemusic.credential.token = 'renewed';
+    await flushPromises();
+    expect((input.element as HTMLInputElement).value).toBe('https://example.test/draft.mid');
+    const other = { ...credential, id: 'other' };
+    store.state.acemusic.credential = other;
+    await flushPromises();
+    expect((input.element as HTMLInputElement).value).toBe('');
+    wrapper.unmount();
+  });
   it('prepares a chosen reference file and submits only the current URL on explicit import', async () => {
     vi.mocked(acemusicOperator.assets).mockResolvedValue({ data: { items: [], count: 0 } } as any);
     vi.mocked(httpClient.post).mockResolvedValue({ data: { file_url: 'https://example.test/first.mid' } });

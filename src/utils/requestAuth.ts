@@ -1,6 +1,6 @@
-import { existingKey, isCredentialRef, resolveServiceToken } from './tokenExchange';
+import { isApiToken, resolveServiceToken } from './tokenExchange';
 import axios, { type AxiosInstance, type InternalAxiosRequestConfig } from 'axios';
-import { BASE_URL_API, BASE_URL_X402 } from '@/constants';
+import { BASE_URL_API } from '@/constants';
 
 interface RequestAuthRuntime {
   getAccountToken: () => string | undefined;
@@ -77,17 +77,18 @@ const requestOrigin = (config: InternalAxiosRequestConfig): string | undefined =
 };
 
 export const installServiceRequestAuthGuard = (client: AxiosInstance = axios): (() => void) => {
-  const handles = new WeakSet<InternalAxiosRequestConfig>();
+  const sensitive = new WeakSet<InternalAxiosRequestConfig>();
   const interceptor = client.interceptors.request.use(async (config) => {
     const origin = requestOrigin(config);
     const token = bearerToken(config);
     const api = origin === new URL(BASE_URL_API).origin;
     if (api) requireServiceToken(token);
-    if (token && isCredentialRef(token)) {
-      if (!api && origin !== new URL(BASE_URL_X402).origin) throw new CredentialNotReadyError();
+    if (token && isApiToken(token)) {
+      if (!api) throw new CredentialNotReadyError();
       const scheduled = /^\/aichat2\/scheduled-tasks\/?$/.test(new URL(config.url || '', config.baseURL).pathname);
-      const bearer = api && !scheduled ? await resolveServiceToken(token) : requireServiceToken(existingKey(token));
-      handles.add(config);
+      if (scheduled) throw new CredentialNotReadyError();
+      const bearer = await resolveServiceToken(token);
+      sensitive.add(config);
       config.headers.set('Authorization', 'Bearer ' + bearer);
     }
     return config;
@@ -95,9 +96,9 @@ export const installServiceRequestAuthGuard = (client: AxiosInstance = axios): (
   // Axios retains request headers on both the response and the thrown error.
   // Unset the short bearer before UI callers or telemetry can inspect them.
   const scrub = (config?: InternalAxiosRequestConfig) => {
-    if (config && handles.has(config)) {
+    if (config && sensitive.has(config)) {
       config.headers.delete('Authorization');
-      handles.delete(config);
+      sensitive.delete(config);
     }
   };
   const response = client.interceptors.response.use(

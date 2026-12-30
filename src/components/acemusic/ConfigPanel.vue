@@ -279,6 +279,7 @@ import PromptTextarea from '@/components/common/PromptTextarea.vue';
 import AssetPanel from './AssetPanel.vue';
 import { ACEMUSIC_ASSET_TYPES } from '@/models/acemusic';
 import UploadAudio from '@/components/suno/config/UploadAudio.vue';
+import { credentialSelection } from '@/utils/credentialSelection';
 import { isAcemusicAudioPlayable } from '@/utils/acemusic';
 
 defineProps<{ submitting: boolean }>();
@@ -372,6 +373,7 @@ const pendingLyrics = computed(() => {
     ? task
     : undefined;
 });
+const selection = computed(() => credentialSelection(store.state.acemusic.credential));
 const checkingLyrics = ref(false);
 const lyricsVisible = ref(false),
   writingLyrics = ref(false),
@@ -398,6 +400,7 @@ async function generateLyrics() {
     !ensureLoggedIn()
   )
     return;
+  const selected = selection.value;
   const token = store.state.acemusic.credential?.token;
   if (!token || !store.state.user?.id || !store.state.acemusic.application?.id) {
     ElMessage.warning(t('acemusic.message.credential'));
@@ -413,7 +416,7 @@ async function generateLyrics() {
       token
     });
     if (data.task_id || data.success === true) settleAcemusicSubmission(store, submission);
-    if (token !== store.state.acemusic.credential?.token) return;
+    if (selected !== selection.value) return;
     const result = data.data?.[0];
     if (data.success !== true || !result?.text) {
       if (data.task_id && data.success !== false) {
@@ -444,6 +447,7 @@ async function generateLyrics() {
   }
 }
 async function checkLyrics() {
+  const selected = selection.value;
   const taskId = pendingLyrics.value?.id,
     token = store.state.acemusic.credential?.token;
   if (!taskId || !token || checkingLyrics.value) return;
@@ -454,7 +458,7 @@ async function checkLyrics() {
       status?: string;
       response?: { success?: boolean; data?: Array<{ title?: string; text?: string }> };
     }>(taskId, { token });
-    if (token !== store.state.acemusic.credential?.token || pendingLyrics.value?.id !== taskId) return;
+    if (selected !== selection.value || pendingLyrics.value?.id !== taskId) return;
     const result = data.response?.data?.[0];
     if (data.response?.success === true && result?.text) {
       patch({ custom: true, lyric: result.text, title: result.title || title.value });

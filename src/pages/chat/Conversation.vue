@@ -148,6 +148,7 @@ import { supportsClientTools, isDesktop, isWeb } from '@/utils/surface';
 import { openAuthorizeFlow } from '@/utils/connections/authorizeFlow';
 import { withAuthFrontendSession } from '@/utils/authHandoff';
 import { ensureLoggedIn } from '@/utils/login';
+import { credentialSelection } from '@/utils/credentialSelection';
 import { requireAccountToken } from '@/utils/requestAuth';
 import { localExec, type LocalToolSpec } from '@/utils/desktop';
 import { getBaseUrlPlatform } from '@/utils';
@@ -324,6 +325,9 @@ export default defineComponent({
     credential() {
       return this.$store.state.chat?.credential;
     },
+    selection(): string | undefined {
+      return credentialSelection(this.credential);
+    },
     memoryEnabled(): boolean {
       return this.$store.state.chat?.memoryEnabled !== false;
     },
@@ -383,7 +387,7 @@ export default defineComponent({
     // credential in parallel with this component's mount, so any work
     // that needs `credential.token` has to wait for it reactively
     // rather than running in mounted().
-    'credential.token': {
+    selection: {
       immediate: true,
       async handler(val: string | undefined) {
         if (!val) return;
@@ -488,7 +492,7 @@ export default defineComponent({
       (this.$refs.actions as InstanceType<typeof ConversationActions>)?.run(command, conversation);
     },
     // Idempotent restore for the URL-pinned conversation. Bails on
-    // missing token (credential.token watcher will retry), missing :id
+    // missing token (selection watcher will retry), missing :id
     // (new chat), or the skip flag set by `onRequest` after a stream
     // completes (we already have the messages locally).
     async onRestoreCurrentConversation() {

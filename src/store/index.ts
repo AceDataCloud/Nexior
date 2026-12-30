@@ -101,7 +101,7 @@ const persistReducer = (state: any): Record<string, any> => {
     }
     setPath(substate, path, value);
   }
-  return credentialSnapshot(substate, state.config?.features?.['api-token-exchange'] === true);
+  return credentialSnapshot(substate, state.config?.features?.['api-key-once'] === true);
 };
 
 const store = createStore({

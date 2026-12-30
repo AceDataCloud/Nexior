@@ -1,4 +1,4 @@
-import { existingKey, isCredentialRef, resolveServiceToken } from '@/utils/tokenExchange';
+import { existingKey, isApiToken, resolveServiceToken } from '@/utils/tokenExchange';
 import axios, { AxiosResponse } from 'axios';
 import {
   ApiError,
@@ -51,7 +51,7 @@ class ChatOperator {
         if (walletMode && activeWalletRail() !== 'solana') {
           throw new BaseError(402, 'payment_authorization_required', '');
         }
-        if (walletMode && isCredentialRef(options.token))
+        if (walletMode && isApiToken(options.token))
           options = { ...options, token: requireServiceToken(existingKey(options.token)) };
         if (walletMode && !continuousPaymentActive()) {
           await refreshContinuousPaymentAuthorization(options.token).catch(() => undefined);

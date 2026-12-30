@@ -30,6 +30,7 @@ import { applicationOperator } from '@/operators';
 import { ERROR_CODE_DUPLICATION } from '@/constants';
 import ApplicationConfirm from '@/components/application/Confirm.vue';
 import { getFinalApplication } from '@/utils';
+import { becameWriteOnly } from '@/utils/tokenExchange';
 import { isScenarioX402Supported, scenarioPaymentState } from '@/utils/x402/scenarioPayment';
 import { track } from '@/plugins/telemetry';
 
@@ -152,14 +153,18 @@ export default defineComponent({
         this.$store.dispatch('getApplications'),
         this.$store.dispatch(`${this.appName}/getApplications`)
       ]);
-      // Update via the plain mutation with a fresh copy from the just-fetched
-      // list — NOT the setApplication action, which would re-run credential
-      // creation on every tick.
-      const current = this.$store.state[this.appName]?.application;
+      // Use a plain mutation for balance-only changes. Exchange if the
+      // selected credential has just become write-only.
+      const service = this.$store.state[this.appName];
+      const current = service?.application;
       if (!current) return;
       const fresh = this.applications?.find((a) => a.id === current.id);
       if (fresh && fresh !== current) {
-        this.$store.commit(`${this.appName}/setApplication`, fresh);
+        if (service && 'credential' in service && becameWriteOnly(service.credential, fresh)) {
+          await this.$store.dispatch(`${this.appName}/setApplication`, fresh);
+        } else {
+          this.$store.commit(`${this.appName}/setApplication`, fresh);
+        }
       }
     },
     async initialize() {

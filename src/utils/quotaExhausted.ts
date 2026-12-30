@@ -1,4 +1,5 @@
 import { reactive } from 'vue';
+import { becameWriteOnly } from './tokenExchange';
 import type { IApplication } from '@/models';
 import store from '@/store';
 import { ERROR_CODE_USED_UP } from '@/constants';
@@ -58,7 +59,11 @@ async function refreshQuota(namespace: string, applicationId: string | undefined
     quotaExhaustedState.balanceState = 'unavailable';
     return;
   }
-  store.commit(`${namespace}/setApplication`, application);
+  if (moduleState(namespace)?.application?.id !== application.id) return;
+  if (becameWriteOnly(moduleState(namespace)?.credential, application)) {
+    await store.dispatch(`${namespace}/setApplication`, application);
+    if (requestId !== quotaExhaustedState.requestId || !quotaExhaustedState.visible) return;
+  } else store.commit(`${namespace}/setApplication`, application);
   quotaExhaustedState.application = application;
   quotaExhaustedState.availableCredits = getEffectiveApplicationBalance(application, globalApplications);
   quotaExhaustedState.balanceState = 'current';

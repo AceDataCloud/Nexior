@@ -64,7 +64,7 @@ export const setSite = (state: IRootState, payload: any): void => {
 };
 
 export const setConfig = (state: IRootState, payload: any): void => {
-  if (payload?.features?.['api-token-exchange'] === true && state.config?.features?.['api-token-exchange'] !== true)
+  if (payload?.features?.['api-key-once'] === true && state.config?.features?.['api-key-once'] !== true)
     clearServiceSelections(state, true);
   state.config = payload;
 };
