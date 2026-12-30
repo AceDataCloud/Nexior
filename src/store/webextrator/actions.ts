@@ -1,3 +1,4 @@
+import { setApplication } from '@/utils/tokenExchange';
 import { applicationOperator, credentialOperator, serviceOperator, webextratorOperator } from '@/operators';
 import { ActionContext } from 'vuex';
 import { IApplication, ICredential, IService, IWebextratorConfig, Status } from '@/models';
@@ -9,29 +10,7 @@ export const resetAll = ({ commit }: ActionContext<IWebextratorState, IRootState
   commit('resetAll');
 };
 
-export const setApplication = async ({ commit, dispatch, rootState }: any, payload: IApplication): Promise<void> => {
-  console.debug('webextrator: set application', payload);
-  commit('setApplication', payload);
-  if (!payload) {
-    return;
-  }
-  // Credential-as-Authorization: skip auto-createCredential when the user is
-  // a grantee — pick the credential that already belongs to them.
-  const me = rootState?.user?.id;
-  const isGranted = payload?.role === 'grantee';
-  let credential = payload?.credentials?.find((credential) => credential?.host === window.location.origin);
-  if (!credential && isGranted) {
-    credential = payload?.credentials?.find((credential) => credential?.user_id === me);
-  }
-  if (credential) {
-    commit('setCredential', credential);
-  } else if (!isGranted) {
-    await dispatch('createCredential');
-  } else {
-    console.warn('no credential available for granted application', payload);
-    commit('setCredential', undefined);
-  }
-};
+export { setApplication };
 
 export const setApplications = async ({ commit }: any, payload: IApplication[]): Promise<void> => {
   commit('setApplications', payload);

@@ -1,3 +1,4 @@
+import { setApplication } from '@/utils/tokenExchange';
 import { applicationOperator, credentialOperator, serviceOperator } from '@/operators';
 import { buildSerpRequest, serpOperator } from '@/operators/serp';
 import type { OperatorRequestOptions } from '@/operators/x402';
@@ -12,35 +13,9 @@ export const resetAll = ({ commit }: ActionContext<ISerpState, IRootState>): voi
   commit('resetAll');
 };
 
-export const setApplication = async ({ commit, dispatch, rootState }: any, payload: IApplication): Promise<void> => {
-  console.debug('set application', payload);
-  commit('setApplication', payload);
-  if (!payload) {
-    console.debug('application is null, return');
-    return;
-  }
-  // Credential-as-Authorization: skip auto-createCredential when the user is
-  // a grantee — pick the credential that already belongs to them.
-  const me = rootState?.user?.id;
-  const isGranted = payload?.role === 'grantee';
-  let credential = payload?.credentials?.find((credential) => credential?.host === window.location.origin);
-  if (!credential && isGranted) {
-    credential = payload?.credentials?.find((credential) => credential?.user_id === me);
-  }
-  if (credential) {
-    console.debug('credential exists, set credential', credential);
-    commit('setCredential', credential);
-  } else if (!isGranted) {
-    console.debug('credential not exists, start to create credential for application', payload);
-    await dispatch('createCredential');
-  } else {
-    console.warn('no credential available for granted application', payload);
-    commit('setCredential', undefined);
-  }
-};
+export { setApplication };
 
 export const setApplications = async ({ commit }: any, payload: IApplication[]): Promise<void> => {
-  console.debug('set applications', payload);
   commit('setApplications', payload);
 };
 
@@ -50,25 +25,20 @@ export const setService = async ({ commit }: any, payload: IService): Promise<vo
 };
 
 export const setCredential = async ({ commit }: any, payload: ICredential): Promise<void> => {
-  console.debug('set credential', payload);
   commit('setCredential', payload);
 };
 
 export const createCredential = async ({ commit, state }: any): Promise<ICredential | undefined> => {
   const application = state.application;
-  console.debug('prepare to create credential for application', application);
   if (!application) {
     console.error('Application not found');
     return undefined;
   }
-  console.debug('creating create credential for application', application);
   const { data: credential } = await credentialOperator.create({
     application_id: application?.id,
     host: window.location.origin
   });
-  console.debug('created credential success', credential);
   commit('setCredential', credential);
-  console.debug('end createCredential');
   return credential;
 };
 
@@ -92,7 +62,6 @@ export const getApplications = async ({
   commit,
   state
 }: ActionContext<ISerpState, IRootState>): Promise<IApplication[] | undefined> => {
-  console.debug('start to get applications for serp');
   state.status.getApplications = Status.Request;
   try {
     const { data: applications } = await applicationOperator.getAll({

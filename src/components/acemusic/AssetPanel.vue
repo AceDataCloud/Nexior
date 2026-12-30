@@ -102,6 +102,7 @@ import type { AcemusicAssetType, IAcemusicAsset, IAcemusicAssetUpload, IAcemusic
 import { acemusicOperator } from '@/operators/acemusic';
 import { httpClient } from '@/operators/common';
 import { ensureLoggedIn, getConsumption } from '@/utils';
+import { credentialSelection } from '@/utils/credentialSelection';
 import { formatBytes, isUploadSizeAllowed } from '@/utils/uploadSize';
 import {
   isDefiniteAcemusicRejection,
@@ -115,7 +116,13 @@ import ScenarioUploadButton from '@/components/common/ScenarioUploadButton.vue';
 const props = defineProps<{ types: readonly AcemusicAssetType[] }>();
 const store = useStore();
 const token = computed(() => store.state.acemusic.credential?.token as string | undefined);
-const scope = computed(() => JSON.stringify([store.state.user?.id, store.state.acemusic.application?.id, token.value]));
+const scope = computed(() =>
+  JSON.stringify([
+    store.state.user?.id,
+    store.state.acemusic.application?.id,
+    credentialSelection(store.state.acemusic.credential)
+  ])
+);
 const service = computed(() => store.state.acemusic.service);
 const selectedId = computed(() => store.state.acemusic.config?.asset_id);
 const pending = computed(() => pendingAcemusicSubmission(store, 'assets'));
@@ -277,7 +284,7 @@ async function submitOrCheck() {
     const { data } = await acemusicOperator.task<{
       state: string;
       response?: { success: boolean; data?: IAcemusicAsset; error?: { message: string } };
-    }>(saved.taskId!, options);
+    }>(saved.taskId!, { token: token.value });
     if (!current(owner)) return;
     if (data.state === 'succeeded' && data.response?.data?.id) {
       const asset = data.response.data;

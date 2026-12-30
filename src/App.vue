@@ -36,6 +36,7 @@ import { App as CapApp } from '@capacitor/app';
 import { Browser } from '@capacitor/browser';
 import { ElMessage } from 'element-plus';
 import { isNative, isDesktop } from '@/utils/surface';
+import { existingKey } from '@/utils/tokenExchange';
 import { desktopBridge } from '@/utils/desktop';
 import { currentSiteOrigin, ensureLoggedIn } from '@/utils';
 import { installUploadAuthGuard } from '@/utils/uploadAuthGuard';
@@ -176,7 +177,7 @@ export default defineComponent({
       // store — without this handoff a local task stops firing the moment the
       // window closes, which looks identical to the machine being asleep.
       this.offCredentialWatch = this.$watch(
-        () => this.$store.state.chat?.credential?.token as string | undefined,
+        () => existingKey(this.$store.state.chat?.credential?.token),
         (token) => {
           if (token) void bridge?.scheduler?.setCredentials(token, currentSiteOrigin());
           else void bridge?.scheduler?.clearCredentials();

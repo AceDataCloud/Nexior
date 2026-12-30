@@ -1,3 +1,4 @@
+import { isApiToken, resolveServiceToken } from './tokenExchange';
 import axios, { type AxiosInstance, type InternalAxiosRequestConfig } from 'axios';
 import { BASE_URL_API } from '@/constants';
 
@@ -76,10 +77,43 @@ const requestOrigin = (config: InternalAxiosRequestConfig): string | undefined =
 };
 
 export const installServiceRequestAuthGuard = (client: AxiosInstance = axios): (() => void) => {
-  const interceptor = client.interceptors.request.use((config) => {
-    if (requestOrigin(config) !== new URL(BASE_URL_API).origin) return config;
-    requireServiceToken(bearerToken(config));
+  const sensitive = new WeakSet<InternalAxiosRequestConfig>();
+  const interceptor = client.interceptors.request.use(async (config) => {
+    const origin = requestOrigin(config);
+    const token = bearerToken(config);
+    const api = origin === new URL(BASE_URL_API).origin;
+    if (api) requireServiceToken(token);
+    if (token && isApiToken(token)) {
+      if (!api) throw new CredentialNotReadyError();
+      const scheduled = /^\/aichat2\/scheduled-tasks\/?$/.test(new URL(config.url || '', config.baseURL).pathname);
+      if (scheduled) throw new CredentialNotReadyError();
+      const bearer = await resolveServiceToken(token);
+      sensitive.add(config);
+      config.headers.set('Authorization', 'Bearer ' + bearer);
+    }
     return config;
   });
-  return () => client.interceptors.request.eject(interceptor);
+  // Axios retains request headers on both the response and the thrown error.
+  // Unset the short bearer before UI callers or telemetry can inspect them.
+  const scrub = (config?: InternalAxiosRequestConfig) => {
+    if (config && sensitive.has(config)) {
+      config.headers.delete('Authorization');
+      sensitive.delete(config);
+    }
+  };
+  const response = client.interceptors.response.use(
+    (result) => {
+      scrub(result.config);
+      return result;
+    },
+    (error) => {
+      scrub(error?.config);
+      scrub(error?.response?.config);
+      return Promise.reject(error);
+    }
+  );
+  return () => {
+    client.interceptors.request.eject(interceptor);
+    client.interceptors.response.eject(response);
+  };
 };

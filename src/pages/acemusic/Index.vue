@@ -56,6 +56,7 @@ import { acemusicOperator, buildAcemusicAudioRequest, isAcemusicRequestValid } f
 import type { IAcemusicTask } from '@/models';
 import { Status } from '@/models';
 import { ensureLoggedIn } from '@/utils';
+import { credentialSelection } from '@/utils/credentialSelection';
 import { mergeAcemusicTasks } from '@/utils/acemusic';
 import { taskHistoryMixin } from '@/utils/taskHistoryMixin';
 import { taskPollingMixin } from '@/utils/taskPollingMixin';
@@ -97,6 +98,9 @@ export default defineComponent({
     credential() {
       return this.$store.state.acemusic?.credential;
     },
+    selection(): string | undefined {
+      return credentialSelection(this.credential);
+    },
     tasks() {
       return this.$store.state.acemusic?.tasks;
     },
@@ -117,7 +121,7 @@ export default defineComponent({
         if (value) void this.loadHistory();
       }
     },
-    'credential.token'(value: string | undefined, previous: string | undefined) {
+    selection(value: string | undefined, previous: string | undefined) {
       if (value === previous) return;
       this.$store.commit('acemusic/setTasks', undefined);
       this.$store.commit('acemusic/setAudio', { id: '', volume: 100 });
@@ -178,6 +182,7 @@ export default defineComponent({
     async generate() {
       if (this.submitting || !this.enabled || this.pendingGeneration || !ensureLoggedIn()) return;
       const token = this.credential?.token;
+      const selection = this.selection;
       if (!token || !this.$store.state.user?.id || !this.$store.state.acemusic.application?.id) {
         ElMessage.warning(this.$t('acemusic.message.credential'));
         return;
@@ -189,7 +194,7 @@ export default defineComponent({
       try {
         const { data } = await instrumentGeneration('acemusic', acemusicOperator.audio(request, { token }));
         if (data.task_id) settleAcemusicSubmission(this.$store, submission);
-        if (token !== this.credential?.token) return;
+        if (selection !== this.selection) return;
         if (!data.task_id || data.success === false) throw new Error(this.$t('acemusic.message.failed'));
         const task: IAcemusicTask = {
           id: data.task_id,

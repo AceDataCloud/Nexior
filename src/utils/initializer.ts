@@ -136,12 +136,10 @@ export const initializeConfig = async () => {
 export const initializeToken = async () => {
   const query = new URLSearchParams(window.location.search);
   const code = query.get('code');
-  console.debug('get code', code);
   // avoid exchanging the same code multiple times (e.g., page re-render)
   const usedCodeKey = 'oauth_code_used';
   if (!code) return;
   if (store.state.token?.access && !isAddingAccount()) {
-    console.debug('access token already exists, skip code exchange');
     return;
   }
   const cached = sessionStorage.getItem(usedCodeKey);
@@ -149,15 +147,13 @@ export const initializeToken = async () => {
     console.debug('code already exchanged in this session, skip');
     return;
   }
-  console.debug('start get token by code', code);
   try {
-    const token = await store.dispatch('getToken', code);
+    await store.dispatch('getToken', code);
     sessionStorage.setItem(usedCodeKey, code);
     // strip code from URL to avoid re-trigger on refresh
     const url = new URL(window.location.href);
     url.searchParams.delete('code');
     window.history.replaceState({}, document.title, url.toString());
-    console.debug('success get token', token);
   } catch (err) {
     sessionStorage.removeItem(usedCodeKey);
     throw err;
@@ -177,7 +173,6 @@ export const initializeSiteAccent = () => {
 export const initializeUser = async () => {
   const token = store.state.token as IToken;
   if (!token?.access) {
-    console.debug('no access token, skip get user');
     return;
   }
   console.debug('start to get user');

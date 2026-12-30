@@ -1,3 +1,4 @@
+import { credentialSelection } from '@/utils/credentialSelection';
 import { createTaskActions } from '@/store/factories/createTaskActions';
 import { acemusicOperator } from '@/operators/acemusic';
 import { applicationOperator } from '@/operators';
@@ -44,22 +45,24 @@ export default {
     }
   },
   async getTasks({ state, commit }: any, args: IAcemusicTaskFilter & { replace?: boolean } = {}) {
+    const selection = credentialSelection(state.credential);
     const token = state.credential?.token;
     if (!token) return [];
     state.status.getTasks = Status.Request;
     try {
       const { data } = await acemusicOperator.tasks(args, { token });
-      if (token !== state.credential?.token) return [];
+      if (selection !== credentialSelection(state.credential)) return [];
       commit('setTasksItems', mergeAcemusicTasks(args.replace ? [] : state.tasks?.items || [], data.items || []));
       commit('setTasksTotal', data.count);
       state.status.getTasks = Status.Success;
       return data.items || [];
     } catch (error) {
-      if (token === state.credential?.token) state.status.getTasks = Status.Error;
+      if (selection === credentialSelection(state.credential)) state.status.getTasks = Status.Error;
       throw error;
     }
   },
   async refreshPendingTasks({ state, commit }: any) {
+    const selection = credentialSelection(state.credential);
     const token = state.credential?.token;
     const ids = (state.tasks?.items || [])
       .filter(isAcemusicTaskPending)
@@ -67,7 +70,7 @@ export default {
       .map((t: IAcemusicTask) => t.id);
     if (!token || !ids.length) return [];
     const { data } = await acemusicOperator.tasks({ ids }, { token });
-    if (token !== state.credential?.token) return [];
+    if (selection !== credentialSelection(state.credential)) return [];
     commit('setTasksItems', mergeAcemusicTasks(state.tasks?.items || [], data.items || []));
     return data.items || [];
   },

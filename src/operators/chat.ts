@@ -1,3 +1,4 @@
+import { existingKey, isApiToken, resolveServiceToken } from '@/utils/tokenExchange';
 import axios, { AxiosResponse } from 'axios';
 import {
   ApiError,
@@ -50,13 +51,15 @@ class ChatOperator {
         if (walletMode && activeWalletRail() !== 'solana') {
           throw new BaseError(402, 'payment_authorization_required', '');
         }
+        if (walletMode && isApiToken(options.token))
+          options = { ...options, token: requireServiceToken(existingKey(options.token)) };
         if (walletMode && !continuousPaymentActive()) {
           await refreshContinuousPaymentAuthorization(options.token).catch(() => undefined);
           selectContinuousPayment(true);
         }
         const continuous = walletMode && continuousPaymentActive();
         if (walletMode && !continuous) throw new BaseError(402, 'payment_authorization_required', '');
-        const token = continuous ? options.token : requireServiceToken(options.token);
+        const token = continuous ? options.token : await resolveServiceToken(requireServiceToken(options.token));
         const response = await fetch(`${continuous ? BASE_URL_X402 : BASE_URL_API}/aichat2/conversations`, {
           method: 'POST',
           headers: {
@@ -67,6 +70,7 @@ class ChatOperator {
             ...siteHeaders()
           },
           signal: options.signal,
+          redirect: 'error',
           body: JSON.stringify(data)
         });
 

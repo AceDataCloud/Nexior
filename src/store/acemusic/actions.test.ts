@@ -5,6 +5,27 @@ vi.mock('@/operators/acemusic', () => ({ acemusicOperator: { tasks: vi.fn() } })
 vi.mock('@/operators', () => ({ applicationOperator: {}, credentialOperator: {}, serviceOperator: {} }));
 describe('ACE Music history isolation and recovery', () => {
   beforeEach(() => vi.clearAllMocks());
+  const exchanged = { user_id: 'holder', application_id: 'app', id: 'key', token_once: true, token: 'first' };
+  it('accepts an in-flight history result after renewing the same selection', async () => {
+    const items = [{ id: 'current' }];
+    vi.mocked(acemusicOperator.tasks).mockResolvedValueOnce({ data: { count: 1, items } } as any);
+    const state = { credential: exchanged, status: {} };
+    const commit = vi.fn();
+    const pending = actions.getTasks({ state, commit });
+    state.credential = { ...exchanged, token: 'renewed' };
+    await pending;
+    expect(commit).toHaveBeenCalledWith('setTasksItems', items);
+  });
+  it.each(['user_id', 'application_id', 'id'])('rejects late polling results after changing %s', async (field) => {
+    vi.mocked(acemusicOperator.tasks).mockResolvedValueOnce({ data: { items: [] } } as any);
+    const state = { credential: exchanged, tasks: { items: [{ id: 'task', state: 'processing' }] } };
+    const commit = vi.fn();
+    const pending = actions.refreshPendingTasks({ state, commit });
+    state.credential = { ...exchanged, [field]: 'other' };
+    await pending;
+    expect(acemusicOperator.tasks).toHaveBeenCalledOnce();
+    expect(commit).not.toHaveBeenCalled();
+  });
   it('does not repopulate history when the selected application changes during a request', async () => {
     let resolve!: (value: any) => void;
     vi.mocked(acemusicOperator.tasks).mockImplementation(

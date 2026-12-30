@@ -14,6 +14,8 @@ export interface ICredential {
   used_amount?: number;
   expired_at?: string;
   token?: string;
+  token_once?: boolean;
+  tags?: string[];
   username?: string;
   password?: string;
   application?: IApplication;

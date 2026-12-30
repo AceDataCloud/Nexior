@@ -1,3 +1,4 @@
+import { clearServiceSelections } from '@/utils/credentialStorage';
 import { rememberAccount } from '@/utils/auth/accountSessions';
 import { IApplication, IToken, IUser } from '@/models';
 import { IRootState, ISetting } from './models';
@@ -63,6 +64,8 @@ export const setSite = (state: IRootState, payload: any): void => {
 };
 
 export const setConfig = (state: IRootState, payload: any): void => {
+  if (payload?.features?.['api-key-once'] === true && state.config?.features?.['api-key-once'] !== true)
+    clearServiceSelections(state, true);
   state.config = payload;
 };
 
@@ -78,7 +81,6 @@ export const setCurrency = (state: IRootState, payload: string): void => {
 };
 
 export const setApplications = (state: IRootState, payload: IApplication[]): void => {
-  console.debug('set applications for global', payload);
   state.applications = payload;
 };
 

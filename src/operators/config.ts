@@ -1,11 +1,12 @@
 import { AxiosResponse } from 'axios';
-import { anonymousHttpClient } from './common';
+import { anonymousHttpClient, optionalHttpClient } from './common';
 import { IConfigResponse } from '@/models';
 
 class ConfigService {
   key = 'config';
 
-  async get(): Promise<AxiosResponse<IConfigResponse>> {
+  async get(authenticated = false): Promise<AxiosResponse<IConfigResponse>> {
+    if (authenticated) return optionalHttpClient.get('/config/');
     return await anonymousHttpClient.get(`/${this.key}/`);
   }
 }

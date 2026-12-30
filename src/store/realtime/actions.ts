@@ -1,3 +1,4 @@
+import { setApplication as selectApplication } from '@/utils/tokenExchange';
 import { applicationOperator, credentialOperator, serviceOperator } from '@/operators';
 import { ActionContext } from 'vuex';
 import { IRootState } from '../common/models';
@@ -55,23 +56,8 @@ export const createCredential = async ({ commit, state }: any): Promise<ICredent
   }
 };
 
-export const setApplication = async ({ commit, dispatch, rootState }: any, payload: IApplication): Promise<void> => {
-  commit('setApplication', payload);
-  if (!payload) return;
-  const me = rootState?.user?.id;
-  const isGranted = payload?.role === 'grantee';
-  let credential = payload?.credentials?.find((c: ICredential) => c?.host === window.location.origin);
-  if (!credential && isGranted) {
-    credential = payload?.credentials?.find((c: ICredential) => c?.user_id === me);
-  }
-  if (credential) {
-    commit('setCredential', credential);
-  } else if (!isGranted) {
-    await dispatch('createCredential');
-  } else {
-    commit('setCredential', undefined);
-  }
-};
+export const setApplication = (ctx: ActionContext<IRealtimeState, IRootState>, app: IApplication) =>
+  selectApplication(ctx, app, true);
 
 // Orchestrate provisioning: service -> applications -> selected app -> credential.
 export const init = async ({ dispatch, state, rootState }: any): Promise<ICredential | undefined> => {
