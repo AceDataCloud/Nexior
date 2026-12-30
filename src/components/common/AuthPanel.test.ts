@@ -61,6 +61,7 @@ describe('classifyNativeAppleLoginError', () => {
 
 describe('AuthPanel fresh authentication', () => {
   afterEach(() => {
+    vi.restoreAllMocks();
     reauth.native = reauth.desktop = reauth.ios = false;
     reauth.openBrowser.mockClear();
     reauth.openOAuth.mockClear();
@@ -131,6 +132,70 @@ describe('AuthPanel fresh authentication', () => {
       await (AuthPanel.beforeUnmount as () => Promise<void>).call(context);
     }
   );
+
+  it('keeps native Apple login pending when the backend requires verification', async () => {
+    reauth.ios = true;
+    reauth.appleAuthorize.mockResolvedValue({ response: { identityToken: 'native-identity-token' } });
+    const challenge = {
+      status: 'mfa_required',
+      challenge_token: 'challenge',
+      methods: ['email_code'],
+      destination: 'o***@example.com',
+      expires_in: 300
+    };
+    vi.spyOn(axios, 'post').mockResolvedValue({ data: challenge });
+    const frame = {} as Window;
+    const dispatch = vi.fn();
+    const context = {
+      ...AuthPanel.methods,
+      isNative: false,
+      isInAppLogin: true,
+      reauthenticate: false,
+      authOrigin: 'https://auth.example.com',
+      nativeRedirect: 'com.acedatacloud.nexior',
+      inviterId: undefined,
+      useBrowser: false,
+      unmounted: false,
+      nativeChallenge: null as unknown,
+      $refs: { iframe: { contentWindow: frame } },
+      $store: { dispatch },
+      messageHandler: null as ((event: MessageEvent) => Promise<void>) | null,
+      browserFinishedHandle: null
+    };
+    await (AuthPanel.mounted as () => Promise<void>).call(context);
+    await context.messageHandler!({
+      origin: context.authOrigin,
+      source: frame,
+      data: { name: 'nativeOAuth', data: { provider: 'apple' } }
+    } as MessageEvent);
+    expect(context.nativeChallenge).toEqual(challenge);
+    expect(dispatch).not.toHaveBeenCalled();
+    await (AuthPanel.beforeUnmount as () => Promise<void>).call(context);
+  });
+
+  it('stores the native session only after the verification component succeeds', async () => {
+    const dispatch = vi.fn().mockResolvedValue(undefined);
+    const commit = vi.fn();
+    const push = vi.fn().mockResolvedValue(undefined);
+    const context = {
+      ...AuthPanel.methods,
+      $store: { dispatch, commit, state: { site: { origin: 'https://studio.example' } } },
+      $router: { push },
+      $t: (key: string) => key
+    };
+    const session = {
+      status: 'authenticated' as const,
+      access_token: 'access',
+      refresh_token: 'refresh',
+      code: 'sso-code',
+      user_id: 'user'
+    };
+    await context.onNativeVerificationSuccess!(session);
+    expect(dispatch).toHaveBeenCalledWith('setToken', { access: 'access', refresh: 'refresh' });
+    expect(dispatch).toHaveBeenCalledWith('getUser');
+    expect(commit).toHaveBeenCalledWith('setAuth', { visible: false, reauthenticate: false });
+    expect(push).toHaveBeenCalledWith('/');
+  });
 });
 
 describe('AuthPanel message listener lifecycle', () => {

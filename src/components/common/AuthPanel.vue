@@ -17,6 +17,12 @@
       <div v-if="useBrowser" class="auth-frame-modal__loading">
         <p>{{ $t('common.status.loading') }}</p>
       </div>
+      <native-login-challenge
+        v-else-if="nativeChallenge"
+        :initial-challenge="nativeChallenge"
+        @success="onNativeVerificationSuccess"
+        @cancel="nativeChallenge = null"
+      />
       <iframe
         v-else
         ref="iframe"
@@ -44,6 +50,13 @@
 import { withAppPreferences } from '@/utils/appNavigation';
 import { cancelAddingAccount } from '@/utils/auth/accountSessions';
 import { authReturnPath } from '@/utils/auth/returnPath';
+import {
+  isNativeLoginChallenge,
+  isNativeLoginSession,
+  type NativeLoginChallenge as NativeChallengeData,
+  type NativeLoginSession
+} from '@/utils/nativeLoginChallenge';
+import NativeLoginChallenge from './NativeLoginChallenge.vue';
 import { CloseIcon } from '@acedatacloud/core/icons/components';
 import { defineComponent } from 'vue';
 import axios from 'axios';
@@ -83,6 +96,7 @@ export default defineComponent({
   components: {
     CloseIcon,
     ElDialog,
+    NativeLoginChallenge,
     QrCode
   },
   data() {
@@ -90,6 +104,7 @@ export default defineComponent({
       showQR: false,
       qrLink: '',
       useBrowser: false,
+      nativeChallenge: null as NativeChallengeData | null,
       messageHandler: null as ((event: MessageEvent) => Promise<void>) | null,
       browserFinishedHandle: null as PluginListenerHandle | null,
       unmounted: false
@@ -190,7 +205,7 @@ export default defineComponent({
       if (event.origin !== this.authOrigin || event.source !== iframe?.contentWindow) {
         return;
       }
-      console.debug('received from child page', event);
+      console.debug('received auth frame message', typeof event.data?.name === 'string' ? event.data.name : 'unknown');
       if (event.data.name === 'nativeOAuth' && this.isInAppLogin) {
         const provider = event.data.data?.provider;
         // On iOS, Apple Sign In must use the native ASAuthorization sheet —
@@ -207,6 +222,7 @@ export default defineComponent({
               redirectURI: '',
               scopes: 'email name'
             });
+            if (this.unmounted) return;
             if (!response?.identityToken) {
               throw new Error('apple identity_token missing');
             }
@@ -230,20 +246,14 @@ export default defineComponent({
               },
               { timeout: 20000 }
             );
+            if (this.unmounted) return;
             const data = loginResp.data;
-            const token = {
-              access: data.access_token,
-              refresh: data.refresh_token,
-              expiration: data.expires_in
-            };
-            if (await this.$store.dispatch('setToken', token)) return;
-            await this.$store.dispatch('getUser');
-            if (!this.$store.state.site?.origin) {
-              await this.$store.dispatch('initializeSite');
+            if (isNativeLoginChallenge(data)) {
+              this.nativeChallenge = data;
+              return;
             }
-            track('apple_login_success', { action: 'native_ios' });
-            this.$store.commit('setAuth', { visible: false, reauthenticate: false });
-            await this.$router.push('/');
+            if (!isNativeLoginSession(data)) throw new Error('Invalid login response');
+            await this.finishNativeLogin(data);
           } catch (error: unknown) {
             // ASAuthorizationError code 1001 = the user dismissed the sheet.
             // That's an expected outcome, so stay silent and keep the iframe
@@ -251,14 +261,13 @@ export default defineComponent({
             // (network down, token rejected by AuthBackend, missing "Sign in
             // with Apple" capability) used to be swallowed too, leaving the
             // button looking dead — surface those to the user instead.
-            const detail = error instanceof Error ? error.message : String(error);
             const errorType = classifyNativeAppleLoginError(error);
             if (errorType === 'canceled') {
               track('apple_login_canceled', { action: 'native_ios' });
-              console.debug('native apple sign in canceled by user', error);
+              console.debug('native apple sign in canceled by user');
             } else {
-              track('apple_login_failed', { action: 'native_ios', error: detail, error_type: errorType });
-              console.warn('native apple sign in failed', error);
+              track('apple_login_failed', { action: 'native_ios', error_type: errorType });
+              console.warn('native apple sign in failed', errorType);
               const messageKey =
                 errorType === 'restricted' ? 'common.error.userRestricted' : 'common.error.appleSignInFailed';
               ElMessage.error(this.$t(messageKey).toString());
@@ -371,6 +380,25 @@ export default defineComponent({
     }
   },
   methods: {
+    async finishNativeLogin(data: NativeLoginSession) {
+      const token = { access: data.access_token, refresh: data.refresh_token };
+      if (await this.$store.dispatch('setToken', token)) return;
+      await this.$store.dispatch('getUser');
+      if (!this.$store.state.site?.origin) {
+        await this.$store.dispatch('initializeSite');
+      }
+      track('apple_login_success', { action: 'native_ios' });
+      this.$store.commit('setAuth', { visible: false, reauthenticate: false });
+      await this.$router.push('/');
+    },
+    async onNativeVerificationSuccess(data: NativeLoginSession) {
+      try {
+        await this.finishNativeLogin(data);
+      } catch {
+        this.nativeChallenge = null;
+        ElMessage.error(this.$t('common.error.appleSignInFailed').toString());
+      }
+    },
     closeWebLogin() {
       cancelAddingAccount();
       this.$store.commit('setAuth', { visible: false, reauthenticate: false });

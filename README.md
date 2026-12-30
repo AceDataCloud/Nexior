@@ -34,6 +34,11 @@ origin and preserve path, query and fragment. Reopening on the same day reuses
 that origin's saved login. Different date origins keep separate browser storage
 and use the existing Auth login flow when the user signs in.
 
+On iOS, Sign in with Apple can request an email code for an unverified IP and
+an authenticator or recovery code when enabled. The app completes each required
+step before saving a session. Deploy this client update before AuthBackend starts
+enforcing the email challenge.
+
 ---
 
 ## 🎯 What is Nexior
