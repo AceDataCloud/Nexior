@@ -38,8 +38,8 @@ export function installTokenExchange() {
     }
   });
   store.watch(
-    (state) => state.token?.access,
-    () => resetTokenExchange(),
+    (state) => [state.token?.access, state.user?.id] as const,
+    ([login, user], [previous, holder]) => resetTokenExchange(!!login && !!previous && !!user && user === holder),
     { flush: 'sync' }
   );
 }

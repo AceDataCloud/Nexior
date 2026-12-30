@@ -150,6 +150,17 @@ it('keeps scheduled work and wallet calls on existing keys, and scrubs HTTP head
   expect(send.mock.calls.map(([h]) => h)).toEqual(['Bearer old', 'Bearer old', 'Bearer ' + ticket.access_token]);
   expect(post).toHaveBeenCalledOnce();
 });
+it('renews a retained selection after same-account reauthentication without reusing its bearer', async () => {
+  const ref = await reference();
+  await resolveServiceToken(ref);
+  account = 'renewed';
+  resetTokenExchange(true);
+  await resolveServiceToken(ref);
+  expect(post).toHaveBeenCalledTimes(2);
+  expect(post).toHaveBeenLastCalledWith('/auth/exchange/', 'renewed', { credential_id: 'credential' });
+  resetTokenExchange();
+  await expect(resolveServiceToken(ref)).rejects.toThrow();
+});
 it('discards late exchange and cached results after account and application changes', async () => {
   const ctx = context();
   const first = await reference(ctx);

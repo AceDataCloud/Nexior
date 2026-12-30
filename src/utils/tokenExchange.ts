@@ -24,9 +24,11 @@ const creating = new Map<string, Promise<string>>();
 
 export const exchangeEnabled = () => runtime?.enabled() === true;
 export const isCredentialRef = (token?: string) => !!token?.startsWith(prefix);
-export function resetTokenExchange() {
+export function resetTokenExchange(sameAccount = false) {
   epoch++;
-  refs.clear();
+  // Native reauthentication can leave the current page mounted. Keep only
+  // its selection for the same holder and exchange again on the next call.
+  if (!sameAccount) refs.clear();
   cache.clear();
   creating.clear();
 }
