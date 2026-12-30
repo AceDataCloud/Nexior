@@ -23,19 +23,23 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-        with:
-          # Use the bot PAT so that the commit pushed by create-pull-request below
-          # is authored by the bot user. This is required for the resulting PR to
-          # trigger downstream workflows (pull_request events created with the
-          # default GITHUB_TOKEN are intentionally suppressed by GitHub).
-          token: ${{ secrets.BOT_GITHUB_TOKEN }}
 
       - name: Set up Python
         uses: actions/setup-python@v6
         with:
           python-version: '3.12'
 
+      - name: Check whether translation is needed
+        id: coverage
+        run: |
+          if python3 scripts/check_i18n_coverage.py; then
+            echo "needed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "needed=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Run translation
+        if: ${{ steps.coverage.outputs.needed == 'true' }}
         env:
           ACEDATACLOUD_OPENAI_KEY: ${{ secrets.VITE_OPENAI_API_KEY }}
         run: python3 scripts/translate_i18n.py
@@ -46,7 +50,17 @@ jobs:
         # the PR. See PlatformFrontend #287/#289 for the regression history.
         run: python3 scripts/check_i18n_coverage.py
 
+      - name: Check for translation changes
+        id: changes
+        run: |
+          if [ -n "$(git status --porcelain -- src/i18n/)" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Create translation PR
+        if: ${{ steps.changes.outputs.changed == 'true' }}
         id: cpr
         uses: peter-evans/create-pull-request@v8
         with:
