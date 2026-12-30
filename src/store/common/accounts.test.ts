@@ -12,10 +12,11 @@ vi.mock('axios', async (importOriginal) => {
   return { default: { get: mocks.get, isAxiosError: axios.isAxiosError } };
 });
 vi.mock('@/operators', () => ({ authOperator: { refreshToken: mocks.refresh } }));
-vi.mock('@/utils', () => ({}));
+vi.mock('@/utils', () => ({ getBaseUrlAuth: () => 'https://auth.example' }));
 vi.mock('@/utils/loginMethod', () => ({ isIframeLoginEnabled: () => true }));
 vi.mock('@/utils/baseUrl', () => ({ getBaseUrlPlatform: () => 'https://platform.example' }));
-vi.mock('@/utils/auth/accountSessions', () => ({
+vi.mock('@/utils/auth/accountSessions', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/utils/auth/accountSessions')>()),
   activateAccount: mocks.activate,
   isAddingAccount: () => mocks.adding,
   beginAddingAccount: mocks.begin,
@@ -42,6 +43,7 @@ function context(accounts: SavedAccount[] = [a, b]) {
 }
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.stubGlobal('fetch', vi.fn());
   mocks.adding = false;
   vi.stubGlobal('window', { location: { pathname: '/', search: '' } });
 });
@@ -168,6 +170,34 @@ describe('account actions', () => {
     expect(ctx.commit).toHaveBeenCalledWith('setToken', token);
     expect(ctx.commit).toHaveBeenCalledWith('rememberCurrentAccount');
   });
+  it('ends a previously issued session after enrollment stops, even if Auth is offline', async () => {
+    const ctx = context();
+    const access = 'header.' + btoa(JSON.stringify({ sid: 'current-session' })).replace(/=+$/, '') + '.signature';
+    ctx.state.token = { access };
+    vi.mocked(fetch).mockRejectedValueOnce(new Error('offline'));
+    await logout(ctx as never);
+    expect(fetch).toHaveBeenCalledExactlyOnceWith(
+      'https://auth.example/api/v1/auth/session/end/',
+      expect.objectContaining({
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + access },
+        credentials: 'omit',
+        redirect: 'error'
+      })
+    );
+    expect(ctx.commit).toHaveBeenCalledWith('forgetCurrentAccount');
+    expect(ctx.dispatch).toHaveBeenCalledWith('resetAll');
+  });
+  it.each(['legacy', 'a.bad!.c', 'a.e30.c', 'a.eyJzaWQiOiIifQ.c'])(
+    'retains local-only logout for a missing session (%s)',
+    async (access) => {
+      const ctx = context();
+      ctx.state.token = { access };
+      await logout(ctx as never);
+      expect(fetch).not.toHaveBeenCalled();
+      expect(ctx.dispatch).toHaveBeenCalledWith('resetAll');
+    }
+  );
   it('removes only the signed-out account even while its profile is being fetched', async () => {
     const ctx = context();
     await logout(ctx as never);

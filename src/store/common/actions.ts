@@ -5,6 +5,7 @@ import {
   activateAccount,
   beginAddingAccount,
   cancelAddingAccount,
+  hasLoginSession,
   isAddingAccount
 } from '@/utils/auth/accountSessions';
 import { getBaseUrlPlatform } from '@/utils/baseUrl';
@@ -373,13 +374,18 @@ export const login = async (
 export const logout = async ({ dispatch, commit, state }: ActionContext<IRootState, IRootState>) => {
   cancelAddingAccount();
   resetExecutionGrants();
-  if (studioExchange() && state.token?.access) {
+  const access = state.token?.access;
+  const endSession = access && hasLoginSession(access);
+  if (access && (endSession || studioExchange())) {
     await desktopBridge()
       ?.scheduler?.clearCredentials()
       .catch(() => undefined);
+  }
+  if (endSession) {
     await fetch(getBaseUrlAuth() + '/api/v1/auth/session/end/', {
       method: 'POST',
-      headers: { Authorization: 'Bearer ' + state.token.access },
+      headers: { Authorization: 'Bearer ' + access },
+      credentials: 'omit',
       redirect: 'error',
       signal: AbortSignal.timeout(5000)
     }).catch(() => undefined);

@@ -13,8 +13,10 @@ Exercise fresh and returning owner, grantee, multiple grants, app switch, accoun
 
 ## Exchange protocol
 
-Studio resolves eligible grants on Platform and sends the selected credential ID to the configured Auth service using the signed-in access token. The only session endpoint is `POST /api/v1/auth/exchange/`. The body contains `credential_id` and a fixed `audience` of `https://api.acedata.cloud/`, `https://x402.acedata.cloud/` or `https://realtime.acedata.cloud/`. The realtime handshake also binds `path` and `model`. Auth and Platform must allow the exact calling origin and the Authorization and Content-Type request headers. Neither service may redirect bearer requests.
+Studio resolves eligible grants on Platform and sends the selected credential ID to the configured Auth service using the signed-in access token. The token exchange endpoint is `POST /api/v1/auth/exchange/`. The body contains `credential_id` and a fixed `audience` of `https://api.acedata.cloud/`, `https://x402.acedata.cloud/` or `https://realtime.acedata.cloud/`. The realtime handshake also binds `path` and `model`. Auth and Platform must allow the exact calling origin and the Authorization and Content-Type request headers. Neither service may redirect bearer requests.
 
 Auth returns a Bearer access token as a compact JWT with JOSE type `at+jwt`. The client validates the envelope and rejects lifetimes beyond the target limit (24 hours for API, 15 minutes for x402, 60 seconds for realtime, 5 minutes for device requests). Gateway verifies signatures, claims, grant state and audience. Neither Studio storage nor scheduler IPC accepts a service JWT as a saved API key.
 
 The desktop renderer still creates device grants on Platform. The main process uses the same Auth exchange route with its device proof and the body `{device_id, audience: "https://api.acedata.cloud/"}`. It sends no browser Origin. Revocation remains `DELETE /api/v1/credentials/device-session/` on Platform. No renderer login token is shared with the background scheduler.
+
+Sign-out attempts `POST /api/v1/auth/session/end/` for an active login that carries a `sid`, even after enrollment is paused or config is unavailable. Auth verifies the login before ending the session. A network failure still permits local sign-out. Legacy logins without a session ID retain their existing sign-out behavior.

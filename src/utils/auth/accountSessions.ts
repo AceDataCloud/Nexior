@@ -8,6 +8,21 @@ export interface SavedAccount {
 const ADD_ACCOUNT_KEY = 'nexior:add-account';
 let transitioning = false;
 
+// Only a hint to attempt server-side logout. Auth verifies both the login
+// token and its session. Enrollment may have been paused since sign-in.
+export function hasLoginSession(access: string): boolean {
+  if (typeof access !== 'string') return false;
+  const parts = access.split('.');
+  if (parts.length !== 3 || !parts[1]) return false;
+  try {
+    const payload = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const sid = JSON.parse(atob(payload))?.sid;
+    return typeof sid === 'string' && !!sid.trim();
+  } catch {
+    return false;
+  }
+}
+
 export function rememberAccount(accounts: SavedAccount[], user: IUser | undefined, token: IToken): SavedAccount[] {
   if (!user?.id || !token.access) return accounts;
   const { id, email, username, nickname, avatar } = user;
