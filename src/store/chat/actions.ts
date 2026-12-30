@@ -1,3 +1,4 @@
+import { setApplication } from '@/utils/tokenExchange';
 import { applicationOperator, chatOperator, credentialOperator, serviceOperator } from '@/operators';
 import { IRootState } from '../common/models';
 import { ActionContext } from 'vuex';
@@ -10,36 +11,9 @@ export const resetAll = ({ commit }: ActionContext<IChatState, IRootState>): voi
   commit('resetAll');
 };
 
-export const setApplication = async ({ commit, dispatch, rootState }: any, payload: IApplication): Promise<void> => {
-  console.debug('set application', payload);
-  commit('setApplication', payload);
-  console.debug('application is set');
-  if (!payload) {
-    console.debug('application is null, return');
-    return;
-  }
-  // Credential-as-Authorization: skip auto-createCredential when the user is
-  // a grantee — pick the credential that already belongs to them.
-  const me = rootState?.user?.id;
-  const isGranted = payload?.role === 'grantee';
-  let credential = payload?.credentials?.find((credential) => credential?.host === window.location.origin);
-  if (!credential && isGranted) {
-    credential = payload?.credentials?.find((credential) => credential?.user_id === me);
-  }
-  if (credential) {
-    console.debug('credential exists, set credential', credential);
-    commit('setCredential', credential);
-  } else if (!isGranted) {
-    console.debug('credential not exists, start to create credential for application', payload);
-    await dispatch('createCredential');
-  } else {
-    console.warn('no credential available for granted application', payload);
-    commit('setCredential', undefined);
-  }
-};
+export { setApplication };
 
 export const setApplications = async ({ commit }: any, payload: IApplication[]): Promise<void> => {
-  console.debug('set applications for chat', payload);
   commit('setApplications', payload);
 };
 
@@ -49,25 +23,20 @@ export const setService = async ({ commit }: any, payload: IService): Promise<vo
 };
 
 export const setCredential = async ({ commit }: any, payload: ICredential): Promise<void> => {
-  console.debug('set credential', payload);
   commit('setCredential', payload);
 };
 
 export const createCredential = async ({ commit, state }: any): Promise<ICredential | undefined> => {
   const application = state.application;
-  console.debug('prepare to create credential for application for chat', application);
   if (!application) {
     console.error('Application not found');
     return undefined;
   }
-  console.debug('creating create credential for application for chat', application);
   const { data: credential } = await credentialOperator.create({
     application_id: application?.id,
     host: window.location.origin
   });
-  console.debug('created credential success', credential);
   commit('setCredential', credential);
-  console.debug('end createCredential');
   return credential;
 };
 
@@ -92,7 +61,6 @@ export const getApplications = async ({
   state,
   rootState
 }: ActionContext<IChatState, IRootState>): Promise<IApplication[] | undefined> => {
-  console.debug('start to get applications for chat');
   // Guests browse the chat composer without an application — login is deferred
   // to send-time (see `onSubmit`/`onRequest`). Skip the authed fetch so it
   // neither 401s nor leaves the page stuck in a "Request" state, and drop any
@@ -111,10 +79,8 @@ export const getApplications = async ({
       service_id: CHAT_SERVICE_ID,
       affiliation: ['owner', 'granted']
     });
-    console.debug('get applications success for chat', applications);
     state.status.getApplications = Status.Success;
     commit('setApplications', applications.items);
-    console.debug('set applications for chat', applications.items);
     return applications.items;
   } catch (error) {
     // Keep the last-known application on a transient refresh failure — this runs

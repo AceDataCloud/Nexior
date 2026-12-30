@@ -78,7 +78,6 @@ export const setCurrency = (state: IRootState, payload: string): void => {
 };
 
 export const setApplications = (state: IRootState, payload: IApplication[]): void => {
-  console.debug('set applications for global', payload);
   state.applications = payload;
 };
 

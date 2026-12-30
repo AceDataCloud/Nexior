@@ -1,3 +1,4 @@
+import { isCredentialRef, resolveServiceToken } from '@/utils/tokenExchange';
 import axios, { AxiosResponse } from 'axios';
 import {
   ApiError,
@@ -12,7 +13,7 @@ import {
 } from '@/models';
 import { BASE_URL_API, BASE_URL_X402, ERROR_CODE_API_ERROR, ERROR_CODE_CONTENT_TOO_LARGE } from '@/constants';
 import { currentSiteOrigin } from '@/utils';
-import { requireServiceToken } from '@/utils/requestAuth';
+import { requireAccountToken, requireServiceToken } from '@/utils/requestAuth';
 import { isBrowserToolExecutionState, sanitizeBrowserOrigin } from '@/utils/browserToolExecution';
 import { scenarioPaymentState } from '@/utils/x402/scenarioPayment';
 import {
@@ -51,22 +52,25 @@ class ChatOperator {
           throw new BaseError(402, 'payment_authorization_required', '');
         }
         if (walletMode && !continuousPaymentActive()) {
-          await refreshContinuousPaymentAuthorization(options.token).catch(() => undefined);
+          await refreshContinuousPaymentAuthorization(
+            isCredentialRef(options.token) ? requireAccountToken() : options.token
+          ).catch(() => undefined);
           selectContinuousPayment(true);
         }
         const continuous = walletMode && continuousPaymentActive();
         if (walletMode && !continuous) throw new BaseError(402, 'payment_authorization_required', '');
-        const token = continuous ? options.token : requireServiceToken(options.token);
+        const token = await resolveServiceToken(requireServiceToken(options.token), continuous ? 'x402' : 'api');
         const response = await fetch(`${continuous ? BASE_URL_X402 : BASE_URL_API}/aichat2/conversations`, {
           method: 'POST',
           headers: {
             authorization: `Bearer ${token}`,
-            ...(continuous ? continuousPaymentHeaders(options.token) : {}),
+            ...(continuous ? continuousPaymentHeaders(token) : {}),
             'Content-Type': 'application/json',
             Accept: 'text/event-stream',
             ...siteHeaders()
           },
           signal: options.signal,
+          redirect: 'error',
           body: JSON.stringify(data)
         });
 

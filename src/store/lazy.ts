@@ -1,3 +1,4 @@
+import { cleanCredentialStorage } from '@/utils/credentialStorage';
 import type { Module } from 'vuex';
 import store from './index';
 
@@ -69,7 +70,7 @@ const inFlight = new Map<string, Promise<void>>();
 function readSavedRootState(): Record<string, unknown> {
   if (typeof window === 'undefined' || !window.localStorage) return {};
   try {
-    const raw = window.localStorage.getItem('vuex');
+    const raw = cleanCredentialStorage(window.localStorage.getItem('vuex'));
     if (!raw) return {};
     const parsed = JSON.parse(raw);
     return parsed && typeof parsed === 'object' ? (parsed as Record<string, unknown>) : {};

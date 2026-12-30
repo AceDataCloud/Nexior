@@ -1,3 +1,4 @@
+import { cleanCredentialStorage } from '@/utils/credentialStorage';
 import { followAccountChange, isAccountTransitioning } from '@/utils/auth/accountSessions';
 import { setFeatureConfigReader } from '@/utils/featureFlag';
 import { createStore } from 'vuex';
@@ -47,7 +48,13 @@ const safeStorage: Storage = {
   },
   clear: () => window.localStorage.clear(),
   key: (index: number) => window.localStorage.key(index),
-  getItem: (key: string) => window.localStorage.getItem(key),
+  getItem: (key: string) => {
+    const raw = window.localStorage.getItem(key);
+    if (key !== 'vuex') return raw;
+    const cleaned = cleanCredentialStorage(raw);
+    if (raw !== cleaned && cleaned) safeStorage.setItem(key, cleaned);
+    return cleaned;
+  },
   removeItem: (key: string) => window.localStorage.removeItem(key),
   setItem: (key: string, value: string) => {
     if (isAccountTransitioning()) return;
@@ -91,7 +98,9 @@ const persistReducer = (state: any): Record<string, any> => {
   const substate: Record<string, any> = {};
   for (const path of persistPaths) {
     let value = getPath(state, path);
-    if (value === undefined) continue;
+    if (value === undefined || path === 'config' || path.endsWith('.credential') || path.endsWith('.applications'))
+      continue;
+    if (path.endsWith('.application')) value = value?.id ? { id: value.id } : undefined;
     if (path === 'chat.conversations' && Array.isArray(value)) {
       value = (value as IChatConversation[]).map((c) => stripConversationMessages(c));
     }

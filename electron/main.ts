@@ -10,7 +10,15 @@ import { setRoots } from './local/fs';
 import { load as loadLocalConfig, rootsWithWorkingDir } from './local/config';
 import { daemon } from './scheduler/daemon';
 import { initTray, refreshTray, setOpenAtLogin, isOpenAtLogin } from './scheduler/tray';
-import { getDeviceId, getDeviceName, setDeviceName, setCredentials, clearCredentials } from './scheduler/credentials';
+import {
+  getDeviceId,
+  getDeviceName,
+  setDeviceName,
+  setCredentials,
+  clearCredentials,
+  setSession,
+  usesSession
+} from './scheduler/credentials';
 import { normalizeAirwallexCheckoutUrl } from './payment';
 
 const DESKTOP_SCHEME = 'acedata-desktop';
@@ -60,6 +68,10 @@ const allowedExternal = (u: string): boolean => {
 };
 
 let mainWindow: BrowserWindow | null = null;
+let quitting = false;
+app.on('before-quit', () => {
+  quitting = true;
+});
 let rendererReady = false; // set by 'renderer:ready', re-armed on navigation
 let pendingDeepLinks: Array<{ channel: string; payload: object }> = [];
 
@@ -204,6 +216,12 @@ function createWindow(): void {
   // is real + whitelistable by AuthFrontend's frame-ancestors. Load the origin
   // root, not /index.html — Vue Router would match the literal /index.html path
   // to the catch-all and flash NotFound before redirecting.
+  mainWindow.on('close', (event) => {
+    if (!quitting && usesSession() && daemon.hasTasks()) {
+      event.preventDefault();
+      mainWindow?.hide();
+    }
+  });
   void mainWindow.loadURL(`${APP_ORIGIN}/`);
 
   // Re-arm the readiness handshake on every (re)navigation: the old renderer's
@@ -398,7 +416,22 @@ ipcMain.handle('scheduler:identity', () => ({
   open_at_login: isOpenAtLogin()
 }));
 
-ipcMain.handle('scheduler:setCredentials', (_e, { token, siteOrigin }: { token: string; siteOrigin?: string }) => {
+function trustedRenderer(event: Electron.IpcMainInvokeEvent) {
+  return (
+    event.sender === mainWindow?.webContents &&
+    event.senderFrame === event.sender.mainFrame &&
+    event.senderFrame?.url.startsWith(APP_ORIGIN + '/')
+  );
+}
+
+ipcMain.handle('scheduler:setSession', (event, { token, expires, siteOrigin }) => {
+  if (!trustedRenderer(event) || siteOrigin !== 'bundle' || !setSession(token, expires, siteOrigin)) return false;
+  daemon.start();
+  return true;
+});
+
+ipcMain.handle('scheduler:setCredentials', (event, { token, siteOrigin }: { token: string; siteOrigin?: string }) => {
+  if (!trustedRenderer(event)) return false;
   if (typeof token !== 'string' || !token) return false;
   setCredentials(token, typeof siteOrigin === 'string' ? siteOrigin : undefined);
   daemon.start();
@@ -406,7 +439,8 @@ ipcMain.handle('scheduler:setCredentials', (_e, { token, siteOrigin }: { token: 
   return true;
 });
 
-ipcMain.handle('scheduler:clearCredentials', () => {
+ipcMain.handle('scheduler:clearCredentials', (event) => {
+  if (!trustedRenderer(event)) return false;
   clearCredentials();
   refreshTray(() => focusWindow());
   return true;

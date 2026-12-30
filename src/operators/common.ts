@@ -1,3 +1,4 @@
+import { exchangeEnabled } from '@/utils/tokenExchange';
 import store from '@/store';
 import { getBaseUrlPlatform } from '@/utils/baseUrl';
 import { ensureLoggedIn, requestReauthentication } from '@/utils/login';
@@ -31,6 +32,9 @@ const createClient = (mode: AuthMode): AxiosInstance => {
   if (mode === 'required') {
     client.interceptors.request.use((config) => {
       requireAccountToken();
+      if (exchangeEnabled() && config.method === 'get' && /^\/(applications|credentials)\//.test(config.url || '')) {
+        config.params = { ...config.params, credential_metadata_only: 1 };
+      }
       return config;
     });
     client.interceptors.response.use(undefined, (error) => {

@@ -34,6 +34,34 @@ interface StoredCredentials {
 const FILE = (): string => path.join(app.getPath('userData'), 'scheduler-credentials.json');
 
 let cache: StoredCredentials | null = null;
+// Short API sessions never enter StoredCredentials, including on a later
+// last-seen or device-name update. An expired session never reuses a stale key.
+let session: { token: string; expires: number } | undefined;
+
+export function usesSession() {
+  return !!session;
+}
+export function setSession(token: string, expires: number, siteOrigin: string) {
+  if (
+    !Number.isSafeInteger(expires) ||
+    expires <= Date.now() ||
+    expires > Date.now() + 86400000 ||
+    typeof token !== 'string' ||
+    token.length > 8192 ||
+    !/^[\w-]+\.[\w-]+\.[\w-]+$/.test(token)
+  )
+    return false;
+  try {
+    if (JSON.parse(Buffer.from(token.split('.')[0], 'base64url').toString('utf8'))?.typ !== 'at+jwt') return false;
+  } catch {
+    return false;
+  }
+  const current = read();
+  if (current.token || current.site_origin !== siteOrigin)
+    write({ ...current, token: undefined, encrypted: undefined, site_origin: siteOrigin });
+  session = { token, expires };
+  return true;
+}
 
 function read(): StoredCredentials {
   if (cache) return cache;
@@ -83,6 +111,7 @@ function unseal(stored: StoredCredentials): string | undefined {
 }
 
 export function getToken(): string | undefined {
+  if (session) return session.expires > Date.now() ? session.token : undefined;
   return unseal(read());
 }
 
@@ -91,6 +120,8 @@ export function getSiteOrigin(): string | undefined {
 }
 
 export function setCredentials(token: string, siteOrigin?: string): void {
+  if (token.includes('.') || token.startsWith('credential-ref:')) throw new Error('Invalid stored credential');
+  session = undefined;
   const current = read();
   write({ ...current, ...seal(token), ...(siteOrigin ? { site_origin: siteOrigin } : {}) });
 }
@@ -98,6 +129,7 @@ export function setCredentials(token: string, siteOrigin?: string): void {
 /** Sign-out. Keeps `device_id` so re-signing in doesn't orphan tasks already
  *  bound to this machine. */
 export function clearCredentials(): void {
+  session = undefined;
   const { device_id, device_name } = read();
   write({ device_id, device_name });
 }
@@ -129,5 +161,6 @@ export function setLastSeenAt(epoch: number): void {
 
 /** Test seam: drop the in-memory copy so the next read hits disk. */
 export function resetCacheForTests(): void {
+  session = undefined;
   cache = null;
 }

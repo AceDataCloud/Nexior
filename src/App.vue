@@ -37,6 +37,7 @@ import { Browser } from '@capacitor/browser';
 import { ElMessage } from 'element-plus';
 import { isNative, isDesktop } from '@/utils/surface';
 import { desktopBridge } from '@/utils/desktop';
+import { exchangeEnabled, isCredentialRef, schedulerSession, restoreSchedulerReference } from '@/utils/tokenExchange';
 import { currentSiteOrigin, ensureLoggedIn } from '@/utils';
 import { installUploadAuthGuard } from '@/utils/uploadAuthGuard';
 import { parseInviterFromDeepLink, writeInviterCookie } from '@/utils/attribution';
@@ -84,6 +85,7 @@ export default defineComponent({
       offAuthExpired: null as null | (() => void),
       offSiteWatch: null as null | (() => void),
       offCredentialWatch: null as null | (() => void),
+      schedulerTimer: 0,
       offUploadAuthGuard: null as null | (() => void)
     };
   },
@@ -171,15 +173,66 @@ export default defineComponent({
         },
         { immediate: true }
       );
-      // Keep the scheduled-task daemon's copy of the API credential current.
-      // It runs in the main process with no window, so it cannot read the
-      // store — without this handoff a local task stops firing the moment the
-      // window closes, which looks identical to the machine being asleep.
+      // Only a non-secret credential ID survives an exchange-mode restart.
+      // Do not rely on Vuex module hydration: Chat may not yet be mounted.
+      const selectionKey = 'nexior:scheduler-credential';
+      let initial = true;
       this.offCredentialWatch = this.$watch(
-        () => this.$store.state.chat?.credential?.token as string | undefined,
-        (token) => {
-          if (token) void bridge?.scheduler?.setCredentials(token, currentSiteOrigin());
-          else void bridge?.scheduler?.clearCredentials();
+        () => [this.$store.state.chat?.credential?.token, this.$store.state.user?.id, this.$store.state.token?.access],
+        ([value, user, login]) => {
+          window.clearInterval(this.schedulerTimer);
+          let token: string | undefined = value;
+          if (initial && !token && user && login && exchangeEnabled()) {
+            try {
+              const saved = JSON.parse(localStorage.getItem(selectionKey) || 'null');
+              if (saved?.user === user) token = restoreSchedulerReference(saved.id, user);
+            } catch {
+              /* Storage can be disabled. */
+            }
+          }
+          initial = false;
+          if (!user || !login) {
+            try {
+              localStorage.removeItem(selectionKey);
+            } catch {
+              /* Optional storage. */
+            }
+            void bridge?.scheduler?.clearCredentials();
+            return;
+          }
+          if (!token) {
+            if (exchangeEnabled()) void bridge?.scheduler?.clearCredentials();
+            return;
+          }
+          if (!isCredentialRef(token)) {
+            if (!exchangeEnabled()) void bridge?.scheduler?.setCredentials(token, currentSiteOrigin());
+            return;
+          }
+          const selected = token;
+          const active = () =>
+            value === this.$store.state.chat?.credential?.token &&
+            user === this.$store.state.user?.id &&
+            login === this.$store.state.token?.access;
+          const scheduler = bridge?.scheduler;
+          if (!scheduler?.setSession) return;
+          const refresh = async () => {
+            try {
+              const access = await schedulerSession(selected);
+              if (!active() || access.user !== user) return;
+              if (await scheduler.setSession?.(access.token, access.expires, currentSiteOrigin())) {
+                if (active())
+                  try {
+                    localStorage.setItem(selectionKey, JSON.stringify({ user, id: access.credential }));
+                  } catch {
+                    /* In-memory only. */
+                  }
+              }
+            } catch {
+              if (active()) void scheduler.clearCredentials();
+            }
+          };
+          void refresh();
+          this.schedulerTimer = window.setInterval(refresh, 60000);
         },
         { immediate: true }
       );
@@ -203,6 +256,7 @@ export default defineComponent({
     this.offAuthCb?.();
     this.offAuthExpired?.();
     this.offSiteWatch?.();
+    window.clearInterval(this.schedulerTimer);
     this.offCredentialWatch?.();
     this.offUploadAuthGuard?.();
   },
