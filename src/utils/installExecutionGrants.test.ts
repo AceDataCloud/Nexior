@@ -85,7 +85,7 @@ it('rejects HTTP endpoints before sending any session material', async () => {
   expect(mock.fetch).toHaveBeenCalledTimes(2);
 });
 it('does not exchange for opaque origins', async () => {
-  window.location.origin = 'null';
+  vi.stubGlobal('window', { location: { origin: 'null' } });
   expect(await bind()).toBe('');
   expect(mock.fetch).not.toHaveBeenCalled();
 });
