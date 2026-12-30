@@ -9,7 +9,7 @@ import {
   resolveServiceToken,
   setApplication
 } from './tokenExchange';
-import { cleanCredentialStorage } from './credentialStorage';
+import { cleanCredentialStorage, credentialSnapshot } from './credentialStorage';
 import type { IApplication, ICredentialType } from '@/models';
 
 const post = vi.fn(),
@@ -185,9 +185,10 @@ it.each([
   await expect(resolveServiceToken(await reference())).rejects.toThrow();
   expect(post).toHaveBeenCalledOnce();
 });
-it('drops service secrets on reload and preserves unrelated account state', () => {
+it('clears service snapshots only after a fresh server opt-in', () => {
   const saved = {
     token: { access: 'login' },
+    setting: { application: { name: 'unrelated' } },
     chat: {
       application: { id: 'app', credentials: [{ token: 'old' }] },
       credential: { token: 'old' },
@@ -195,8 +196,36 @@ it('drops service secrets on reload and preserves unrelated account state', () =
       draft: 'draft'
     }
   };
-  expect(JSON.parse(cleanCredentialStorage(JSON.stringify(saved))!)).toEqual({
+  const raw = JSON.stringify(saved);
+  expect(JSON.parse(cleanCredentialStorage(raw)!)).toEqual(saved);
+  expect(JSON.parse(cleanCredentialStorage(raw, true)!)).toEqual({
     token: saved.token,
+    setting: saved.setting,
     chat: { application: { id: 'app' }, draft: 'draft' }
   });
 });
+
+it('preserves legacy offline keys and settings without trusting a cached exchange flag', () => {
+  const config = { features: { other: true, 'api-token-exchange': true }, region: 'CN' };
+  const chat = { credential: { token: 'legacy' }, applications: [{ id: 'app', credentials: [{ token: 'legacy' }] }] };
+  const expected = { chat, config: { features: { other: true }, region: 'CN' } };
+  expect(JSON.parse(cleanCredentialStorage(JSON.stringify({ config, chat }))!)).toEqual(expected);
+  expect(credentialSnapshot({ config, chat }, false)).toEqual(expected);
+  expect(config.features['api-token-exchange']).toBe(true);
+});
+it.each(['credential-ref:3', ticket.access_token])(
+  'never persists service sessions or references during rollback',
+  (token) => {
+    const root = {
+      token: { access: 'login' },
+      chat: {
+        credential: { token },
+        application: { id: 'app', credentials: [{ token }] },
+        applications: [{ credentials: [{ token }] }]
+      }
+    };
+    const expected = { token: root.token, chat: { application: { id: 'app' } } };
+    expect(JSON.parse(cleanCredentialStorage(JSON.stringify(root))!)).toEqual(expected);
+    expect(credentialSnapshot(root, false)).toEqual(expected);
+  }
+);

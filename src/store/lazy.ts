@@ -70,7 +70,10 @@ const inFlight = new Map<string, Promise<void>>();
 function readSavedRootState(): Record<string, unknown> {
   if (typeof window === 'undefined' || !window.localStorage) return {};
   try {
-    const raw = cleanCredentialStorage(window.localStorage.getItem('vuex'));
+    const raw = cleanCredentialStorage(
+      window.localStorage.getItem('vuex'),
+      store.state.config?.features?.['api-token-exchange'] === true
+    );
     if (!raw) return {};
     const parsed = JSON.parse(raw);
     return parsed && typeof parsed === 'object' ? (parsed as Record<string, unknown>) : {};

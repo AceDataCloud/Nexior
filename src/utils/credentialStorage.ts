@@ -1,18 +1,45 @@
-// Keep preferences, drafts and the user's existing account session. Remove only
-// service credential snapshots, including rows embedded in application objects.
-export function cleanCredentialStorage(raw: string | null): string | null {
+import commonPaths from '@/store/common/persist';
+
+const accountFields = new Set([...commonPaths, 'site', 'auth', 'status']);
+
+// A cached config is useful offline, but cannot opt a user into exchange.
+// Service keys are opaque strings. Only transient handles and compact JWTs
+// must always stay out of service credential snapshots, including on rollback.
+function transient(row?: { token?: string }) {
+  return !!row?.token && /^(?:credential-ref:|[\w-]+\.[\w-]+\.[\w-]+$)/.test(row.token);
+}
+
+export function clearServiceSelections(root: object, enabled: boolean) {
+  for (const [name, module] of Object.entries(root)) {
+    if (accountFields.has(name) || !module || typeof module !== 'object' || Array.isArray(module)) continue;
+    if (enabled || transient(module.credential)) delete module.credential;
+    if (enabled || module.application?.credentials?.some?.(transient)) {
+      if (module.application?.id) module.application = { id: module.application.id };
+      else delete module.application;
+    }
+    if (enabled || module.applications?.some?.((app: any) => app?.credentials?.some?.(transient))) {
+      delete module.applications;
+    }
+  }
+}
+
+// Pass a detached reducer result or freshly parsed snapshot, never live config.
+export function credentialSnapshot(snapshot: Record<string, any>, enabled = false) {
+  if (snapshot.config?.features?.['api-token-exchange'] !== undefined) {
+    const features = { ...snapshot.config.features };
+    delete features['api-token-exchange'];
+    snapshot.config = { ...snapshot.config, features };
+  }
+  clearServiceSelections(snapshot, enabled);
+  return snapshot;
+}
+
+export function cleanCredentialStorage(raw: string | null, enabled = false): string | null {
   if (!raw) return raw;
   try {
     const root = JSON.parse(raw);
     if (!root || typeof root !== 'object') return null;
-    for (const module of Object.values(root) as Record<string, any>[]) {
-      if (!module || typeof module !== 'object') continue;
-      delete module.credential;
-      if (module.application?.id) module.application = { id: module.application.id };
-      delete module.applications;
-    }
-    delete root.config;
-    return JSON.stringify(root);
+    return JSON.stringify(credentialSnapshot(root, enabled));
   } catch {
     return null;
   }

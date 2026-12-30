@@ -1,6 +1,6 @@
 # Studio API token exchange
 
-The signed-in Platform configuration enables this only when `config.features['api-token-exchange'] === true`. Missing or false keeps the existing API key flow. URL previews do not opt in. As a storage safeguard, Studio drops persisted service credential snapshots and fetches fresh configuration on load.
+The signed-in Platform configuration enables this only when `config.features['api-token-exchange'] === true`. Missing or false keeps the existing API key flow. URL previews do not opt in. Cached configuration cannot enable exchange. Legacy key snapshots survive offline startup until the server explicitly opts the account in. Short-lived API tokens and temporary references never enter these snapshots.
 
 Studio uses the existing application list. Select a personal Token held by the current user for this exact origin, then one without a host. Exclude expired, tagged, managed and delegated credentials. Only an owner without a matching personal credential can call the ordinary `POST /api/v1/credentials/` with `application_id` and `host`. The response may contain a key. Studio keeps only its ID and never retries creation after exchange denial.
 
