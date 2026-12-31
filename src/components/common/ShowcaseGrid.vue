@@ -308,10 +308,10 @@ defineExpose({ playingId, loadedMediaIds, startPreview, stopPreview, togglePrevi
   position: relative;
   min-width: 0;
   overflow: hidden;
-  border-radius: 15px;
+  border-radius: var(--adc-radius-card);
   color: #fff;
   background: #0d131d;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  box-shadow: var(--adc-shadow-xs);
 
   &.landscape {
     grid-column: span 2;
@@ -391,25 +391,27 @@ defineExpose({ playingId, loadedMediaIds, startPreview, stopPreview, togglePrevi
 .showcase-copy {
   position: absolute;
   z-index: 2;
-  right: 16px;
-  bottom: 15px;
-  left: 16px;
+  right: var(--adc-space-4);
+  bottom: var(--adc-space-3);
+  left: var(--adc-space-4);
   text-shadow: 0 2px 15px rgba(0, 0, 0, 0.8);
   pointer-events: none;
 
   > strong {
     display: block;
-    margin-top: 7px;
-    font-size: 18px;
+    margin-top: var(--adc-space-1);
+    font-size: var(--adc-font-size-md);
+    font-weight: var(--adc-font-weight-semibold);
+    line-height: var(--adc-line-height-normal);
   }
 
   > p {
     display: -webkit-box;
     overflow: hidden;
-    margin: 5px 0 8px;
+    margin: var(--adc-space-1) 0 var(--adc-space-2);
     color: rgba(255, 255, 255, 0.74);
-    font-size: 12px;
-    line-height: 1.45;
+    font-size: var(--adc-font-size-xs);
+    line-height: var(--adc-line-height-normal);
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
   }
@@ -418,14 +420,14 @@ defineExpose({ playingId, loadedMediaIds, startPreview, stopPreview, togglePrevi
 .capability {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  font-size: 11px;
-  font-weight: 750;
+  gap: var(--adc-space-2);
+  font-size: var(--adc-font-size-xs);
+  font-weight: var(--adc-font-weight-semibold);
 
   img {
-    width: 25px;
-    height: 25px;
-    border-radius: 7px;
+    width: var(--adc-space-6);
+    height: var(--adc-space-6);
+    border-radius: var(--adc-radius-sm);
     background: rgba(255, 255, 255, 0.92);
     object-fit: cover;
   }
@@ -435,11 +437,12 @@ defineExpose({ playingId, loadedMediaIds, startPreview, stopPreview, togglePrevi
   position: relative;
   z-index: 3;
   display: inline-flex;
-  min-height: 30px;
+  min-height: var(--adc-button-height-md);
+  gap: var(--adc-space-1);
   align-items: center;
   color: #fff;
-  font-size: 12px;
-  font-weight: 800;
+  font-size: var(--adc-font-size-xs);
+  font-weight: var(--adc-font-weight-semibold);
   pointer-events: auto;
 
   &:focus-visible {
@@ -483,7 +486,7 @@ defineExpose({ playingId, loadedMediaIds, startPreview, stopPreview, togglePrevi
   }
 
   .showcase-card {
-    border-radius: 13px;
+    border-radius: var(--adc-radius-control);
 
     &.landscape {
       grid-column: span 2;

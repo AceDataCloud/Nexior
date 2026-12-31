@@ -2,8 +2,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { showcaseOperator } from '@/operators';
+import { track } from '@/plugins/telemetry';
+import { buildNanobananaRequest } from './x402/imageRequests';
 import { consumeShowcase } from './showcaseRecreate';
 
+vi.mock('@/plugins/telemetry', () => ({ track: vi.fn() }));
 vi.mock('@/operators', () => ({ showcaseOperator: { list: vi.fn() } }));
 vi.mock('element-plus', () => ({ ElMessage: { warning: vi.fn() }, ElMessageBox: { confirm: vi.fn() } }));
 
@@ -136,14 +139,85 @@ describe('showcase recreate consumer', () => {
     );
   });
 
-  it('rejects non-generate image actions', async () => {
+  it('restores a curated Nano Banana edit as an edit without submitting it', async () => {
+    const images = ['https://cdn.acedata.cloud/uploads/reference'];
+    const request = {
+      action: 'edit',
+      model: 'nano-banana-pro',
+      prompt: 'Folded gown',
+      images,
+      aspect_ratio: '2:3',
+      resolution: '2K'
+    };
+    vi.mocked(showcaseOperator.list).mockResolvedValue({ data: [item('nanobanana', request)] } as any);
+    const { options, commit, dispatch } = context('nanobanana');
+    expect(await consumeShowcase(options)).toBe('applied');
+    expect(buildNanobananaRequest(commit.mock.calls[0][1])).toMatchObject({
+      action: 'edit',
+      image_urls: images,
+      model: request.model,
+      prompt: request.prompt,
+      aspect_ratio: '2:3',
+      resolution: '2K'
+    });
+    expect(dispatch).not.toHaveBeenCalled();
+    expect(track).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    { action: 'edit' },
+    { action: 'edit', images: [] },
+    { action: 'edit', images: ['https://example.com/private.png'] },
+    { action: 'edit', images: ['https://cdn.acedata.cloud/ref?signature=private'] },
+    { action: 'remix', images: ['https://cdn.acedata.cloud/ref'] }
+  ])('rejects incomplete or unsafe Nano Banana actions %#', async (request) => {
     vi.mocked(showcaseOperator.list).mockResolvedValue({
-      data: [item('nanobanana', { prompt: 'Restyle this', action: 'edit' })]
+      data: [item('nanobanana', { prompt: 'Restyle this', ...request })]
     } as any);
     const { options, commit } = context('nanobanana');
     expect(await consumeShowcase(options)).toBe('failed');
     expect(commit).not.toHaveBeenCalled();
     expect(ElMessage.warning).toHaveBeenCalled();
+    expect(track).toHaveBeenCalledWith('showcase_recreate_failed', {
+      service: 'nanobanana',
+      id: ID,
+      error: 'validation'
+    });
+  });
+
+  it('restores supported GPT Image quality without forwarding hidden snapshot fields', async () => {
+    const request = {
+      model: 'gpt-image-2',
+      prompt: 'Train',
+      size: '1536x1024',
+      quality: 'high',
+      output_format: 'webp'
+    };
+    vi.mocked(showcaseOperator.list).mockResolvedValue({ data: [item('openaiimage', request)] } as any);
+    const { options, commit } = context('openaiimage');
+    expect(await consumeShowcase(options)).toBe('applied');
+    expect(commit).toHaveBeenCalledWith('openaiimage/setConfig', {
+      model: 'gpt-image-2',
+      prompt: 'Train',
+      size: '1536x1024',
+      quality: 'high'
+    });
+  });
+
+  it('rejects quality levels unavailable for the selected GPT Image model', async () => {
+    vi.mocked(showcaseOperator.list).mockResolvedValue({
+      data: [item('openaiimage', { model: 'gpt-image-2', quality: 'max' })]
+    } as any);
+    const { options, commit } = context('openaiimage');
+    expect(await consumeShowcase(options)).toBe('failed');
+    expect(commit).not.toHaveBeenCalled();
+  });
+
+  it('distinguishes request failures from rejected snapshots without logging the exception', async () => {
+    vi.mocked(showcaseOperator.list).mockRejectedValueOnce(new Error('private response'));
+    const { options } = context('nanobanana');
+    expect(await consumeShowcase(options)).toBe('failed');
+    expect(track).toHaveBeenCalledWith('showcase_recreate_failed', { service: 'nanobanana', id: ID, error: 'load' });
   });
 
   it('accepts a disabled watermark from production Seedream snapshots', async () => {

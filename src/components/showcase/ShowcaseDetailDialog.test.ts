@@ -20,6 +20,8 @@ vi.mock('./ShowcaseAudioPlayer.vue', () => ({
   default: { props: ['src', 'cover', 'title'], template: '<div class="audio-player" />' }
 }));
 vi.mock('@acedatacloud/core/icons/components', () => ({
+  MagicIcon: { template: '<svg />' },
+  FullscreenIcon: { template: '<svg />' },
   CloseIcon: { template: '<svg class="close-icon" />' }
 }));
 
@@ -51,6 +53,7 @@ const baseItem: ResolvedShowcase = {
   prompt: 'An origami orchard at dawn',
   model: 'gemini-2.5-flash-image',
   parameters: [
+    { key: 'model', value: 'gemini-2.5-flash-image' },
     { key: 'aspect_ratio', value: '3:4' },
     { key: 'seed', value: '42' }
   ]
@@ -91,7 +94,29 @@ describe('ShowcaseDetailDialog', () => {
     expect(wrapper.get('.prompt').text()).toContain(baseItem.prompt);
     expect(wrapper.get('.service-copy').find('.service-name').text()).toBe(baseItem.name);
     expect(wrapper.get('.service-copy').find('.model').text()).toBe(baseItem.model);
-    expect(wrapper.findAll('.parameters dt').map((node) => node.text())).toEqual(['Aspect ratio', 'Seed']);
+    expect(wrapper.findAll('.parameters dt').map((node) => node.text())).toEqual([
+      'nanobanana.name.aspectRatio',
+      'seedream.name.seed'
+    ]);
+    expect(wrapper.findAll('.parameters dd').map((node) => node.text())).toEqual(['3:4', '42']);
+  });
+
+  it('omits the empty parameter group when only the model is set', () => {
+    const wrapper = mountDialog({ ...baseItem, parameters: [{ key: 'model', value: baseItem.model }] });
+    expect(wrapper.get('.model').text()).toBe(baseItem.model);
+    expect(wrapper.find('.parameters').exists()).toBe(false);
+  });
+
+  it('uses the same quality label as the image form and preserves the output format', () => {
+    const wrapper = mountDialog({
+      ...baseItem,
+      capability: 'openaiimage',
+      parameters: [
+        { key: 'quality', value: 'high' },
+        { key: 'output_format', value: 'webp' }
+      ]
+    });
+    expect(wrapper.findAll('.parameters dd').map((node) => node.text())).toEqual(['openaiimage.quality.high', 'WEBP']);
   });
 
   it.each(studioExamples)('links the published $toolName example only on flagship web', async ({ id, slug }) => {
@@ -144,6 +169,7 @@ describe('ShowcaseDetailDialog', () => {
 
     const toggle = wrapper.get('.prompt-toggle');
     expect(wrapper.get('.prompt p').classes()).toContain('collapsed');
+    expect(toggle.attributes('aria-label')).toBe('intro.inspiration.showMore');
     expect(toggle.attributes('aria-haspopup')).toBe('dialog');
     expect(toggle.attributes('aria-controls')).toBe(`showcase-prompt-dialog-${baseItem.id}`);
     expect(wrapper.find('.full-prompt').exists()).toBe(false);
