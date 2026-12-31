@@ -20,6 +20,8 @@
       <native-login-challenge
         v-else-if="nativeChallenge"
         :initial-challenge="nativeChallenge"
+        :fingerprint="$store.getters.fingerprint"
+        :locale="String($i18n.locale)"
         @success="onNativeVerificationSuccess"
         @cancel="nativeChallenge = null"
       />
@@ -236,6 +238,7 @@ export default defineComponent({
               {
                 platform: 'apple',
                 identity_token: response.identityToken,
+                site: this.$store.state?.site?.origin,
                 inviter_id: this.inviterId,
                 user: {
                   name: {
@@ -244,7 +247,10 @@ export default defineComponent({
                   }
                 }
               },
-              { timeout: 20000 }
+              {
+                timeout: 20000,
+                headers: { 'X-Fingerprint': this.$store.getters?.fingerprint, 'Accept-Language': this.$i18n?.locale }
+              }
             );
             if (this.unmounted) return;
             const data = loginResp.data;

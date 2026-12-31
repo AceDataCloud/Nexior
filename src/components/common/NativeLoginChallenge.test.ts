@@ -23,7 +23,7 @@ const session = {
 };
 const mountForm = (initialChallenge: ChallengeData = emailChallenge) =>
   mount(NativeLoginChallenge, {
-    props: { initialChallenge },
+    props: { initialChallenge, fingerprint: 'device-fixture', locale: 'zh-CN' },
     global: { mocks: { $t: (key: string) => key } }
   });
 
@@ -38,10 +38,11 @@ describe('native login verification', () => {
         data: session
       });
     const wrapper = mountForm();
-    await wrapper.find('button[type=button]').trigger('click');
     await flushPromises();
+    expect(wrapper.get('button[type=button]').attributes('disabled')).toBeDefined();
     expect(post.mock.calls[0][0]).toBe('https://auth.example.com/api/v1/auth/mfa/email/send/');
     expect(post.mock.calls[0][1]).toEqual({ challenge_token: 'email-challenge' });
+    expect(post.mock.calls[0][2]?.headers?.['X-Fingerprint']).toBe('device-fixture');
     expect(wrapper.emitted('success')).toBeUndefined();
     await wrapper.find('#native-login-code').setValue('123456');
     await wrapper.find('form').trigger('submit');
@@ -63,14 +64,15 @@ describe('native login verification', () => {
       methods: ['totp', 'recovery_code'],
       expires_in: 300
     });
+    await flushPromises();
     await wrapper.find('#native-login-code').setValue('123456');
     await wrapper.find('form').trigger('submit');
     await flushPromises();
     expect(post.mock.calls[0][0]).toBe('https://auth.example.com/api/v1/auth/mfa/verify/');
     expect(post.mock.calls[0][1]).toEqual({ challenge_token: 'totp-challenge', otp: '123456' });
     expect(wrapper.emitted('success')).toBeUndefined();
-    await wrapper.find('button[type=button]').trigger('click');
     await flushPromises();
+    expect(wrapper.get('button[type=button]').attributes('disabled')).toBeDefined();
     await wrapper.find('#native-login-code').setValue('654321');
     await wrapper.find('form').trigger('submit');
     await flushPromises();
@@ -81,6 +83,7 @@ describe('native login verification', () => {
   it('does not emit a session for an invalid verification response', async () => {
     vi.spyOn(axios, 'post').mockResolvedValue({ data: { status: 'authenticated' } });
     const wrapper = mountForm();
+    await flushPromises();
     await wrapper.find('#native-login-code').setValue('123456');
     await wrapper.find('form').trigger('submit');
     await flushPromises();
@@ -99,6 +102,7 @@ describe('native login verification', () => {
       })
     );
     const wrapper = mountForm();
+    await flushPromises();
     await wrapper.find('#native-login-code').setValue('123456');
     await wrapper.find('form').trigger('submit');
     await flushPromises();
@@ -124,8 +128,11 @@ describe('native login verification', () => {
 
   it('does not complete login after the form is closed during verification', async () => {
     let resolveRequest!: (value: { data: typeof session }) => void;
-    vi.spyOn(axios, 'post').mockReturnValue(new Promise((resolve) => (resolveRequest = resolve)));
+    vi.spyOn(axios, 'post')
+      .mockResolvedValueOnce({ data: { sent: true } })
+      .mockReturnValue(new Promise((resolve) => (resolveRequest = resolve)));
     const wrapper = mountForm();
+    await flushPromises();
     await wrapper.find('#native-login-code').setValue('123456');
     await wrapper.find('form').trigger('submit');
     wrapper.unmount();

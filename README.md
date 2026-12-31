@@ -34,7 +34,8 @@ origin and preserve path, query and fragment. Reopening on the same day reuses
 that origin's saved login. Different date origins keep separate browser storage
 and use the existing Auth login flow when the user signs in.
 
-On iOS, Sign in with Apple can request an email code for an unverified IP and
+On iOS, Sign in with Apple sends an email code for an unfamiliar IP or browser
+when included in the rollout. The app also requests
 an authenticator or recovery code when enabled. The app completes each required
 step before saving a session. Deploy this client update before AuthBackend starts
 enforcing the email challenge.

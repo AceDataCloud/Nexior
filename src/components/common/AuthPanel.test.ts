@@ -158,7 +158,7 @@ describe('AuthPanel fresh authentication', () => {
       unmounted: false,
       nativeChallenge: null as unknown,
       $refs: { iframe: { contentWindow: frame } },
-      $store: { dispatch },
+      $store: { dispatch, getters: { fingerprint: 'fixture-browser' }, state: { site: { origin: 'portal.example' } } },
       messageHandler: null as ((event: MessageEvent) => Promise<void>) | null,
       browserFinishedHandle: null
     };
@@ -168,6 +168,11 @@ describe('AuthPanel fresh authentication', () => {
       source: frame,
       data: { name: 'nativeOAuth', data: { provider: 'apple' } }
     } as MessageEvent);
+    expect(axios.post).toHaveBeenCalledWith(
+      expect.stringContaining('/auth/login/'),
+      expect.objectContaining({ site: 'portal.example' }),
+      expect.objectContaining({ headers: expect.objectContaining({ 'X-Fingerprint': 'fixture-browser' }) })
+    );
     expect(context.nativeChallenge).toEqual(challenge);
     expect(dispatch).not.toHaveBeenCalled();
     await (AuthPanel.beforeUnmount as () => Promise<void>).call(context);
