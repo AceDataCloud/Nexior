@@ -4,7 +4,6 @@ import { describe, expect, it } from 'vitest';
 
 const COMPONENT_ROOT = path.resolve(__dirname);
 const PANELS = [
-  'digitalhuman/ConfigPanel.vue',
   'fish/ConfigPanel.vue',
   'flux/ConfigPanel.vue',
   'grokvideo/ConfigPanel.vue',
@@ -19,14 +18,10 @@ const PANELS = [
   'nanobanana/ConfigPanel.vue',
   'omni/ConfigPanel.vue',
   'openaiimage/ConfigPanel.vue',
-  'pika/ConfigPanel.vue',
-  'pixverse/ConfigPanel.vue',
   'producer/ConfigPanel.vue',
-  'qrart/ConfigPanel.vue',
   'seedance/ConfigPanel.vue',
   'seedream/ConfigPanel.vue',
   'serp/SearchPanel.vue',
-  'sora/ConfigPanel.vue',
   'suno/ConfigPanel.vue',
   'veo/ConfigPanel.vue',
   'wan/ConfigPanel.vue',
@@ -80,7 +75,7 @@ describe('service pricing scenario coverage', () => {
   });
 
   it('does not duplicate the scenario entry in nested or result components', () => {
-    const excluded = ['digitalhuman/config/VoiceCloneDialog.vue', 'midjourney/tasks/TaskItem.vue'];
+    const excluded = ['midjourney/tasks/TaskItem.vue'];
     for (const relativePath of excluded) {
       const source = fs.readFileSync(path.join(COMPONENT_ROOT, relativePath), 'utf8');
       expect(source).not.toContain('ServicePricingSummary');

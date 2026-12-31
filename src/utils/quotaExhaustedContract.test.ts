@@ -3,7 +3,6 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 const pagePaths = [
-  'digitalhuman/Index.vue',
   'fish/Model.vue',
   'fish/Tts.vue',
   'flux/Index.vue',
@@ -17,13 +16,9 @@ const pagePaths = [
   'nanobanana/Index.vue',
   'omni/Index.vue',
   'openaiimage/Index.vue',
-  'pika/Index.vue',
-  'pixverse/Index.vue',
-  'qrart/Index.vue',
   'seedance/Index.vue',
   'seedream/Index.vue',
   'serp/Index.vue',
-  'sora/Index.vue',
   'veo/Index.vue',
   'wan/Index.vue',
   'webextrator/Index.vue'
@@ -43,7 +38,7 @@ describe('shared quota exhausted contract', () => {
       (total, [, source]) => total + (source.match(/showQuotaExhausted\(error/g)?.length || 0),
       0
     );
-    expect(calls).toBe(25);
+    expect(calls).toBe(20);
   });
 
   it('keeps the dialog global rather than service-local', () => {

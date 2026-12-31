@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
-const IMAGE_TASK_PREVIEWS = ['flux', 'seedream', 'nanobanana', 'openaiimage', 'qrart'] as const;
+const IMAGE_TASK_PREVIEWS = ['flux', 'seedream', 'nanobanana', 'openaiimage'] as const;
 
 const readPreview = (family: (typeof IMAGE_TASK_PREVIEWS)[number]): string =>
   readFileSync(fileURLToPath(new URL(`./${family}/task/Preview.vue`, import.meta.url)), 'utf8');

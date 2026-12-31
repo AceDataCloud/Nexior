@@ -3,15 +3,10 @@ import { IApplication, IConfigResponse, ISite, IToken, IUser, Status } from '@/m
 import { IMidjourneyState } from '../midjourney/models';
 import { IChatState } from '../chat/models';
 import { IRealtimeState } from '../realtime/models';
-import { IQrartState } from '../qrart/models';
 import { ILumaState } from '../luma/models';
-import { IPikaState } from '../pika/models';
 import { IKlingState } from '../kling/models';
 import { IVeoState } from '../veo/models';
-import { ISoraState } from '../sora/models';
 import { IMaestroState } from '../maestro/models';
-import { IDigitalHumanState } from '../digitalhuman/models';
-import { IPixverseState } from '../pixverse/models';
 import { IFluxState } from '../flux/models';
 import { IHailuoState } from '../hailuo/models';
 import { IMinimaxState } from '../minimax/models';
@@ -72,15 +67,10 @@ export interface IAppState {
   // Lazily registered only when the user opens the voice-call screen, so it's
   // absent from the initial root state — optional, accessed with `?.`.
   realtime?: IRealtimeState;
-  qrart: IQrartState;
   luma: ILumaState;
-  pika: IPikaState;
   kling: IKlingState;
   veo: IVeoState;
-  sora: ISoraState;
   maestro: IMaestroState;
-  digitalhuman: IDigitalHumanState;
-  pixverse: IPixverseState;
   flux: IFluxState;
   hailuo: IHailuoState;
   minimax: IMinimaxState;

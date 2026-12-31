@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { canSubmitGeneration, getGenerationInputError, type GenerationInputService } from './generationInput';
 
 describe('generation input contracts', () => {
-  it.each<GenerationInputService>(['flux', 'maestro', 'nanobanana', 'qrart', 'qwenimage', 'seedream'])(
+  it.each<GenerationInputService>(['flux', 'maestro', 'nanobanana', 'qwenimage', 'seedream'])(
     '%s always requires meaningful prompt text',
     (service) => {
       expect(getGenerationInputError(service, { prompt: ' \n ' })).toBe('promptRequired');
@@ -25,18 +25,9 @@ describe('generation input contracts', () => {
     expect(canSubmitGeneration('veo', { action: 'image2video', image_urls: ['image'] })).toBe(true);
   });
 
-  it('validates Sora text and image actions separately', () => {
-    expect(getGenerationInputError('sora', {})).toBe('promptRequired');
-    expect(canSubmitGeneration('sora', { prompt: 'video' })).toBe(true);
-    expect(getGenerationInputError('sora', { action: 'image2video' })).toBe('generationInputRequired');
-    expect(canSubmitGeneration('sora', { action: 'image2video', image_urls: ['image'] })).toBe(true);
-  });
-
   it.each([
     ['hailuo', { first_image_url: 'image' }],
     ['hailuo', { video_url: 'video' }],
-    ['pixverse', { image_url: 'image' }],
-    ['pika', { image_url: ['image'] }],
     ['wan', { image_url: 'image' }],
     ['wan', { media: [{ type: 'image', url: 'image' }] }]
   ] as const)('%s accepts its media-only mode', (service, request) => {
@@ -46,19 +37,10 @@ describe('generation input contracts', () => {
 
   it.each([
     ['veo', { action: 'image2video', image_urls: [''] }],
-    ['sora', { action: 'image2video', image_urls: ['  '] }],
-    ['pika', { image_url: [''] }],
     ['wan', { media: [{ type: 'image', url: '' }] }],
     ['seedance', { images: [{ url: '' }] }]
   ] as const)('%s rejects media arrays without a meaningful URL', (service, request) => {
     expect(getGenerationInputError(service, request)).toBe('generationInputRequired');
-  });
-
-  it('requires Pika media for effect and ingredients modes', () => {
-    expect(getGenerationInputError('pika', { effect: 'effect' })).toBe('generationInputRequired');
-    expect(canSubmitGeneration('pika', { effect: 'effect', image_url: ['image'] })).toBe(true);
-    expect(getGenerationInputError('pika', { ingredients: true })).toBe('generationInputRequired');
-    expect(canSubmitGeneration('pika', { ingredients: true, image_url: ['image'] })).toBe(true);
   });
 
   it('requires prompts only for Kling text-to-video', () => {
