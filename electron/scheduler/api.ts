@@ -1,4 +1,3 @@
-import { acceptDeviceResult, deviceRequest, isDeviceToken } from './deviceSession';
 import { getToken } from './credentials';
 
 /**
@@ -23,11 +22,7 @@ export class UnauthorizedError extends Error {
 }
 
 async function post<T>(url: string, body: unknown, siteOrigin?: string, timeoutMs = 30_000): Promise<T> {
-  const stored = getToken();
-  if (!stored) throw new UnauthorizedError();
-  const device = isDeviceToken(stored);
-  if (device && API_BASE !== 'https://api.acedata.cloud') throw new UnauthorizedError();
-  const token = device ? await deviceRequest(stored, url === CONVERSATIONS_URL, body) : stored;
+  const token = getToken();
   if (!token) throw new UnauthorizedError();
 
   const controller = new AbortController();
@@ -35,7 +30,6 @@ async function post<T>(url: string, body: unknown, siteOrigin?: string, timeoutM
   try {
     const res = await fetch(url, {
       method: 'POST',
-      redirect: 'error',
       headers: {
         Authorization: `Bearer ${token}`,
         'Content-Type': 'application/json',
@@ -51,9 +45,7 @@ async function post<T>(url: string, body: unknown, siteOrigin?: string, timeoutM
       const text = await res.text().catch(() => '');
       throw new Error(`${res.status} ${text.slice(0, 300)}`);
     }
-    const result = (await res.json()) as T;
-    if (device) acceptDeviceResult(stored, body, result);
-    return result;
+    return (await res.json()) as T;
   } finally {
     clearTimeout(timer);
   }

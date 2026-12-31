@@ -4,9 +4,9 @@ type Login = { user: string; account: string; origin: string };
 type Runtime = {
   enabled: () => boolean;
   current: () => Login | undefined;
-  scheduled?: (local: boolean) => boolean;
+  scheduled?: () => boolean;
   post: (
-    path: '/auth/scheduled-grants/' | '/auth/exchange/' | '/credentials/',
+    path: '/auth/delegations/' | '/auth/exchange/' | '/credentials/',
     account: string,
     body: object
   ) => Promise<any>;
@@ -214,10 +214,10 @@ export function becameWriteOnly(credential: ICredential | undefined, fresh: IApp
   );
 }
 
-export const scheduledEnabled = (local = false) => runtime?.scheduled?.(local) === true;
+export const scheduledEnabled = () => runtime?.scheduled?.() === true;
 
 // A consent is for one wire operation, not a reusable service credential.
-export async function scheduledConsent(value: string, kind: 'cloud' | 'local' | 'device', body: object | string) {
+export async function scheduledConsent(value: string, body: object) {
   const login = runtime?.current();
   const match = [...selections].find(
     ([state, selection]) =>
@@ -226,7 +226,7 @@ export async function scheduledConsent(value: string, kind: 'cloud' | 'local' | 
       state.credential.id === selection.id &&
       state.application?.id === selection.appId
   );
-  if (!runtime || !login || !isApiToken(value) || !match || !match[1].id || !scheduledEnabled(kind !== 'cloud'))
+  if (!runtime || !login || !isApiToken(value) || !match || !match[1].id || !scheduledEnabled())
     throw new Error('Scheduled consent unavailable');
   const [state, selected] = match;
   const active = () =>
@@ -234,27 +234,24 @@ export async function scheduledConsent(value: string, kind: 'cloud' | 'local' | 
     selections.get(state) === selected &&
     state.credential?.id === selected.id &&
     state.application?.id === selected.appId &&
-    scheduledEnabled(kind !== 'cloud');
-  const source =
-    typeof body === 'string'
-      ? body
-      : JSON.stringify(body, (_, entry) =>
-          entry && typeof entry === 'object' && !Array.isArray(entry)
-            ? Object.fromEntries(
-                Object.keys(entry)
-                  .sort()
-                  .map((k) => [k, entry[k]])
-              )
-            : entry
-        );
+    scheduledEnabled();
+  const source = JSON.stringify(body, (_, entry) =>
+    entry && typeof entry === 'object' && !Array.isArray(entry)
+      ? Object.fromEntries(
+          Object.keys(entry)
+            .sort()
+            .map((k) => [k, entry[k]])
+        )
+      : entry
+  );
   const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(source));
   const intent = Array.from(new Uint8Array(hash), (n) => n.toString(16).padStart(2, '0')).join('');
   if (!active()) throw new Error('Credential changed');
-  const response = await runtime.post('/auth/scheduled-grants/', login.account, {
+  const response = await runtime.post('/auth/delegations/', login.account, {
     action: 'consent',
     application_id: selected.appId,
     credential_id: selected.id,
-    kind,
+    client_id: 'aichat2',
     intent
   });
   if (
@@ -264,5 +261,5 @@ export async function scheduledConsent(value: string, kind: 'cloud' | 'local' | 
     response.expires_in !== 120
   )
     throw new Error('Invalid scheduled consent');
-  return { proof: response.subject_token as string, account: login.user, credentialId: match[1].id };
+  return response.subject_token as string;
 }

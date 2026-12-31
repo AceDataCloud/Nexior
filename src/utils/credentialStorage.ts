@@ -29,7 +29,6 @@ export function credentialSnapshot(snapshot: Record<string, any>, enabled = fals
     const features = { ...snapshot.config.features };
     delete features['api-key-once'];
     delete features['scheduled-execution-grants'];
-    delete features['scheduled-device-grants'];
     snapshot.config = { ...snapshot.config, features };
   }
   clearServiceSelections(snapshot, enabled);

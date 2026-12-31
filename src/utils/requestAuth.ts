@@ -110,21 +110,22 @@ export const installServiceRequestAuthGuard = (client: AxiosInstance = axios): (
         scheduled &&
         config.method === 'post' &&
         config.data?.execution_mode === 'delegated' &&
+        config.data.execution !== 'local' &&
         ['create_delegated', 'update_delegated', 'instantiate_template_delegated'].includes(config.data.action);
       if (
         scheduled &&
-        (config.data?.subject_token ||
+        (config.data?.delegation ||
+          config.data?.subject_token ||
           (!delegated && (config.method !== 'post' || !scheduledManagementActions.has(config.data?.action))))
       ) {
         throw new CredentialNotReadyError();
       }
-      const consent = delegated
-        ? await scheduledConsent(token, config.data.execution === 'local' ? 'local' : 'cloud', config.data)
-        : undefined;
+      const consent = delegated ? await scheduledConsent(token, config.data) : undefined;
       const bearer = await resolveServiceToken(token);
       if (consent) {
         proofs.add(config);
-        config.data = { ...config.data, subject_token: consent.proof };
+        // Gateway already redacts `secret` in nested usage metadata.
+        config.data = { ...config.data, delegation: { secret: consent } };
       }
       sensitive.add(config);
       config.headers.set('Authorization', 'Bearer ' + bearer);

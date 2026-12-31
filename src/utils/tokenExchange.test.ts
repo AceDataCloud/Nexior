@@ -429,7 +429,7 @@ it('requires opt-in, binds each delegated request to its wire intent and scrubs 
   let allowed = false;
   configureTokenExchange({
     enabled: () => true,
-    scheduled: (local) => allowed && !local,
+    scheduled: () => allowed,
     current: () => ({ origin, account, user: 'holder' }),
     post,
     failed
@@ -451,20 +451,20 @@ it('requires opt-in, binds each delegated request to its wire intent and scrubs 
     );
   const proof = 'a'.repeat(43);
   client.defaults.adapter = async (config) => {
-    expect(JSON.parse(config.data)).toEqual({ ...body, subject_token: proof });
+    expect(JSON.parse(config.data)).toEqual({ ...body, delegation: { secret: proof } });
     return { data: {}, status: 200, statusText: 'OK', headers: {}, config };
   };
   await expect(request()).rejects.toThrow();
   allowed = true;
   await expect(request({ execution: 'local' })).rejects.toThrow();
-  await expect(request({ subject_token: proof })).rejects.toThrow();
+  await expect(request({ delegation: { secret: proof } })).rejects.toThrow();
   post.mockResolvedValueOnce({ subject_token: proof, expires_in: 120 });
   const result = await request();
   const wire =
     '{"action":"update_delegated","execution_mode":"delegated","id":"t","template":{"model":"m","question":"test"}}';
-  expect(post).toHaveBeenLastCalledWith('/auth/scheduled-grants/', account, {
+  expect(post).toHaveBeenLastCalledWith('/auth/delegations/', account, {
     action: 'consent',
-    kind: 'cloud',
+    client_id: 'aichat2',
     credential_id: row.id,
     application_id: app.id,
     intent: createHash('sha256').update(wire).digest('hex')

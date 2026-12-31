@@ -114,9 +114,7 @@ export async function executeRun(
 
     const toolResults = [];
     for (const call of pending) {
-      if (opts.signal?.aborted) return { conversationId, errorCode: 'run_cancelled' };
       const realName = wireToReal.get(call.name) ?? call.name;
-      if (!allowed.includes(realName)) return { conversationId, errorCode: 'tool_not_authorized' };
       let result: { output: string; is_error?: boolean; image?: string };
       try {
         result = await registry.invoke({
@@ -139,7 +137,6 @@ export async function executeRun(
       });
     }
 
-    if (opts.signal?.aborted) return { conversationId, errorCode: 'run_cancelled' };
     if (!conversationId) {
       // Cannot resume without one — the worker addresses the paused turn by
       // conversation id. Report rather than silently truncating the run.

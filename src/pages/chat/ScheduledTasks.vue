@@ -220,9 +220,6 @@
               <el-option :label="$t('chat.scheduledTasks.view.rich')" value="rich" />
             </el-select>
           </div>
-          <el-button v-if="deviceIdentity?.paired" @click="unbindDevice">{{
-            $t('chat.scheduledTasks.unpair')
-          }}</el-button>
           <el-dropdown
             v-if="!managementOnly"
             split-button
@@ -585,7 +582,7 @@
         </el-form-item>
 
         <el-form-item :label="$t('chat.scheduledTasks.form.execution')">
-          <el-radio-group v-model="form.execution">
+          <el-radio-group v-model="form.execution" :disabled="!!editingTask && isApiTokenSelection">
             <el-radio value="cloud">{{ $t('chat.scheduledTasks.execution.cloud') }}</el-radio>
             <el-tooltip :content="localUnavailableReason" :disabled="canRunLocally" placement="top">
               <span class="inline-block">
@@ -949,7 +946,7 @@ import type {
   IScheduledExecution
 } from '@/operators/scheduledTasks';
 import { findSavedChatModel, CHAT_MODEL_GROUPS, CHAT_MODEL_NAME_GPT_5_6_SOL } from '@/constants';
-import { isApiToken, scheduledConsent, scheduledEnabled } from '@/utils/tokenExchange';
+import { isApiToken, scheduledEnabled } from '@/utils/tokenExchange';
 import { credentialSelection } from '@/utils/credentialSelection';
 import { getSurface, isDesktop } from '@/utils/surface';
 import { desktopBridge, localExec, type LocalToolSpec } from '@/utils/desktop';
@@ -1127,8 +1124,6 @@ export default defineComponent({
         device_id: string;
         device_name: string;
         open_at_login: boolean;
-        secure?: boolean;
-        paired?: boolean;
       },
       localToolSpecs: [] as LocalToolSpec[]
     };
@@ -1157,12 +1152,7 @@ export default defineComponent({
      * are offered the cloud, which is what they use today.
      */
     canRunLocally(): boolean {
-      return (
-        isDesktop() &&
-        !!this.deviceIdentity &&
-        (!isApiToken(this.token) ||
-          (scheduledEnabled(true) && !!this.deviceIdentity.secure && !!desktopBridge()?.scheduler?.bindDevice))
-      );
+      return isDesktop() && !!this.deviceIdentity && !isApiToken(this.token);
     },
     /** Why the local option is unavailable, if it is. Shown as a tooltip so the
      *  disabled radio explains itself instead of just being dead. */
@@ -1174,6 +1164,9 @@ export default defineComponent({
       }
       if (surface === 'web') return this.$t('chat.scheduledTasks.form.executionWebUnsupported') as string;
       return this.$t('chat.scheduledTasks.form.executionDeviceUnavailable') as string;
+    },
+    isApiTokenSelection(): boolean {
+      return isApiToken(this.token);
     },
     managementOnly(): boolean {
       return isApiToken(this.token) && !scheduledEnabled();
@@ -1350,7 +1343,6 @@ export default defineComponent({
     } catch {
       // Keep the compact default when storage is unavailable.
     }
-    if (isDesktop()) void this.loadDesktopContext();
     await this.loadTasks();
     if (this.$route?.params?.id) {
       await this.openTaskFromRoute(this.$route.params.id as string);
@@ -1812,6 +1804,7 @@ export default defineComponent({
       this.editingTask = null;
       this.form = {
         ...this.taskToForm(task),
+        ...(isApiToken(this.token) ? { execution: 'cloud' as const, authorizedLocalTools: [] } : {}),
         name: this.nextCopyName(task.name),
         // A copy is a fresh grant. Inheriting the original's expiry would let an
         // old task produce a new one that is already expired — the backend only
@@ -2030,46 +2023,11 @@ export default defineComponent({
       };
       await this.submitTask(payload, false);
     },
-    async unbindDevice() {
-      if (
-        !(await ElMessageBox.confirm(String(this.$t('chat.scheduledTasks.unpairConfirm'))).then(
-          () => true,
-          () => false
-        ))
-      )
-        return;
-      const ok = await desktopBridge()?.scheduler?.unbindDevice?.();
-      await this.loadDesktopContext();
-      if (!ok) ElMessage.error(String(this.$t('chat.scheduledTasks.loadError')));
-    },
-    async confirmGrant(token: string, local: boolean) {
-      if (
-        !(await ElMessageBox.confirm(
-          String(this.$t(local ? 'chat.scheduledTasks.deviceConsent' : 'chat.scheduledTasks.consent'))
-        ).then(
-          () => true,
-          () => false
-        ))
-      )
-        return false;
-      if (local) {
-        const scheduler = desktopBridge()?.scheduler;
-        const device = this.deviceIdentity?.device_id;
-        if (
-          !this.canRunLocally ||
-          !device ||
-          !scheduler?.bindDevice ||
-          (this.editingTask && this.editingTask.device_id !== device)
-        ) {
-          ElMessage.warning(String(this.$t('chat.scheduledTasks.triggerWrongDevice')));
-          return false;
-        }
-        const { proof, account, credentialId } = await scheduledConsent(token, 'device', device);
-        if (!(await scheduler.bindDevice(proof, account, credentialId, window.location.hostname)))
-          throw new Error('Pairing failed');
-        await this.loadDesktopContext();
-      }
-      return true;
+    async confirmGrant() {
+      return ElMessageBox.confirm(String(this.$t('chat.scheduledTasks.consent'))).then(
+        () => true,
+        () => false
+      );
     },
     async submitTask(payload: ScheduledTaskPayload, force: boolean) {
       this.saving = true;
@@ -2078,9 +2036,15 @@ export default defineComponent({
       let notActive: IScheduledTaskCapabilityDetail | null = null;
       try {
         const token = this.token!;
-        const delegate = isApiToken(token) && scheduledEnabled();
+        // Existing local tasks remain manageable but cannot be converted to cloud by a save.
+        const local = this.editingTask?.execution === 'local' || this.form.execution === 'local';
+        const delegate = !local && isApiToken(token) && scheduledEnabled();
+        if (isApiToken(token) && local && !this.editingTask) {
+          ElMessage.warning(String(this.$t('chat.scheduledTasks.form.executionDeviceUnavailable')));
+          return;
+        }
         const editId = this.editingTask?.id;
-        if (delegate && !(await this.confirmGrant(token, this.form.execution === 'local'))) return;
+        if (delegate && !(await this.confirmGrant())) return;
         if (editId) {
           const updated = delegate
             ? await scheduledTasksOperator.updateTask(token, editId, payload, force, true)
@@ -2207,7 +2171,7 @@ export default defineComponent({
       try {
         const token = this.token!;
         const renew = enabled && task.template_source && task.execution_mode === 'delegated';
-        if (renew && !(await this.confirmGrant(token, false))) {
+        if (renew && !(await this.confirmGrant())) {
           if (idx !== -1) this.tasks[idx] = task;
           if (this.selectedTask?.id === task.id) this.selectedTask = task;
           return;

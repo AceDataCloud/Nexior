@@ -135,9 +135,9 @@ Create an API key and review current pricing at **[platform.acedata.cloud](https
 
 Studio uses short-lived API tokens to manage scheduled tasks. Existing cloud tasks keep their saved authorization. With `scheduled-execution-grants` enabled, confirm creation or edit and save a task to replace its authorization under the original credential. Refreshing the page never migrates or renews tasks. Grants last at most 90 days and may end sooner. Edit and confirm again before expiry.
 
-Local execution also requires `scheduled-device-grants` and an updated desktop app with secure OS storage. Pair on the original machine and authorize each local task separately. The daemon needs to be running, not the window. Unpairing stops the device, not cloud tasks. Both flags default off; enable only after Auth, Gateway, Kong and all AIChat2 workers have been updated.
+This rollout only enables cloud tasks. Local execution still requires an existing durable credential. Keep the flag off until Auth and every AIChat2 worker are upgraded. Revoking a delegation stops new exchanges; an already issued API JWT may remain valid for up to 600 seconds.
 
-已有云端任务沿用旧授权。开通定时任务授权后，使用原凭据编辑并确认保存，才会替换该任务的授权。刷新页面不会迁移或续期。授权最长 90 天，到期前请重新编辑并确认。桌面任务还需新版客户端和系统安全存储，在原设备逐个确认。可关闭窗口，但后台进程需运行；解除设备配对不影响云端任务。
+已有云端任务沿用旧授权。开通云端定时任务授权后，使用原凭据编辑并确认保存，才会替换该任务的授权。刷新页面不会迁移或续期。授权最长 90 天，到期前请重新编辑并确认。本次不包含桌面本地执行，撤销后已签发的 API JWT 最多还可使用 600 秒。
 
 ## Help and feedback / 帮助与反馈
 

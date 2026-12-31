@@ -63,18 +63,9 @@ export interface DesktopBridge {
 
 export interface SchedulerBridge {
   /** This installation's device id + display name + autostart state. */
-  identity(): Promise<{
-    device_id: string;
-    device_name: string;
-    open_at_login: boolean;
-    paired?: boolean;
-    secure?: boolean;
-  }>;
-  syncDevice?(account: string, credentialId?: string): Promise<boolean>;
-  bindDevice?(proof: string, account: string, credentialId: string, siteOrigin: string): Promise<boolean>;
-  unbindDevice?(): Promise<boolean>;
+  identity(): Promise<{ device_id: string; device_name: string; open_at_login: boolean }>;
   /** Hand main the Bearer token to persist (OS-encrypted, 0600). */
-  setCredentials(token: string, siteOrigin?: string, account?: string, credentialId?: string): Promise<boolean>;
+  setCredentials(token: string, siteOrigin?: string): Promise<boolean>;
   /** Sign-out. Keeps the device id so tasks bound to this machine survive. */
   clearCredentials(): Promise<boolean>;
   setDeviceName(name: string): Promise<boolean>;

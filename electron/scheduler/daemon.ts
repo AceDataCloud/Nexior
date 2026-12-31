@@ -68,7 +68,6 @@ export class SchedulerDaemon {
   stop(): void {
     if (this.timer) clearInterval(this.timer);
     this.timer = null;
-    this.tracked.clear();
     this.setState('stopped');
   }
 
@@ -192,19 +191,7 @@ export class SchedulerDaemon {
     deviceId: string,
     siteOrigin: string | undefined
   ): Promise<void> {
-    const snapshot = getToken();
-    const signal = {
-      get aborted() {
-        return !snapshot || getToken() !== snapshot;
-      }
-    };
-    if (signal.aborted) return;
-    const outcome = await executeRun(claim, {
-      siteOrigin: claim.site_origin ?? siteOrigin,
-      scheduledTaskId: task.id,
-      signal
-    });
-    if (signal.aborted) return;
+    const outcome = await executeRun(claim, { siteOrigin: claim.site_origin ?? siteOrigin, scheduledTaskId: task.id });
     await api.finishRun(
       {
         run_id: claim.run_id,
