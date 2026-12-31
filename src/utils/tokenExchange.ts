@@ -4,7 +4,11 @@ type Login = { user: string; account: string; origin: string };
 type Runtime = {
   enabled: () => boolean;
   current: () => Login | undefined;
-  post: (path: '/auth/exchange/' | '/credentials/', account: string, body: object) => Promise<any>;
+  post: (
+    path: '/auth/delegations/' | '/auth/exchange/' | '/credentials/',
+    account: string,
+    body: object
+  ) => Promise<any>;
   failed: (status?: number) => void;
 };
 type Context = {
@@ -207,4 +211,56 @@ export function becameWriteOnly(credential: ICredential | undefined, fresh: IApp
     !credential.token_once &&
     !!fresh.credentials?.some((row) => row.id === credential.id && row.token_once === true)
   );
+}
+
+// Use the authenticated holder's live Token Once decision. A protected row can
+// outlive a rollout rollback, so the presence of an API JWT alone is not enough.
+export const scheduledEnabled = () => runtime?.enabled() === true;
+
+// A consent is for one wire operation, not a reusable service credential.
+export async function scheduledConsent(value: string, body: object) {
+  const login = runtime?.current();
+  const match = [...selections].find(
+    ([state, selection]) =>
+      state.credential?.token === value &&
+      state.credential.user_id === login?.user &&
+      state.credential.id === selection.id &&
+      state.application?.id === selection.appId
+  );
+  if (!runtime || !login || !isApiToken(value) || !match || !match[1].id || !scheduledEnabled())
+    throw new Error('Scheduled consent unavailable');
+  const [state, selected] = match;
+  const active = () =>
+    runtime?.current()?.account === login.account &&
+    selections.get(state) === selected &&
+    state.credential?.id === selected.id &&
+    state.application?.id === selected.appId &&
+    scheduledEnabled();
+  const source = JSON.stringify(body, (_, entry) =>
+    entry && typeof entry === 'object' && !Array.isArray(entry)
+      ? Object.fromEntries(
+          Object.keys(entry)
+            .sort()
+            .map((k) => [k, entry[k]])
+        )
+      : entry
+  );
+  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(source));
+  const intent = Array.from(new Uint8Array(hash), (n) => n.toString(16).padStart(2, '0')).join('');
+  if (!active()) throw new Error('Credential changed');
+  const response = await runtime.post('/auth/delegations/', login.account, {
+    action: 'consent',
+    application_id: selected.appId,
+    credential_id: selected.id,
+    client_id: 'aichat2',
+    intent
+  });
+  if (
+    !active() ||
+    typeof response?.subject_token !== 'string' ||
+    !/^[\w-]{43}$/.test(response.subject_token) ||
+    response.expires_in !== 120
+  )
+    throw new Error('Invalid scheduled consent');
+  return response.subject_token as string;
 }

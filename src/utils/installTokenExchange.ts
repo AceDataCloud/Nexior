@@ -17,7 +17,7 @@ export function installTokenExchange() {
       return { user, account, origin };
     },
     async post(path, account, body) {
-      const base = new URL(path === '/auth/exchange/' ? getBaseUrlAuth() : getBaseUrlPlatform());
+      const base = new URL(path === '/credentials/' ? getBaseUrlPlatform() : getBaseUrlAuth());
       if (base.protocol !== 'https:' || base.username || base.password) throw new Error('Invalid service endpoint');
       const response = await fetch(new URL('/api/v1' + path, base).href, {
         method: 'POST',

@@ -8,6 +8,7 @@ import {
   resetTokenExchange,
   existingKey,
   resolveServiceToken,
+  scheduledEnabled,
   setApplication
 } from './tokenExchange';
 import { cleanCredentialStorage, credentialSnapshot } from './credentialStorage';
@@ -421,4 +422,57 @@ it('protects different holders independently and keeps an existing legacy select
   const shared = { ...row, user_id: 'grantee', token_once: true };
   expect(await select(context(), { ...app, credentials: [shared, own] })).toBe('unprotected');
   expect(post).not.toHaveBeenCalled();
+});
+
+it('uses the Token Once rollout, binds each delegated request to its wire intent and scrubs the consent', async () => {
+  const { createHash, webcrypto } = await import('node:crypto');
+  vi.stubGlobal('crypto', webcrypto);
+  const token = await select();
+  const client = axios.create();
+  installServiceRequestAuthGuard(client);
+  const body = {
+    execution_mode: 'delegated',
+    action: 'update_delegated',
+    id: 't',
+    template: { question: 'test', model: 'm' }
+  };
+  const request = (extra = {}) =>
+    client.post(
+      'https://api.acedata.cloud/aichat2/scheduled-tasks',
+      { ...body, ...extra },
+      { headers: { Authorization: 'Bearer ' + token } }
+    );
+  const proof = 'a'.repeat(43);
+  client.defaults.adapter = async (config) => {
+    expect(JSON.parse(config.data)).toEqual({ ...body, delegation: { secret: proof } });
+    return { data: {}, status: 200, statusText: 'OK', headers: {}, config };
+  };
+  // Even if a valid exchanged JWT remains after rollback, only the live
+  // api-key-once decision can start a new delegation.
+  enabled = false;
+  expect(scheduledEnabled()).toBe(false);
+  await expect(request()).rejects.toThrow();
+  expect(post).toHaveBeenCalledTimes(1);
+  enabled = true;
+  expect(scheduledEnabled()).toBe(true);
+  await expect(request({ execution: 'local' })).rejects.toThrow();
+  await expect(request({ delegation: { secret: proof } })).rejects.toThrow();
+  post.mockResolvedValueOnce({ subject_token: proof, expires_in: 120 });
+  const result = await request();
+  const wire =
+    '{"action":"update_delegated","execution_mode":"delegated","id":"t","template":{"model":"m","question":"test"}}';
+  expect(post).toHaveBeenLastCalledWith('/auth/delegations/', account, {
+    action: 'consent',
+    client_id: 'aichat2',
+    credential_id: row.id,
+    application_id: app.id,
+    intent: createHash('sha256').update(wire).digest('hex')
+  });
+  expect(result.config.data).toBeUndefined();
+  expect(result.config.headers.get('Authorization')).toBeUndefined();
+  post.mockImplementationOnce(() => {
+    account = 'changed';
+    return { subject_token: proof, expires_in: 120 };
+  });
+  await expect(request()).rejects.toThrow('Invalid scheduled consent');
 });

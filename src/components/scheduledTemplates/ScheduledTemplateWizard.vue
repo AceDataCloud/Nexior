@@ -190,6 +190,7 @@ import {
   ElFormItem,
   ElInput,
   ElMessage,
+  ElMessageBox,
   ElOption,
   ElSelect,
   ElStep,
@@ -198,6 +199,7 @@ import {
   ElTimePicker
 } from 'element-plus';
 import { ConnectionIcon, SuccessIcon } from '@acedatacloud/core/icons/components';
+import { isApiToken } from '@/utils/tokenExchange';
 import BrowseConnectors from '@/components/connections/BrowseConnectors.vue';
 import {
   scheduledTasksOperator,
@@ -397,13 +399,26 @@ export default defineComponent({
       this.working = true;
       try {
         const testMode = this.selected.test_strategy.mode;
-        const task = await scheduledTasksOperator.instantiateTemplate(this.token, {
+        const token = this.token;
+        const delegate = isApiToken(token);
+        const payload = {
           template_id: this.selected.id,
           version: this.selected.version,
           inputs: this.inputs,
           schedule: this.buildSchedule(),
           connection_bindings: this.bindings()
-        });
+        };
+        if (
+          delegate &&
+          !(await ElMessageBox.confirm(String(this.$t('chat.scheduledTasks.consent'))).then(
+            () => true,
+            () => false
+          ))
+        )
+          return;
+        const task = delegate
+          ? await scheduledTasksOperator.instantiateTemplate(token, payload, true)
+          : await scheduledTasksOperator.instantiateTemplate(token, payload);
         this.$emit('created', task);
         this.visible = false;
         this.resetWizard();
