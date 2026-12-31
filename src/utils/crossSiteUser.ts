@@ -1,6 +1,8 @@
 import store from '@/store';
 import { RouteLocationNormalized, RouteLocationRaw } from 'vue-router';
 import { isMainOfficial } from './is';
+import { getSiteOrigin } from './site';
+import { isDesktop, isNative } from './surface';
 import { loginRedirect } from './login';
 import { isIframeLoginEnabled } from './loginMethod';
 
@@ -52,7 +54,7 @@ export const withCurrentUserId = (url: string): string => {
 };
 
 /**
- * Append `?site=<window.location.origin>` to a URL so the destination site
+ * Append the public site origin to a URL so the destination site
  * (typically AuthFrontend) can render the calling Site's white-label
  * branding (logo, name, theme) instead of the default Ace Data Cloud one.
  *
@@ -62,8 +64,10 @@ export const withCurrentUserId = (url: string): string => {
  * Mirrors how `loginRedirect()` already passes `site` to the SSO login page.
  */
 export const withCurrentSite = (url: string): string => {
-  if (isMainOfficial()) return url;
-  const origin = typeof window !== 'undefined' ? window.location?.origin : '';
+  // A shell's localhost or app://bundle origin is not a public Site.
+  const host = isNative() || isDesktop() ? getSiteOrigin(store.state.site) : undefined;
+  if (isMainOfficial(host)) return url;
+  const origin = host ? `https://${host}` : typeof window !== 'undefined' ? window.location?.origin : '';
   if (!origin) return url;
   try {
     const u = new URL(url);

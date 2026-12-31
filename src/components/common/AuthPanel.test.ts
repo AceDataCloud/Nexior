@@ -1,13 +1,9 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import axios from 'axios';
-import AuthPanel, { classifyNativeAppleLoginError } from './AuthPanel.vue';
+import AuthPanel from './AuthPanel.vue';
 
 const addBrowserListenerMock = vi.hoisted(() => vi.fn());
 const reauth = vi.hoisted(() => ({
-  native: false,
-  desktop: false,
-  ios: false,
   openBrowser: vi.fn(),
   openOAuth: vi.fn(),
   appleAuthorize: vi.fn()
@@ -17,12 +13,6 @@ vi.mock('@/utils', () => ({
   getBaseUrlAuth: () => 'https://auth.example.com',
   getBaseUrlStudio: () => 'https://studio.example.com',
   withCurrentSite: (url: string) => url
-}));
-vi.mock('@/utils/surface', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@/utils/surface')>()),
-  isNative: () => reauth.native,
-  isDesktop: () => reauth.desktop,
-  isIOS: () => reauth.ios
 }));
 vi.mock('@/router', () => ({ ROUTE_SETTINGS_INDEX: 'settings' }));
 vi.mock('@/utils/desktop', () => ({ desktopBridge: () => ({ openOAuth: reauth.openOAuth }) }));
@@ -37,35 +27,14 @@ vi.mock('@capacitor/browser', () => ({
   }
 }));
 
-describe('classifyNativeAppleLoginError', () => {
-  it('recognizes a restricted API response', () => {
-    const error = new axios.AxiosError('Request failed', 'ERR_BAD_REQUEST', undefined, undefined, {
-      data: { code: 'user_restricted' },
-      status: 403,
-      statusText: 'Forbidden',
-      headers: {},
-      config: { headers: {} as any }
-    });
-
-    expect(classifyNativeAppleLoginError(error)).toBe('restricted');
-  });
-
-  it('keeps user cancellation silent', () => {
-    expect(classifyNativeAppleLoginError(new Error('ASAuthorizationError 1001 canceled'))).toBe('canceled');
-  });
-
-  it('classifies other failures as generic', () => {
-    expect(classifyNativeAppleLoginError(new Error('network unavailable'))).toBe('failed');
-  });
-});
-
 describe('AuthPanel fresh authentication', () => {
   afterEach(() => {
     vi.restoreAllMocks();
-    reauth.native = reauth.desktop = reauth.ios = false;
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
     reauth.openBrowser.mockClear();
     reauth.openOAuth.mockClear();
-    reauth.appleAuthorize.mockClear();
+    reauth.appleAuthorize.mockReset();
   });
 
   it.each(['com.acedatacloud.nexior', 'acedata-desktop'])('passes fresh auth to the %s iframe', (scheme) => {
@@ -99,102 +68,134 @@ describe('AuthPanel fresh authentication', () => {
     expect(callback.searchParams.get('redirect')).toBe('/console/connectors#devices');
   });
 
-  it.each(['native', 'desktop'] as const)(
-    'keeps %s provider authentication in the AuthFrontend MFA flow',
-    async (surface) => {
-      reauth.native = reauth.ios = surface === 'native';
-      reauth.desktop = surface === 'desktop';
-      const frame = {} as Window;
-      const context = {
-        isNative: false,
-        isInAppLogin: true,
-        reauthenticate: true,
-        authOrigin: 'https://auth.example.com',
-        nativeRedirect: surface === 'desktop' ? 'acedata-desktop' : 'com.acedatacloud.nexior',
-        inviterId: undefined,
-        useBrowser: false,
-        unmounted: false,
-        $refs: { iframe: { contentWindow: frame } },
-        messageHandler: null as ((event: MessageEvent) => Promise<void>) | null,
-        browserFinishedHandle: null
-      };
-      await (AuthPanel.mounted as () => Promise<void>).call(context);
-      await context.messageHandler!({
-        origin: context.authOrigin,
-        source: frame,
-        data: { name: 'nativeOAuth', data: { provider: 'apple' } }
-      } as MessageEvent);
-      const target =
-        surface === 'desktop' ? reauth.openOAuth.mock.calls[0][0] : reauth.openBrowser.mock.calls[0][0].url;
-      expect(new URL(target).searchParams.get('reauthenticate')).toBe('1');
-      expect(new URL(target).searchParams.get('native_redirect')).toBe(context.nativeRedirect);
-      expect(reauth.appleAuthorize).not.toHaveBeenCalled();
-      await (AuthPanel.beforeUnmount as () => Promise<void>).call(context);
-    }
-  );
-
-  it('keeps native Apple login pending when the backend requires verification', async () => {
-    reauth.ios = true;
-    reauth.appleAuthorize.mockResolvedValue({ response: { identityToken: 'native-identity-token' } });
-    const challenge = {
-      status: 'mfa_required',
-      challenge_token: 'challenge',
-      methods: ['email_code'],
-      destination: 'o***@example.com',
-      expires_in: 300
-    };
-    vi.spyOn(axios, 'post').mockResolvedValue({ data: challenge });
+  async function panel(surface: 'ios' | 'android' | 'win32' | 'darwin', reauthenticate = false) {
+    const desktop = surface === 'darwin' || surface === 'win32';
+    vi.stubEnv('VITE_SURFACE', desktop ? 'desktop' : surface);
+    if (desktop) vi.stubGlobal('desktop', { platform: surface });
     const frame = {} as Window;
-    const dispatch = vi.fn();
     const context = {
-      ...AuthPanel.methods,
-      isNative: false,
-      isInAppLogin: true,
-      reauthenticate: false,
+      isNative: !desktop,
+      get iframeUrl(): string {
+        return (AuthPanel.computed!.iframeUrl as () => string).call(this);
+      },
+      isInAppLogin: (AuthPanel.computed!.isInAppLogin as () => boolean)(),
+      nativeRedirect: (AuthPanel.computed!.nativeRedirect as () => string)(),
       authOrigin: 'https://auth.example.com',
-      nativeRedirect: 'com.acedatacloud.nexior',
-      inviterId: undefined,
+      reauthenticate,
       useBrowser: false,
       unmounted: false,
-      nativeChallenge: null as unknown,
       $refs: { iframe: { contentWindow: frame } },
-      $store: { dispatch },
+      $store: { state: { site: { origin: 'portal.example' } }, dispatch: vi.fn(), commit: vi.fn() },
+      $router: { push: vi.fn() },
       messageHandler: null as ((event: MessageEvent) => Promise<void>) | null,
       browserFinishedHandle: null
     };
+    addBrowserListenerMock.mockResolvedValue({ remove: vi.fn() });
     await (AuthPanel.mounted as () => Promise<void>).call(context);
-    await context.messageHandler!({
-      origin: context.authOrigin,
-      source: frame,
-      data: { name: 'nativeOAuth', data: { provider: 'apple' } }
-    } as MessageEvent);
-    expect(context.nativeChallenge).toEqual(challenge);
-    expect(dispatch).not.toHaveBeenCalled();
-    await (AuthPanel.beforeUnmount as () => Promise<void>).call(context);
+    const send = (data: object, overrides: Partial<MessageEvent> = {}) =>
+      context.messageHandler!({ origin: context.authOrigin, source: frame, data, ...overrides } as MessageEvent);
+    return { context, send, close: () => (AuthPanel.beforeUnmount as () => Promise<void>).call(context) };
+  }
+
+  const apple = { name: 'nativeOAuth', data: { provider: 'apple' } };
+  const session = { access_token: 'access', refresh_token: 'refresh', code: 'code' };
+
+  it.each(['android', 'ios', 'win32', 'darwin'] as const)(
+    'only accepts a completed Auth login on %s',
+    async (surface) => {
+      const { context, send, close } = await panel(surface);
+      await send({ name: 'login', data: { status: 'mfa_required', challenge_token: 'pending' } });
+      await send({ name: 'login', data: { access_token: 'partial' } });
+      await send({ name: 'login', data: session }, { origin: 'https://elsewhere.example' });
+      await send({ name: 'login', data: session }, { source: window });
+      expect(context.$store.dispatch).not.toHaveBeenCalled();
+      await send({ name: 'login', data: session });
+      expect(context.$store.dispatch).toHaveBeenCalledWith(
+        'setToken',
+        expect.objectContaining({ access: 'access', refresh: 'refresh' })
+      );
+      expect(context.$router.push).toHaveBeenCalledWith('/');
+      await close();
+    }
+  );
+
+  it.each(['android', 'ios', 'win32', 'darwin'] as const)(
+    'keeps OAuth and reauthentication in Auth on %s',
+    async (surface) => {
+      const { context, send, close } = await panel(surface, true);
+      for (const provider of ['apple', 'google', 'github']) {
+        await send({ name: 'nativeOAuth', data: { provider } });
+        const target = new URL(
+          context.isNative ? reauth.openBrowser.mock.lastCall![0].url : reauth.openOAuth.mock.lastCall![0]
+        );
+        expect(target.origin).toBe(context.authOrigin);
+        expect(target.pathname).toBe('/auth/login/');
+        expect(target.searchParams.get('reauthenticate')).toBe('1');
+        expect(target.searchParams.get('provider')).toBe(provider);
+        expect(target.searchParams.get('native_redirect')).toBe(
+          context.isNative ? 'com.acedatacloud.nexior' : 'acedata-desktop'
+        );
+      }
+      expect(reauth.appleAuthorize).not.toHaveBeenCalled();
+      await close();
+    }
+  );
+
+  it('returns the Apple credential to the requesting Auth frame without starting a session', async () => {
+    const { send, context, close } = await panel('ios');
+    const reply = { postMessage: vi.fn(), close: vi.fn() };
+    const ports = [reply as unknown as MessagePort];
+    reauth.appleAuthorize.mockResolvedValue({
+      response: { identityToken: 'fixture', givenName: 'Test', familyName: 'User' }
+    });
+    await send(apple, { ports, source: window });
+    await send(apple, { ports, origin: 'https://elsewhere.example' });
+    expect(reauth.appleAuthorize).not.toHaveBeenCalled();
+    await send(apple, { ports });
+    expect(reply.postMessage).toHaveBeenCalledWith({
+      identity_token: 'fixture',
+      user: { name: { firstName: 'Test', lastName: 'User' } }
+    });
+    expect(reply.close).toHaveBeenCalledOnce();
+    expect(reauth.openBrowser).not.toHaveBeenCalled();
+    expect(context.$store.dispatch).not.toHaveBeenCalled();
+    await close();
   });
 
-  it('stores the native session only after the verification component succeeds', async () => {
-    const dispatch = vi.fn().mockResolvedValue(undefined);
-    const commit = vi.fn();
-    const push = vi.fn().mockResolvedValue(undefined);
-    const context = {
-      ...AuthPanel.methods,
-      $store: { dispatch, commit, state: { site: { origin: 'https://studio.example' } } },
-      $router: { push },
-      $t: (key: string) => key
-    };
-    const session = {
-      status: 'authenticated' as const,
-      access_token: 'access',
-      refresh_token: 'refresh',
-      code: 'sso-code',
-      user_id: 'user'
-    };
-    await context.onNativeVerificationSuccess!(session);
-    expect(dispatch).toHaveBeenCalledWith('setToken', { access: 'access', refresh: 'refresh' });
-    expect(dispatch).toHaveBeenCalledWith('getUser');
-    expect(commit).toHaveBeenCalledWith('setAuth', { visible: false, reauthenticate: false });
-    expect(push).toHaveBeenCalledWith('/');
+  it('falls back to browser OAuth for older frames without a reply port', async () => {
+    const { send, close } = await panel('ios');
+    await send(apple);
+    expect(reauth.appleAuthorize).not.toHaveBeenCalled();
+    expect(reauth.openBrowser).toHaveBeenCalledOnce();
+    await close();
+  });
+
+  it('does not send a late Apple credential after the login panel closes', async () => {
+    const { send, close } = await panel('ios');
+    const reply = { postMessage: vi.fn(), close: vi.fn() };
+    let resolve!: (r: object) => void;
+    reauth.appleAuthorize.mockReturnValue(
+      new Promise((done) => {
+        resolve = done;
+      })
+    );
+    const pending = send(apple, { ports: [reply as unknown as MessagePort] });
+    await close();
+    resolve({ response: { identityToken: 'stale' } });
+    await pending;
+    expect(reply.postMessage).not.toHaveBeenCalled();
+    expect(reply.close).toHaveBeenCalledOnce();
+  });
+
+  it('closes the reply port on cancel without saving credentials', async () => {
+    const { send, context, close } = await panel('ios');
+    const reply = { postMessage: vi.fn(), close: vi.fn() };
+    reauth.appleAuthorize.mockRejectedValue(new Error('ASAuthorizationError 1001'));
+    await send(apple, { ports: [reply as unknown as MessagePort] });
+    expect(reply.postMessage).toHaveBeenCalledWith(null);
+    expect(reply.close).toHaveBeenCalledOnce();
+    expect(context.$store.dispatch).not.toHaveBeenCalled();
+    await close();
   });
 });
 

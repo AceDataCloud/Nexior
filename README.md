@@ -34,10 +34,11 @@ origin and preserve path, query and fragment. Reopening on the same day reuses
 that origin's saved login. Different date origins keep separate browser storage
 and use the existing Auth login flow when the user signs in.
 
-On iOS, Sign in with Apple can request an email code for an unverified IP and
-an authenticator or recovery code when enabled. The app completes each required
-step before saving a session. Deploy this client update before AuthBackend starts
-enforcing the email challenge.
+Android, iOS, Windows and macOS use AuthFrontend for sign-in and every
+verification step. The app accepts only the completed session or a one-time
+SSO callback. Where the native Apple sheet is available, it returns the Apple
+credential to the requesting Auth frame through a single-use message port.
+Older frames use the existing browser flow. Release AuthFrontend first.
 
 ---
 
