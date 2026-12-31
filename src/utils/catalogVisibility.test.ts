@@ -3,8 +3,8 @@ import { linksToUnlistedService } from './catalogVisibility';
 import { requiresLogin } from '@/router/authPolicy';
 
 describe('unlisted Studio services', () => {
-  it.each(['luma', 'hailuo', 'producer'])('keeps /%s as a signed-in destination only', (service) => {
-    expect(requiresLogin('/' + service)).toBe(true);
+  it.each(['luma', 'hailuo', 'producer'])('hides /%s from discovery without adding login requirements', (service) => {
+    expect(requiresLogin('/' + service)).toBe(false);
     expect(linksToUnlistedService('/' + service + '?lang=zh')).toBe(true);
   });
   it('hides old first-party destinations without matching other products or external hosts', () => {
