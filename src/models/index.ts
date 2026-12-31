@@ -14,7 +14,6 @@ export * from './luma';
 export * from './kling';
 export * from './veo';
 export * from './maestro';
-export * from './poivelle';
 export * from './flux';
 export * from './hailuo';
 export * from './minimax';

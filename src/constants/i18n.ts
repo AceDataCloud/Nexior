@@ -13,7 +13,6 @@ export const I18N_SCOPES = [
   'kling',
   'veo',
   'maestro',
-  'poivelle',
   'flux',
   'nanobanana',
   'openaiimage',

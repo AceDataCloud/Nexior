@@ -6,7 +6,6 @@ export const BASE_URL_STUDIO = isTest ? 'https://studio-test.acedata.cloud' : 'h
 export const BASE_URL_AUTH = isTest ? 'https://auth-test.acedata.cloud' : 'https://auth.acedata.cloud';
 export const BASE_URL_API = isTest ? 'https://api-test.acedata.cloud' : 'https://api.acedata.cloud';
 export const BASE_URL_X402 = 'https://x402.acedata.cloud';
-export const BASE_URL_POIVELLE = 'https://poivelle.acedata.cloud';
 
 // Coding Bridge relay (stateful WebSocket hub). REST for pairing / node
 // management, plus a single browser WebSocket derived from the same origin.

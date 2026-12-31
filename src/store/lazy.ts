@@ -30,7 +30,6 @@ const moduleLoaders: Record<string, () => Promise<{ default: AnyVuexModule }>> =
   kling: () => import('./kling'),
   veo: () => import('./veo'),
   maestro: () => import('./maestro'),
-  poivelle: () => import('./poivelle'),
   flux: () => import('./flux'),
   hailuo: () => import('./hailuo'),
   minimax: () => import('./minimax'),

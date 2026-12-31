@@ -69,7 +69,7 @@ data:
           path /assets/* /api/v1/* /i/* /favicon.ico /apple-touch-icon.png
           path /.well-known/* /robots.txt /sitemap.xml /llms.txt /sw.js
           path /examples /examples.html /examples/*
-          path /recorder-worklet.js /poivelle-logo.png
+          path /recorder-worklet.js
         }
         reverse_proxy @direct studio-frontend.acedatacloud.svc.cluster.local:8085 {
           header_up Host {host}

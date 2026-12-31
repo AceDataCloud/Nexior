@@ -36,7 +36,6 @@ export interface ISiteFeatures {
   kling?: any;
   veo?: any;
   maestro?: any;
-  poivelle?: any;
   hailuo?: any;
   minimax?: any;
   suno?: any;

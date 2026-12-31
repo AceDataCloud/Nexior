@@ -8,7 +8,6 @@ describe('requiresLogin', () => {
     '/distribution',
     '/settings/profile',
     '/coding-bridge',
-    '/poivelle',
     '/chatgpt/call',
     '/chatgpt/scheduled',
     '/chatgpt/scheduled/task-1',

@@ -41,7 +41,6 @@ export const ROUTE_VEO_INDEX = 'veo-index';
 export const ROUTE_VEO_HISTORY = 'veo-history';
 
 export const ROUTE_MAESTRO_INDEX = 'maestro-index';
-export const ROUTE_POIVELLE_INDEX = 'poivelle-index';
 
 export const ROUTE_FLUX_INDEX = 'flux-index';
 export const ROUTE_FLUX_HISTORY = 'flux-history';

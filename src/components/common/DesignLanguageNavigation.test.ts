@@ -2,7 +2,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mount, type VueWrapper } from '@vue/test-utils';
 import NotFound from '@/pages/error/NotFound.vue';
-import StudioHeader from '@/components/poivelle/StudioHeader.vue';
 
 const wrappers: VueWrapper[] = [];
 const translate = (key: string) => key;
@@ -35,19 +34,5 @@ describe('shared controls preserve Nexior navigation intent', () => {
 
     expect(router.push).toHaveBeenCalledWith('/');
     expect(router.back).not.toHaveBeenCalled();
-  });
-
-  it('returns the film workspace to discovery through its existing home event', async () => {
-    const wrapper = mount(StudioHeader, {
-      props: { canRun: false, canEdit: false },
-      global: { mocks: { $t: translate } }
-    });
-    wrappers.push(wrapper);
-
-    const back = wrapper.get('.adc-back-navigation');
-    expect(back.attributes('aria-label')).toBe('poivelle.discovery.back');
-    await back.trigger('click');
-
-    expect(wrapper.emitted('home')).toHaveLength(1);
   });
 });
