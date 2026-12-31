@@ -126,7 +126,7 @@ it('selects matching site before general keys and excludes delegated, managed an
   const ref = await select(context(), {
     ...app,
     credentials: [
-      { ...row, id: 'managed', metadata: { purpose: 'poivelle_execution' } },
+      { ...row, id: 'managed', metadata: { purpose: 'managed_execution' } },
       { ...row, id: 'oauth', metadata: { oauth_delegation: {} } },
       { ...row, id: 'mcp', tags: ['mcp'] },
       { ...row, id: 'expired', expired_at: '2000-01-01T00:00:00Z' },

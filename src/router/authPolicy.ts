@@ -3,7 +3,6 @@ const AUTH_REQUIRED_PREFIXES = [
   '/distribution',
   '/settings',
   '/coding-bridge',
-  '/poivelle',
   '/chatgpt/call',
   '/chatgpt/scheduled',
   '/chatgpt/artifacts'

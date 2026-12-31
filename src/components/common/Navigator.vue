@@ -118,7 +118,6 @@ import {
   ROUTE_VEO_INDEX,
   ROUTE_VEO_HISTORY,
   ROUTE_MAESTRO_INDEX,
-  ROUTE_POIVELLE_INDEX,
   ROUTE_NANOBANANA_INDEX,
   ROUTE_OPENAIIMAGE_INDEX,
   ROUTE_SEEDREAM_INDEX,
@@ -159,7 +158,6 @@ import {
   KLING_LOGO,
   VEO_LOGO,
   MAESTRO_LOGO,
-  POIVELLE_LOGO,
   WAN_LOGO,
   ACEMUSIC_LOGO,
   FISH_LOGO,
@@ -208,7 +206,6 @@ const NAV_CAPABILITY_BY_ROUTE: Partial<Record<string, CapabilityKey>> = {
   [ROUTE_KLING_INDEX]: 'kling',
   [ROUTE_VEO_INDEX]: 'veo',
   [ROUTE_MAESTRO_INDEX]: 'maestro',
-  [ROUTE_POIVELLE_INDEX]: 'poivelle',
   [ROUTE_WAN_INDEX]: 'wan',
   [ROUTE_SERP_INDEX]: 'serp',
   [ROUTE_WEBEXTRATOR_INDEX]: 'webextrator',
@@ -455,17 +452,6 @@ export default defineComponent({
           category: 'video'
         });
       }
-      if (this.$store?.state?.site?.features?.poivelle?.enabled) {
-        result.push({
-          route: { name: ROUTE_POIVELLE_INDEX },
-          displayName: this.$t('poivelle.nav.name'),
-          logo: POIVELLE_LOGO,
-          routes: [ROUTE_POIVELLE_INDEX],
-          category: 'video',
-          capability: 'poivelle',
-          defaultLogo: POIVELLE_LOGO
-        });
-      }
       if (this.$store?.state?.site?.features?.wan?.enabled) {
         result.push({
           route: { name: ROUTE_WAN_INDEX },
@@ -601,7 +587,7 @@ export default defineComponent({
   methods: {
     // The layouts reserve the dock's height with `var(--app-dock-height)`.
     // Publishing the collapsed state on <html> keeps that single source of
-    // truth instead of threading a prop through Main/Console/Poivelle.
+    // truth instead of threading a prop through Main/Console.
     syncDockClass(collapsed: boolean): void {
       if (typeof document === 'undefined') return;
       document.documentElement.classList.toggle('dock-collapsed', collapsed);

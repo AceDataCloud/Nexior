@@ -20,7 +20,6 @@ import luma from './luma';
 import kling from './kling';
 import veo from './veo';
 import maestro from './maestro';
-import poivelle from './poivelle';
 import flux from './flux';
 import hailuo from './hailuo';
 import minimax from './minimax';
@@ -65,7 +64,6 @@ import {
   ROUTE_KLING_INDEX,
   ROUTE_VEO_INDEX,
   ROUTE_MAESTRO_INDEX,
-  ROUTE_POIVELLE_INDEX,
   ROUTE_WAN_INDEX,
   ROUTE_SERP_INDEX,
   ROUTE_FISH_TTS_INDEX,
@@ -120,7 +118,6 @@ const FEATURE_ROUTE_PRIORITY: Array<[string, string]> = [
   ['fish', ROUTE_FISH_TTS_INDEX],
   ['veo', ROUTE_VEO_INDEX],
   ['maestro', ROUTE_MAESTRO_INDEX],
-  ['poivelle', ROUTE_POIVELLE_INDEX],
   ['kling', ROUTE_KLING_INDEX],
   ['minimax', ROUTE_MINIMAX_INDEX],
   ['seedance', ROUTE_SEEDANCE_INDEX],
@@ -164,7 +161,6 @@ export const routes = [
   kling,
   veo,
   maestro,
-  poivelle,
   flux,
   hailuo,
   minimax,
