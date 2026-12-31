@@ -32,16 +32,11 @@ export interface ISiteFeatures {
   claude?: ISiteCapabilityFeature;
   midjourney?: any;
   flux?: any;
-  qrart?: any;
   luma?: any;
-  pika?: any;
   kling?: any;
   veo?: any;
-  sora?: any;
   maestro?: any;
   poivelle?: any;
-  digitalhuman?: any;
-  pixverse?: any;
   hailuo?: any;
   minimax?: any;
   suno?: any;

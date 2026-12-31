@@ -4,29 +4,13 @@ import { describe, expect, it } from 'vitest';
 
 const source = (relativePath: string) => fs.readFileSync(path.resolve(process.cwd(), 'src', relativePath), 'utf8');
 
-const scenarios = [
-  'luma',
-  'pika',
-  'pixverse',
-  'hailuo',
-  'veo',
-  'seedance',
-  'sora',
-  'wan',
-  'omni',
-  'grokvideo',
-  'minimax',
-  'maestro'
-] as const;
+const scenarios = ['luma', 'hailuo', 'veo', 'seedance', 'wan', 'omni', 'grokvideo', 'minimax', 'maestro'] as const;
 
 const builders: Record<(typeof scenarios)[number], string> = {
   luma: 'buildLumaRequest',
-  pika: 'buildPikaRequest',
-  pixverse: 'buildPixverseRequest',
   hailuo: 'buildHailuoRequest',
   veo: 'buildVeoRequest',
   seedance: 'normalizeSeedanceRequest',
-  sora: 'buildSoraRequest',
   wan: 'buildWanRequest',
   omni: 'buildOmniRequest',
   grokvideo: 'buildGrokVideoRequest',

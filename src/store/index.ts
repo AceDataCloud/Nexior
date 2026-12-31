@@ -8,13 +8,13 @@ import persistRoot from './common/persist';
 import { stripConversationMessages } from './chat/summarize';
 import type { IChatConversation } from '@/models';
 
-// Per-app store modules (chat / midjourney / qrart / luma / pika / kling /
-// veo / sora / pixverse / flux / hailuo / suno / producer /
+// Per-app store modules (chat / midjourney / luma / kling /
+// veo / flux / hailuo / suno / producer /
 // nanobanana / openaiimage / seedream / seedance / serp / wan) are
 // registered lazily at navigation time — see `src/store/lazy.ts` and the
 // router's `beforeEach` hook in `src/router/index.ts`. Only the root
 // (common) module is part of the entry chunk; opening the ChatGPT page no
-// longer loads Suno / Midjourney / Luma / Sora / etc. and their operators.
+// longer loads Suno / Midjourney / Luma / etc. and their operators.
 
 // The persist *paths* are tiny string arrays so we eager-import every
 // `<module>/persist.ts` file via `import.meta.glob` — a few hundred bytes,

@@ -16,16 +16,11 @@ import midjourney from './midjourney';
 import distribution from './distribution';
 import download from './download';
 import order from './order';
-import qrart from './qrart';
 import luma from './luma';
-import pika from './pika';
 import kling from './kling';
 import veo from './veo';
-import sora from './sora';
 import maestro from './maestro';
 import poivelle from './poivelle';
-import digitalhuman from './digitalhuman';
-import pixverse from './pixverse';
 import flux from './flux';
 import hailuo from './hailuo';
 import minimax from './minimax';
@@ -69,11 +64,8 @@ import {
   ROUTE_MINIMAX_INDEX,
   ROUTE_KLING_INDEX,
   ROUTE_VEO_INDEX,
-  ROUTE_SORA_INDEX,
   ROUTE_MAESTRO_INDEX,
   ROUTE_POIVELLE_INDEX,
-  ROUTE_DIGITALHUMAN_INDEX,
-  ROUTE_PIXVERSE_INDEX,
   ROUTE_WAN_INDEX,
   ROUTE_SERP_INDEX,
   ROUTE_FISH_TTS_INDEX,
@@ -127,16 +119,13 @@ const FEATURE_ROUTE_PRIORITY: Array<[string, string]> = [
   ['acemusic', ROUTE_ACEMUSIC_INDEX],
   ['fish', ROUTE_FISH_TTS_INDEX],
   ['veo', ROUTE_VEO_INDEX],
-  ['sora', ROUTE_SORA_INDEX],
   ['maestro', ROUTE_MAESTRO_INDEX],
   ['poivelle', ROUTE_POIVELLE_INDEX],
-  ['digitalhuman', ROUTE_DIGITALHUMAN_INDEX],
   ['kling', ROUTE_KLING_INDEX],
   ['minimax', ROUTE_MINIMAX_INDEX],
   ['seedance', ROUTE_SEEDANCE_INDEX],
   ['grokvideo', ROUTE_GROKVIDEO_INDEX],
   ['omni', ROUTE_OMNI_INDEX],
-  ['pixverse', ROUTE_PIXVERSE_INDEX],
   ['wan', ROUTE_WAN_INDEX],
   ['serp', ROUTE_SERP_INDEX],
   ['webextrator', ROUTE_WEBEXTRATOR_INDEX]
@@ -171,16 +160,11 @@ export const routes = [
   deepseek,
   kimi,
   mimo,
-  qrart,
   luma,
-  pika,
   kling,
   veo,
-  sora,
   maestro,
   poivelle,
-  digitalhuman,
-  pixverse,
   flux,
   hailuo,
   minimax,

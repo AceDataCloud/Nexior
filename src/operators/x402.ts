@@ -67,7 +67,6 @@ export class X402PaymentError extends Error {
 const scenarioByPath: Array<[string, string]> = [
   ['/nano-banana/', 'nanobanana'],
   ['/openai/images/', 'openaiimage'],
-  ['/digital-human/', 'digitalhuman'],
   ['/grok/', 'grokvideo'],
   ['/midjourney/', 'midjourney'],
   ['/producer/', 'producer'],
@@ -78,13 +77,9 @@ const scenarioByPath: Array<[string, string]> = [
   ['/kling/', 'kling'],
   ['/maestro/', 'maestro'],
   ['/flux/', 'flux'],
-  ['/qrart/', 'qrart'],
   ['/luma/', 'luma'],
-  ['/pika/', 'pika'],
-  ['/pixverse/', 'pixverse'],
   ['/hailuo/', 'hailuo'],
   ['/veo/', 'veo'],
-  ['/sora/', 'sora'],
   ['/wan/', 'wan'],
   ['/omni/', 'omni'],
   ['/gemini/videos', 'omni']

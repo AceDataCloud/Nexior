@@ -13,8 +13,8 @@ type AnyVuexModule = Module<any, any>;
 
 /**
  * Per-app store modules are registered lazily so that opening (e.g.) the
- * ChatGPT page never loads the Suno / Midjourney / Luma / Sora / Veo /
- * Pixverse / … modules and their operators. Each loader resolves to the
+ * ChatGPT page never loads the Suno / Midjourney / Luma / Veo /
+ * Kling / … modules and their operators. Each loader resolves to the
  * default-exported Vuex module from `src/store/<name>/index.ts`.
  *
  * Adding a new module: create `src/store/<name>/index.ts` (plus the existing
@@ -26,16 +26,11 @@ const moduleLoaders: Record<string, () => Promise<{ default: AnyVuexModule }>> =
   chat: () => import('./chat'),
   realtime: () => import('./realtime'),
   midjourney: () => import('./midjourney'),
-  qrart: () => import('./qrart'),
   luma: () => import('./luma'),
-  pika: () => import('./pika'),
   kling: () => import('./kling'),
   veo: () => import('./veo'),
-  sora: () => import('./sora'),
   maestro: () => import('./maestro'),
   poivelle: () => import('./poivelle'),
-  digitalhuman: () => import('./digitalhuman'),
-  pixverse: () => import('./pixverse'),
   flux: () => import('./flux'),
   hailuo: () => import('./hailuo'),
   minimax: () => import('./minimax'),
