@@ -6,9 +6,12 @@ import {
   MAESTRO_ALLOWED_SCENARIOS,
   MAESTRO_ALLOWED_STYLES,
   MAESTRO_ALLOWED_VOICES,
-  MAESTRO_FILE_LIMIT
+  MAESTRO_FILE_LIMIT,
+  OPENAIIMAGE_DEFAULT_MODEL,
+  OPENAIIMAGE_MODEL_QUALITIES
 } from '@/constants';
 import type { IShowcase, ISite } from '@/models';
+import { track } from '@/plugins/telemetry';
 import { showcaseOperator } from '@/operators';
 import { SHOWCASE_CAPABILITIES } from './showcase';
 import { ElMessage, ElMessageBox } from 'element-plus';
@@ -104,7 +107,6 @@ const imageAllowed = new Set([
   'guidance_scale',
   'output_format'
 ]);
-const nanoBananaAllowed = new Set([...imageAllowed, 'action']);
 const seedreamAllowed = new Set([...imageAllowed, 'watermark']);
 const videoAllowed = new Set([
   'prompt',
@@ -141,13 +143,17 @@ const maestroAllowed = new Set([
 
 const adapters: Partial<Record<CapabilityKey, Adapter>> = {
   nanobanana: {
-    allowed: nanoBananaAllowed,
+    allowed: new Set([...imageAllowed, 'action']),
     activeKeys: ['prompt', 'image_urls'],
-    build: (c) =>
-      compact({
+    build: (c) => {
+      const images = urls(c.images, 'images');
+      // The form derives the edit action from image_urls. Never turn a broken edit into a generation.
+      if ('action' in c && c.action !== 'generate' && !(c.action === 'edit' && images?.length))
+        throw new Error('unsupported action');
+      return compact({
         prompt: text(c.prompt, 'prompt'),
         model: text(c.model, 'model', 100),
-        image_urls: urls(c.images, 'images'),
+        image_urls: images,
         aspect_ratio: enumValue(c.aspect_ratio, 'aspect_ratio', [
           'auto',
           '1:1',
@@ -162,18 +168,22 @@ const adapters: Partial<Record<CapabilityKey, Adapter>> = {
           '21:9'
         ]),
         resolution: text(c.resolution, 'resolution', 32)
-      })
+      });
+    }
   },
   openaiimage: {
-    allowed: imageAllowed,
+    allowed: new Set([...imageAllowed, 'quality']),
     activeKeys: ['prompt', 'image_urls'],
-    build: (c) =>
-      compact({
+    build: (c) => {
+      const model = text(c.model, 'model', 100);
+      return compact({
         prompt: text(c.prompt, 'prompt'),
-        model: text(c.model, 'model', 100),
+        model,
+        quality: enumValue(c.quality, 'quality', OPENAIIMAGE_MODEL_QUALITIES[model || OPENAIIMAGE_DEFAULT_MODEL] ?? []),
         image_urls: urls(c.images, 'images'),
         size: text(c.size, 'size', 32)
-      })
+      });
+    }
   },
   seedream: {
     allowed: seedreamAllowed,
@@ -402,8 +412,6 @@ function validateItem(
   if (!request || typeof request !== 'object' || Array.isArray(request)) throw new Error('invalid config');
   const unknown = Object.keys(request).filter((key) => !adapter.allowed.has(key));
   if (unknown.length) throw new Error('unsupported fields');
-  if (adapter.allowed === nanoBananaAllowed && 'action' in request && request.action !== 'generate')
-    throw new Error('unsupported action');
   if (capability === 'seedream' && 'watermark' in request && request.watermark !== false)
     throw new Error('unsupported watermark');
   if ((capability === 'suno' || capability === 'producer') && 'action' in request && request.action !== 'generate')
@@ -427,6 +435,8 @@ export async function consumeShowcase(options: ConsumeShowcaseOptions): Promise<
     return 'invalid';
   }
 
+  // Only report fixed stages and validated IDs, never prompts, media URLs or raw exceptions.
+  let stage = 'capability';
   try {
     const definition = SHOWCASE_CAPABILITIES.get(options.capability);
     if (
@@ -436,10 +446,14 @@ export async function consumeShowcase(options: ConsumeShowcaseOptions): Promise<
     ) {
       throw new Error('disabled capability');
     }
+    stage = 'load';
     const response = await showcaseOperator.list(definition.service, options.locale);
+    stage = 'lookup';
     const item = response.data.find((candidate) => candidate.id === id);
     if (!item) throw new Error('showcase not found');
+    stage = 'validation';
     const { adapter, patch } = validateItem(item, options.capability, definition.service);
+    stage = 'apply';
     const current = options.store.state[options.capability]?.config as Config | undefined;
     const replacingActiveInput = hasActiveInput(current, adapter.activeKeys);
     if (replacingActiveInput) {
@@ -466,6 +480,7 @@ export async function consumeShowcase(options: ConsumeShowcaseOptions): Promise<
     await stripShowcaseQuery(options.route, options.router);
     return 'applied';
   } catch {
+    track('showcase_recreate_failed', { service: options.capability, id, error: stage });
     await stripShowcaseQuery(options.route, options.router);
     ElMessage.warning(options.t('intro.home.showcase.unavailable'));
     return 'failed';

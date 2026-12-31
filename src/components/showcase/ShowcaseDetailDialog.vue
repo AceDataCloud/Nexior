@@ -2,6 +2,7 @@
   <el-dialog
     :model-value="Boolean(item)"
     :width="dialogWidth"
+    :title="item?.title"
     align-center
     append-to-body
     destroy-on-close
@@ -40,33 +41,37 @@
             <img :src="item.icon" alt="" />
             <div class="service-copy">
               <span class="service-name">{{ item.name }}</span>
-              <span v-if="item.model" class="model">{{ item.model }}</span>
+              <span v-if="item.model" class="model adc-badge">{{ item.model }}</span>
             </div>
           </div>
           <h2>{{ item.title }}</h2>
           <section v-if="item.prompt" class="prompt">
-            <h3>{{ $t('intro.inspiration.prompt') }}</h3>
-            <p ref="promptElement" class="collapsed">
-              {{ item.prompt }}
-            </p>
-            <button
-              v-if="promptOverflowing"
-              ref="promptToggle"
-              type="button"
-              class="prompt-toggle"
-              aria-haspopup="dialog"
-              :aria-controls="promptDialogId"
-              @click="promptDialogVisible = true"
-            >
-              {{ $t('intro.inspiration.showMore') }}
-            </button>
+            <div class="prompt-header">
+              <h3 class="scenario-field-label">{{ $t('intro.inspiration.prompt') }}</h3>
+              <button
+                v-if="promptOverflowing"
+                ref="promptToggle"
+                type="button"
+                class="prompt-toggle"
+                aria-haspopup="dialog"
+                :aria-controls="promptDialogId"
+                :aria-label="$t('intro.inspiration.showMore')"
+                :title="$t('intro.inspiration.showMore')"
+                @click="promptDialogVisible = true"
+              >
+                <fullscreen-icon :size="14" aria-hidden="true" />
+              </button>
+            </div>
+            <div class="prompt-preview">
+              <p ref="promptElement" class="collapsed" dir="auto">{{ item.prompt }}</p>
+            </div>
           </section>
-          <section v-if="item.parameters.length" class="parameters">
-            <h3>{{ $t('intro.inspiration.parameters') }}</h3>
+          <section v-if="parameters.length" class="parameters">
+            <h3 class="scenario-field-label">{{ $t('intro.inspiration.parameters') }}</h3>
             <dl>
-              <template v-for="parameter in item.parameters" :key="parameter.key">
-                <dt>{{ parameterLabel(parameter.key) }}</dt>
-                <dd>{{ parameter.value }}</dd>
+              <template v-for="{ key, value, valueLabel } in parameters" :key="key">
+                <dt>{{ parameterLabels[key] ? $t(parameterLabels[key]) : key }}</dt>
+                <dd>{{ valueLabel ? $t(valueLabel) : value }}</dd>
               </template>
             </dl>
           </section>
@@ -74,9 +79,12 @@
             {{ $t('service.button.learnMore') }}
           </a>
         </div>
-        <button type="button" class="create-similar" @click="createSimilar">
-          {{ $t('intro.home.showcase.createSimilar') }} <span aria-hidden="true">→</span>
-        </button>
+        <footer class="detail-actions">
+          <el-button type="primary" round size="large" class="create-similar w-full" @click="createSimilar">
+            <magic-icon class="mr-2" :size="16" aria-hidden="true" />
+            {{ $t('intro.home.showcase.createSimilar') }}
+          </el-button>
+        </footer>
       </aside>
     </div>
   </el-dialog>
@@ -90,15 +98,16 @@
     :title="$t('intro.inspiration.prompt')"
     @closed="restorePromptFocus"
   >
-    <div class="full-prompt">{{ item?.prompt }}</div>
+    <div class="full-prompt" dir="auto">{{ item?.prompt }}</div>
   </el-dialog>
 </template>
 
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
-import { ElDialog } from 'element-plus';
-import { CloseIcon } from '@acedatacloud/core/icons/components';
+import { ElButton, ElDialog } from 'element-plus';
+import { CloseIcon, FullscreenIcon, MagicIcon } from '@acedatacloud/core/icons/components';
+import { OPENAIIMAGE_25_QUALITIES } from '@/constants/openaiimage';
 import type { ResolvedShowcase } from '@/models';
 import { isMainOfficial } from '@/utils/is';
 import { isWeb } from '@/utils/surface';
@@ -169,17 +178,49 @@ async function createSimilar(): Promise<void> {
   emit('close');
 }
 
-function parameterLabel(key: string): string {
-  const normalized = key.replaceAll('_', ' ');
-  return normalized.charAt(0).toUpperCase() + normalized.slice(1);
-}
+const parameterLabels: Record<string, string> = {
+  size: 'service.condition.size',
+  aspect_ratio: 'nanobanana.name.aspectRatio',
+  ratio: 'seedance.name.ratio',
+  aspect: 'maestro.name.aspect',
+  resolution: 'service.condition.resolution',
+  quality: 'openaiimage.name.quality',
+  scenario: 'maestro.name.scenario',
+  voice: 'maestro.name.voice',
+  langs: 'maestro.name.langs',
+  duration: 'service.condition.duration',
+  output_format: 'openaiimage.name.outputFormat',
+  seed: 'seedream.name.seed',
+  instrumental: 'suno.name.instrumental',
+  custom: 'suno.name.type',
+  style: 'suno.name.style'
+};
+
+const parameters = computed(() => {
+  const item = props.item;
+  if (!item) return [];
+  return item.parameters
+    .filter(({ key }) => key !== 'model')
+    .map(({ key, value }) => {
+      let valueLabel: string | undefined;
+      if (
+        key === 'quality' &&
+        item.capability === 'openaiimage' &&
+        OPENAIIMAGE_25_QUALITIES.some((level) => level === value)
+      ) {
+        valueLabel = `openaiimage.quality.${value}`;
+      } else if ((key === 'instrumental' || key === 'custom') && (value === 'true' || value === 'false')) {
+        valueLabel = value === 'true' ? 'seedance.button.on' : 'seedance.button.off';
+      }
+      return { key, value: key === 'output_format' ? value.toUpperCase() : value, valueLabel };
+    });
+});
 </script>
 
 <style lang="scss">
 .showcase-detail-dialog {
   overflow: hidden;
   padding: 0;
-  border-radius: 18px;
 
   .el-dialog__header {
     display: none;
@@ -195,7 +236,6 @@ function parameterLabel(key: string): string {
   max-height: calc(100dvh - 24px);
   flex-direction: column;
   overflow: hidden;
-  border-radius: 16px;
 
   .el-dialog__header {
     flex: none;
@@ -217,8 +257,7 @@ function parameterLabel(key: string): string {
   max-height: calc(100dvh - 48px);
   grid-template-columns: minmax(0, 1.65fr) minmax(320px, 0.85fr);
   overflow: hidden;
-  border-radius: 16px;
-  background: var(--el-bg-color);
+  background: var(--adc-color-surface-overlay);
 
   &.layout-square {
     grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr);
@@ -233,48 +272,35 @@ function parameterLabel(key: string): string {
   }
 }
 
-.detail-close {
-  position: absolute;
-  z-index: 5;
-  top: 10px;
-  right: 10px;
+.detail-close,
+.prompt-toggle {
   display: grid;
-  width: 44px;
-  height: 44px;
   place-items: center;
   padding: 0;
-  border: 0;
-  color: var(--el-text-color-primary);
+  border: none;
+  border-radius: var(--adc-radius-round);
+  color: var(--adc-color-text-regular);
   background: transparent;
   cursor: pointer;
 
-  &::before {
-    position: absolute;
-    width: 34px;
-    height: 34px;
-    border: 1px solid var(--el-border-color-lighter);
-    border-radius: 50%;
-    background: color-mix(in srgb, var(--el-bg-color-overlay) 88%, transparent);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
-    content: '';
-    backdrop-filter: blur(12px);
+  &:hover {
+    color: var(--adc-color-text-primary);
+    background: var(--el-fill-color);
   }
+}
+
+.detail-close {
+  position: absolute;
+  z-index: 5;
+  top: var(--adc-space-3);
+  right: var(--adc-space-3);
+  width: var(--adc-icon-target-size);
+  height: var(--adc-icon-target-size);
+  background: var(--adc-color-surface-overlay);
 
   :deep(svg) {
-    position: relative;
-    width: 17px;
-    height: 17px;
-  }
-
-  &:hover::before {
-    border-color: var(--el-border-color);
-    background: var(--el-bg-color-overlay);
-  }
-
-  &:focus-visible {
-    outline: 3px solid var(--el-color-primary-light-3);
-    outline-offset: 1px;
-    border-radius: 50%;
+    width: 18px;
+    height: 18px;
   }
 }
 
@@ -307,21 +333,15 @@ function parameterLabel(key: string): string {
   min-width: 0;
   min-height: 0;
   flex-direction: column;
-  color: var(--el-text-color-primary);
-  background: var(--el-bg-color);
+  font-size: var(--adc-font-size-sm);
+  line-height: var(--adc-line-height-normal);
+  overflow-wrap: anywhere;
 
   h2 {
     margin: 0;
-    padding-right: 30px;
-    font-size: 24px;
-  }
-
-  h3 {
-    margin: 0 0 9px;
-    color: var(--el-text-color-secondary);
-    font-size: 12px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: var(--adc-font-size-lg);
+    font-weight: var(--adc-font-weight-semibold);
+    line-height: var(--adc-line-height-normal);
   }
 }
 
@@ -330,133 +350,108 @@ function parameterLabel(key: string): string {
   min-height: 0;
   flex: 1;
   flex-direction: column;
-  gap: 22px;
+  gap: var(--adc-space-4);
   overflow-y: auto;
-  padding: 34px 28px 22px;
+  padding: var(--adc-space-5);
 }
 
 .public-example {
   width: fit-content;
-  color: var(--el-color-primary);
+  color: var(--adc-color-primary);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
-.service {
+.service,
+.service-copy {
   display: flex;
-  align-items: flex-start;
-  gap: 9px;
-  padding-right: 36px;
-  color: var(--el-text-color-secondary);
-  font-size: 13px;
+  align-items: center;
+  gap: var(--adc-space-2);
+  min-width: 0;
+}
+
+.service {
+  padding-right: var(--adc-icon-target-size);
 
   img {
-    width: 30px;
-    height: 30px;
+    width: var(--adc-space-6);
+    height: var(--adc-space-6);
     flex: none;
-    border-radius: 8px;
+    border-radius: var(--adc-radius-sm);
     object-fit: cover;
-  }
-
-  .service-copy {
-    display: flex;
-    min-width: 0;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 5px;
-  }
-
-  .service-name {
-    font-weight: 750;
-  }
-
-  .model {
-    max-width: 100%;
-    padding: 4px 8px;
-    border-radius: 999px;
-    background: var(--el-fill-color-light);
-    font-size: 11px;
-    overflow-wrap: anywhere;
   }
 }
 
-.prompt p {
+.service-copy {
+  flex-wrap: wrap;
+  color: var(--adc-color-text-regular);
+  font-weight: var(--adc-font-weight-medium);
+}
+
+.prompt-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--adc-space-2);
+  margin-bottom: var(--adc-space-2);
+}
+
+.prompt-toggle {
+  flex: none;
+  width: var(--adc-button-height-sm);
+  height: var(--adc-button-height-sm);
+}
+
+.prompt-preview {
+  padding: var(--adc-space-3);
+  border-radius: var(--adc-radius-control);
+  background: var(--el-fill-color-light);
+}
+
+.collapsed,
+.full-prompt {
   margin: 0;
   white-space: pre-wrap;
-  word-break: break-word;
-  line-height: 1.7;
+  overflow-wrap: anywhere;
+  font-size: var(--adc-font-size-sm);
+  line-height: 1.6;
+}
 
-  &.collapsed {
-    display: -webkit-box;
-    overflow: hidden;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 6;
-  }
+.collapsed {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 6;
 }
 
 .full-prompt {
   max-height: calc(100dvh - 156px);
   overflow-y: auto;
-  padding-right: 8px;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  line-height: 1.75;
+  padding-inline-end: var(--adc-space-2);
   overscroll-behavior: contain;
-}
-
-.prompt-toggle {
-  margin-top: 10px;
-  padding: 0;
-  border: 0;
-  color: var(--el-color-primary);
-  background: none;
-  cursor: pointer;
-  font-size: 13px;
-  font-weight: 700;
-
-  &:focus-visible {
-    outline: 2px solid var(--el-color-primary-light-3);
-    outline-offset: 3px;
-    border-radius: 3px;
-  }
 }
 
 .parameters dl {
   display: grid;
-  grid-template-columns: minmax(90px, auto) 1fr;
-  gap: 8px 16px;
-  margin: 0;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: var(--adc-space-2) var(--adc-space-4);
+  margin: var(--adc-space-2) 0 0;
 
   dt {
-    color: var(--el-text-color-secondary);
+    color: var(--adc-color-text-regular);
   }
 
   dd {
-    min-width: 0;
     margin: 0;
-    overflow-wrap: anywhere;
+    text-align: end;
   }
 }
 
-.create-similar {
-  display: flex;
-  min-height: 44px;
-  align-items: center;
-  justify-content: center;
+.detail-actions {
   flex: none;
-  margin: 0 28px 26px;
-  border: 0;
-  border-radius: 999px;
-  color: #fff;
-  background: var(--el-color-primary);
-  cursor: pointer;
-  font: inherit;
-  font-weight: 800;
-
-  &:focus-visible {
-    outline: 3px solid var(--el-color-primary-light-3);
-    outline-offset: 2px;
-  }
+  padding: var(--adc-space-4) var(--adc-space-5);
+  border-top: 1px solid var(--adc-color-border-lighter);
+  background: var(--adc-color-surface-overlay);
 }
 
 @media (max-width: 760px) {
@@ -464,37 +459,53 @@ function parameterLabel(key: string): string {
   .detail-layout.layout-square,
   .detail-layout.layout-portrait,
   .detail-layout.media-audio {
-    max-height: calc(100dvh - 16px);
-    grid-template-columns: 1fr;
+    max-height: calc(100dvh - 32px);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: max-content max-content;
     overflow-y: auto;
   }
 
   .detail-close {
-    top: max(6px, env(safe-area-inset-top));
-    right: 6px;
+    top: max(var(--adc-space-2), env(safe-area-inset-top));
+    right: var(--adc-space-2);
   }
 
-  .media-stage {
-    > img {
-      max-height: 52dvh;
+  .media-stage > img {
+    max-height: 44dvh;
+  }
+
+  .collapsed {
+    -webkit-line-clamp: 4;
+  }
+
+  @media (max-height: 680px) {
+    .media-stage > img {
+      max-height: 36dvh;
+    }
+
+    .collapsed {
+      -webkit-line-clamp: 3;
+    }
+
+    .detail-scroll {
+      gap: var(--adc-space-3);
     }
   }
 
-  .detail-copy {
-    overflow: visible;
+  .service {
+    padding-right: 0;
   }
 
   .detail-scroll {
     overflow: visible;
-    padding: 24px 20px;
+    padding: var(--adc-space-4);
   }
 
-  .create-similar {
+  .detail-actions {
     position: sticky;
     bottom: 0;
     z-index: 2;
-    margin: 0 12px max(12px, env(safe-area-inset-bottom));
-    background: var(--el-color-primary);
+    padding: var(--adc-space-3) var(--adc-space-4) max(var(--adc-space-3), env(safe-area-inset-bottom));
   }
 }
 </style>
