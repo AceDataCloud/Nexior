@@ -14,20 +14,6 @@ const upstreamTimeoutMs = Number(process.env.UPSTREAM_TIMEOUT_MS || 300_000);
 const maxHtmlBytes = Number(process.env.MAX_HTML_BYTES || 4 * 1024 * 1024);
 const officialHost = normalizeHost(process.env.OFFICIAL_STUDIO_HOST || 'studio.acedata.cloud');
 const landingPages = new Map(Object.entries(studioRouteSeo).map(([slug, seo]) => [`/${slug}`, seo]));
-// Old bookmarks can still lead to account history. Suppress the landing
-// page in crawlers without redirecting or changing the application route.
-const unlisted = new Set([
-  '/hailuo',
-  '/luma',
-  '/producer',
-  '/tripo',
-  '/pika',
-  '/pixverse',
-  '/qrart',
-  '/riffusion',
-  '/sora',
-  '/digital-human'
-]);
 const metadataCache = new Map();
 const pendingLookups = new Map();
 
@@ -81,10 +67,6 @@ export function injectTenantHead(html, metadata, requestUrl) {
   if (!host) return html;
 
   const landingPath = url.pathname.replace(/\/$/, '').toLowerCase();
-  if (unlisted.has(landingPath)) {
-    html = removeTag(html, /<meta\b(?=[^>]*\bname\s*=\s*(["'])robots\1)[^>]*>\s*/gi);
-    html = addMeta(html, 'name', 'robots', 'noindex, follow');
-  }
   const page = host === officialHost ? landingPages.get(landingPath) : undefined;
   if (host === officialHost && metadata === null && !page) return html;
 

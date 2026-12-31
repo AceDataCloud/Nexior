@@ -59,8 +59,7 @@
 <script lang="ts">
 import { defineComponent } from 'vue';
 import { ArrowUpToLine } from '@lucide/vue';
-import { linksToUnlistedService } from '@/utils/catalogVisibility';
-import { CAPABILITY_ICONS, DISCOVERABLE_CAPABILITIES, type CapabilityKey } from '@/constants/capabilities';
+import { CAPABILITY_ICONS, CAPABILITY_KEYS, type CapabilityKey } from '@/constants/capabilities';
 import type { ISiteBanner, ISiteHomeSection, IShowcase, ResolvedShowcase } from '@/models';
 import { showcaseOperator, siteBannerOperator, siteHomeSectionOperator } from '@/operators';
 import { resolveCapabilityPresentation } from '@/utils/capabilityPresentation';
@@ -145,9 +144,7 @@ export default defineComponent({
     enabledKeys(): Set<CapabilityKey> {
       if (!this.siteLoaded) return new Set();
       const features = (this.site?.features ?? {}) as Record<string, { enabled?: boolean } | undefined>;
-      return new Set(
-        DISCOVERABLE_CAPABILITIES.filter((key) => features[key]?.enabled && isCapabilityAvailableOnBuild(key))
-      );
+      return new Set(CAPABILITY_KEYS.filter((key) => features[key]?.enabled && isCapabilityAvailableOnBuild(key)));
     },
     banners(): ResolvedHomeBanner[] {
       const hiddenDefaults = getHiddenDefaultBannerIds(this.site);
@@ -162,22 +159,20 @@ export default defineComponent({
         target: { routeName: item.routeName }
       }));
       const locale = String(this.$i18n.locale || 'en');
-      const custom = this.rawBanners
-        .filter((item) => !linksToUnlistedService(item.link_url))
-        .map((item) => {
-          const title = resolveSiteBannerText(item.title, locale);
-          return {
-            id: item.id || `custom-${item.sort_order || 0}`,
-            name: title,
-            eyebrow: '',
-            title,
-            description: resolveSiteBannerText(item.subtitle, locale),
-            icon: this.site?.logo || this.site?.favicon || '',
-            defaultIcon: this.site?.logo || this.site?.favicon || '',
-            imageUrl: this.failedBannerImages[item.id || ''] ? '' : item.image_url || '',
-            target: item.link_url ? { href: item.link_url } : null
-          } as ResolvedHomeBanner;
-        });
+      const custom = this.rawBanners.map((item) => {
+        const title = resolveSiteBannerText(item.title, locale);
+        return {
+          id: item.id || `custom-${item.sort_order || 0}`,
+          name: title,
+          eyebrow: '',
+          title,
+          description: resolveSiteBannerText(item.subtitle, locale),
+          icon: this.site?.logo || this.site?.favicon || '',
+          defaultIcon: this.site?.logo || this.site?.favicon || '',
+          imageUrl: this.failedBannerImages[item.id || ''] ? '' : item.image_url || '',
+          target: item.link_url ? { href: item.link_url } : null
+        } as ResolvedHomeBanner;
+      });
       return [...defaults, ...custom];
     },
     categories(): ResolvedHomeCategory[] {

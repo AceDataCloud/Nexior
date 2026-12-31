@@ -17,17 +17,6 @@ function renderedHead(url: string, metadata: { title: string; description?: stri
 }
 
 describe('Studio landing page discovery', () => {
-  it.each(['hailuo', 'luma', 'producer', 'tripo', 'pika', 'pixverse', 'sora', 'digital-human', 'qrart', 'riffusion'])(
-    'keeps unlisted /%s out of crawler discovery across hosts',
-    (slug) => {
-      expect(Object.hasOwn(studioRouteSeo, slug)).toBe(false);
-      for (const host of [studio, 'https://tenant.example']) {
-        const head = renderedHead(host + '/' + slug.toUpperCase() + '/?lang=en', { title: 'Studio' });
-        expect(head.querySelector('meta[name="robots"]')?.getAttribute('content')).toContain('noindex');
-      }
-    }
-  );
-
   it.each(Object.entries(studioRouteSeo))('renders the shared metadata for /%s', (slug, seo) => {
     const page = `${studio}/${slug}`;
     const head = renderedHead(page + '/?lang=en', { title: 'Studio' });

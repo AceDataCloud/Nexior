@@ -14,7 +14,6 @@ const fieldKey = (feature: string) => `field.features${feature.charAt(0).toUpper
 
 describe('capability metadata', () => {
   it('provides a favicon for every capability', () => {
-    expect(Object.keys(CAPABILITY_ICONS).sort()).toEqual([...CAPABILITY_KEYS].sort());
     for (const feature of CAPABILITY_KEYS) {
       expect(CAPABILITY_ICONS[feature], feature).toBeTruthy();
     }

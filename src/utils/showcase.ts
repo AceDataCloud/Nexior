@@ -211,7 +211,6 @@ export function resolveShowcase(item: IShowcase, site: ISite): ResolvedShowcase 
   const definition = SHOWCASE_SERVICES.get(item.service);
   if (
     !definition ||
-    definition.service === 'producer' ||
     !isCapabilityAvailableOnBuild(definition.capability) ||
     !site.features?.[definition.capability]?.enabled
   )
