@@ -1,17 +1,17 @@
 <template>
   <div v-if="supported">
-    <div class="field">
+    <div class="scenario-option-row mb-4">
       <div class="label">
-        <h2 class="title">{{ $t('openaiimage.name.complexity') }}</h2>
+        <h2 class="scenario-field-label">{{ $t('openaiimage.name.complexity') }}</h2>
         <info-icon :content="$t('openaiimage.description.complexity')" />
       </div>
-      <el-select v-model="complexity" class="selector">
+      <el-select v-model="complexity" :aria-label="$t('openaiimage.name.complexity')">
         <el-option v-for="level in levels" :key="level" :value="level" :label="$t(`openaiimage.quality.${level}`)" />
       </el-select>
     </div>
     <template v-if="canMarkup">
-      <div class="field">
-        <h2 class="title">{{ $t('openaiimage.name.markup') }}</h2>
+      <div class="scenario-field-header mb-4">
+        <h2 class="scenario-field-label">{{ $t('openaiimage.name.markup') }}</h2>
         <el-upload
           ref="markupUploader"
           v-model:file-list="fileList"
@@ -173,26 +173,10 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
-.field {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 12px;
-}
 .label {
   display: flex;
   align-items: center;
   gap: 6px;
-}
-.title {
-  font-size: 14px;
-  font-weight: bold;
-  margin: 0;
-}
-.selector {
-  width: 160px;
-  flex-shrink: 0;
 }
 .hint {
   color: var(--el-text-color-secondary);

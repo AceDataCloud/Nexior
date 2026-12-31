@@ -1,6 +1,6 @@
 <template>
   <div>
-    <h2 class="title font-bold">{{ $t('flux.name.ratio') }}</h2>
+    <h2 class="scenario-field-label mb-[10px]">{{ $t('flux.name.ratio') }}</h2>
     <div class="items">
       <div
         v-for="(option, optionKey) in options"
@@ -98,14 +98,9 @@ export default defineComponent({
 });
 </script>
 <style lang="scss" scoped>
-.title {
-  font-size: 14px;
-  margin-bottom: 10px;
-}
-
 .items {
   display: grid;
-  grid-template-columns: repeat(5, 48px);
+  grid-template-columns: repeat(auto-fit, 48px);
   gap: 8px;
   justify-content: start;
 
@@ -148,21 +143,6 @@ export default defineComponent({
         border-color: var(--el-color-primary);
       }
     }
-  }
-}
-
-/* 响应式处理 */
-@media (max-width: 480px) {
-  .items {
-    grid-template-columns: repeat(5, 48px); // 固定每行5列
-    gap: 8px; // 元素间距
-  }
-}
-
-@media (min-width: 481px) and (max-width: 768px) {
-  .items {
-    grid-template-columns: repeat(5, 48px); // 固定每行5列
-    gap: 8px; // 元素间距
   }
 }
 </style>

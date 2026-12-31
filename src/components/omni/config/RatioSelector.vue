@@ -1,7 +1,7 @@
 <template>
   <div class="ratio">
     <div class="header">
-      <h2 class="title font-bold">{{ $t('omni.name.ratio') }}</h2>
+      <h2 class="scenario-field-label">{{ $t('omni.name.ratio') }}</h2>
       <info-icon :content="$t('omni.description.ratio')" class="info" />
     </div>
     <div class="items">
@@ -72,11 +72,6 @@ export default defineComponent({
     flex-direction: row;
     align-items: center;
     margin-bottom: 10px;
-
-    .title {
-      font-size: 14px;
-      margin: 0;
-    }
 
     .info {
       margin-left: 6px;

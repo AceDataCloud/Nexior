@@ -3,20 +3,20 @@
     <div class="flex-1 overflow-y-auto p-5">
       <model-selector class="mb-4" />
       <resolution-selector class="mb-4" />
-      <div v-if="config?.model === advancedModel" class="mb-4 flex flex-col gap-3">
-        <label class="flex items-center justify-between gap-2">
-          <span>{{ $t('seedream.name.layerDecomposition') }}</span>
+      <template v-if="config?.model === advancedModel">
+        <label class="scenario-field-header mb-4">
+          <span class="scenario-field-label">{{ $t('seedream.name.layerDecomposition') }}</span>
           <el-switch v-model="layers" :aria-label="$t('seedream.name.layerDecomposition')" />
         </label>
-        <label v-if="!layers" class="flex items-center justify-between gap-2">
-          <span>{{ $t('seedream.name.background') }}</span>
-          <el-select v-model="background" class="w-40" :aria-label="$t('seedream.name.background')">
+        <label v-if="!layers" class="scenario-option-row mb-4">
+          <span class="scenario-field-label">{{ $t('seedream.name.background') }}</span>
+          <el-select v-model="background" :aria-label="$t('seedream.name.background')">
             <el-option value="auto" :label="$t('openaiimage.size.auto')" />
             <el-option value="opaque" :label="$t('seedream.background.opaque')" />
             <el-option value="transparent" :label="$t('seedream.background.transparent')" />
           </el-select>
         </label>
-      </div>
+      </template>
       <prompt-input class="mb-4" />
       <aspect-ratio-selector class="mb-4" />
       <image-urls-input class="mb-4" />

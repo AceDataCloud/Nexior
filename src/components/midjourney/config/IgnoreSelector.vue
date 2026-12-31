@@ -1,6 +1,6 @@
 <template>
   <div>
-    <h2 class="title">{{ $t('midjourney.name.ignore') }}</h2>
+    <h2 class="scenario-field-label mb-[10px]">{{ $t('midjourney.name.ignore') }}</h2>
     <el-input
       v-model="value"
       :rows="1"
@@ -47,10 +47,6 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
-.title {
-  font-size: 14px;
-  margin-bottom: 10px;
-}
 .field {
   display: flex;
   flex-direction: row;

@@ -1,7 +1,7 @@
 <template>
   <div class="ratio">
     <div class="header">
-      <h2 class="title font-bold">{{ $t('nanobanana.name.aspectRatio') }}</h2>
+      <h2 class="scenario-field-label">{{ $t('nanobanana.name.aspectRatio') }}</h2>
       <info-icon :content="$t('nanobanana.description.aspectRatio')" class="ml-1" />
     </div>
     <div class="items" role="radiogroup" :aria-label="$t('nanobanana.name.aspectRatio')">
@@ -86,21 +86,18 @@ export default defineComponent({
     flex-direction: row;
     align-items: center;
     margin-bottom: 10px;
-
-    .title {
-      font-size: 14px;
-      margin: 0;
-    }
   }
 
   .items {
-    display: grid;
-    grid-template-columns: repeat(5, 48px);
+    display: flex;
+    flex-wrap: wrap;
     gap: 8px;
     justify-content: start;
 
     .item {
-      width: 48px;
+      min-width: 48px;
+      max-width: 100%;
+      padding-inline: 6px;
       height: 65px;
       border: 1px solid var(--el-border-color);
       background-color: var(--el-fill-color-lighter);
@@ -133,6 +130,7 @@ export default defineComponent({
       }
 
       .name {
+        overflow-wrap: anywhere;
         font-size: 12px;
         margin: 0;
         color: var(--el-text-color-primary);

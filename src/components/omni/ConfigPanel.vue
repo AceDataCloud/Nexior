@@ -2,24 +2,27 @@
   <div class="flex flex-col h-full">
     <div class="flex-1 overflow-y-auto p-5">
       <prompt-input class="mb-4" />
-      <label class="mb-4 flex items-center justify-between">
-        <span>{{ $t('omni.name.model') }}</span>
-        <el-select v-model="selectedModel" class="w-40">
+      <label class="scenario-option-row mb-4">
+        <span class="scenario-field-label">{{ $t('omni.name.model') }}</span>
+        <el-select v-model="selectedModel" :aria-label="$t('omni.name.model')">
           <el-option v-for="model in models" :key="model" :label="model" :value="model" />
         </el-select>
       </label>
-      <label v-if="omni12 && config?.video_urls?.length" class="mb-4 flex items-center justify-between">
-        <span>{{ $t('veo.name.action') }}</span>
-        <el-select v-model="videoMode" class="w-40">
+      <label v-if="omni12 && config?.video_urls?.length" class="scenario-option-row mb-4">
+        <span class="scenario-field-label">{{ $t('veo.name.action') }}</span>
+        <el-select v-model="videoMode" :aria-label="$t('veo.name.action')">
           <el-option label="edit" value="edit" /><el-option label="extend" value="extend" />
         </el-select>
       </label>
-      <label
-        v-if="omni12 && (!config?.video_urls?.length || videoMode === 'extend')"
-        class="mb-4 flex items-center justify-between"
-      >
-        <span>{{ $t('omni.name.duration') }} (s)</span>
-        <el-input-number v-model="duration" :min="3" :max="config?.video_urls?.length ? 10 : 15" :precision="0" />
+      <label v-if="omni12 && (!config?.video_urls?.length || videoMode === 'extend')" class="scenario-option-row mb-4">
+        <span class="scenario-field-label">{{ $t('omni.name.duration') }} (s)</span>
+        <el-input-number
+          v-model="duration"
+          class="!w-full"
+          :min="3"
+          :max="config?.video_urls?.length ? 10 : 15"
+          :precision="0"
+        />
       </label>
       <ratio-selector class="mb-4" />
       <resolution-selector class="mb-4" />
