@@ -78,6 +78,7 @@ class SunoOperator extends BaseTaskOperator<
       limit?: number;
       offset?: number;
       createdAtMax?: number;
+      cursor?: string;
       createdAtMin?: number;
     },
     options: OperatorRequestOptions
@@ -116,6 +117,7 @@ class SunoOperator extends BaseTaskOperator<
               offset: filter.offset
             }
           : {}),
+        ...(filter.cursor ? { cursor: filter.cursor } : {}),
         ...(filter.createdAtMax !== undefined
           ? {
               created_at_max: filter.createdAtMax

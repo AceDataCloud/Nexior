@@ -202,3 +202,26 @@ describe('createTaskActions history replacement', () => {
     expect(commits).toEqual([]);
   });
 });
+
+it('stores the continuation, preserves it on refresh and passes it without offset', async () => {
+  const tasks = vi.fn().mockResolvedValue({
+    data: { items: [{ id: 'a', created_at: 1 }], count: 2, has_more: true, next_cursor: 'page2' }
+  });
+  const actions: any = makeActions({ tasks });
+  const commits: Array<[string, any]> = [];
+  const state: any = { credential: { token: 't' } };
+  const ctx = { state, commits };
+  await invoke(actions.getTasks, ctx, { replace: true });
+  expect(commits[0][0]).toBe('setTasks');
+  state.tasks = commits[0][1];
+  expect(state.tasks.nextCursor).toBe('page2');
+  commits.length = 0;
+  await invoke(actions.getTasks, ctx, {});
+  expect(commits[0][0]).toBe('setTasksItems');
+  commits.length = 0;
+  tasks.mockResolvedValueOnce({ data: { items: [{ id: 'b', created_at: 1 }], count: 1, has_more: false } });
+  await invoke(actions.getTasks, ctx, { cursor: 'page2', offset: 20, createdAtMax: 100 });
+  expect(tasks.mock.calls.at(-1)![0]).toMatchObject({ cursor: 'page2', offset: undefined, createdAtMax: 100 });
+  expect(commits[0][1].nextCursor).toBeNull();
+  expect(commits[0][1].items).toHaveLength(2);
+});

@@ -97,7 +97,7 @@ export function taskHistoryMixin(storeModule: string) {
             loading: self.loadingMore,
             setLoading: (value) => (self.loadingMore = value),
             isBlocked: () => self.tasksLoading || self.applicationsLoading,
-            fetch: (createdAtMax) => self.onGetTasks({ createdAtMax }),
+            fetch: (createdAtMax, cursor) => self.onGetTasks(cursor ? { cursor } : { createdAtMax }),
             getScrollElement: () => self.getTasksScrollElement()
           });
           if (result === 'exhausted') this.historyExhausted = true;

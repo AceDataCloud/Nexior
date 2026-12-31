@@ -180,6 +180,7 @@ class MidjourneyOperator {
       limit?: number;
       offset?: number;
       createdAtMax?: number;
+      cursor?: string;
       createdAtMin?: number;
     },
     options: OperatorRequestOptions
@@ -194,6 +195,7 @@ class MidjourneyOperator {
         ...(filter.type ? { type: filter.type } : {}),
         ...(filter.limit !== undefined ? { limit: filter.limit } : {}),
         ...(filter.offset !== undefined ? { offset: filter.offset } : {}),
+        ...(filter.cursor ? { cursor: filter.cursor } : {}),
         ...(filter.createdAtMax !== undefined ? { created_at_max: filter.createdAtMax } : {}),
         ...(filter.createdAtMin !== undefined ? { created_at_min: filter.createdAtMin } : {})
       },

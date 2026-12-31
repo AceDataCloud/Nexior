@@ -166,16 +166,23 @@ export default defineComponent({
         el.scrollTop = el.scrollHeight;
       }
     },
-    async onGetTasks(payload?: { limit?: number; createdAtMin?: number; createdAtMax?: number; replace?: boolean }) {
+    async onGetTasks(payload?: {
+      limit?: number;
+      createdAtMin?: number;
+      createdAtMax?: number;
+      cursor?: string;
+      replace?: boolean;
+    }) {
       if (this.applicationsLoading || this.tasksLoading) {
         console.debug('loading');
         return;
       }
-      const { limit = 20, createdAtMin, createdAtMax, replace } = this.historyQuery(payload);
+      const { limit = 20, createdAtMin, createdAtMax, cursor, replace } = this.historyQuery(payload);
       return await this.$store.dispatch('openaiimage/getTasks', {
         limit,
         createdAtMin,
         createdAtMax,
+        cursor,
         replace,
         ...(this.walletMode && !this.credential?.token ? { mode: 'x402', ids: this.walletTaskIds } : {})
       });

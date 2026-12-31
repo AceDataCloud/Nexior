@@ -1,3 +1,4 @@
+import { commitHistory } from '@/store/factories/historyCursor';
 import { setApplication } from '@/utils/tokenExchange';
 import { applicationOperator, credentialOperator, midjourneyOperator, serviceOperator } from '@/operators';
 import { IMidjourneyState } from './models';
@@ -108,6 +109,7 @@ export const getTasks = async (
     limit,
     createdAtMin,
     createdAtMax,
+    cursor,
     mode = 'credits',
     ids
   }: {
@@ -116,6 +118,7 @@ export const getTasks = async (
     limit?: number;
     createdAtMin?: number;
     createdAtMax?: number;
+    cursor?: string;
     mode?: 'credits' | 'x402';
     ids?: string[];
   }
@@ -134,7 +137,7 @@ export const getTasks = async (
       .tasks(
         mode === 'x402'
           ? { ids, createdAtMin, createdAtMax }
-          : { userId: rootState?.user?.id, createdAtMin, createdAtMax },
+          : { userId: rootState?.user?.id, createdAtMin, createdAtMax, cursor },
         mode === 'x402' ? { mode: 'x402' } : { token }
       )
       .then((response) => {
@@ -146,7 +149,7 @@ export const getTasks = async (
         console.debug('new items', newItems);
         // sort and de-duplicate using created_at
         const mergedItems = mergeAndSortLists(existingItems, newItems);
-        commit('setTasksItems', mergedItems);
+        commitHistory(commit, state.tasks, mergedItems, response.data, { replace, cursor, createdAtMin, mode });
         commit('setTasksTotal', response.data.count);
         resolve(response.data.items);
       })

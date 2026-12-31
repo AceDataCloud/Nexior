@@ -6,6 +6,7 @@ import { applicationOperator, credentialOperator, serviceOperator } from '@/oper
 import { mergeAndSortLists } from '@/utils/merge';
 import { IRootState } from '../common/models';
 import type { OperatorRequestOptions, PaymentMode } from '@/operators/x402';
+import { commitHistory } from './historyCursor';
 import { refreshPendingTaskItems } from './taskPolling';
 
 /**
@@ -25,6 +26,7 @@ export interface ITaskServiceState<TConfig, TTask> {
     | {
         items: TTask[] | undefined;
         total: number | undefined;
+        nextCursor?: string | null;
         active: TTask | undefined;
       }
     | undefined;
@@ -54,6 +56,7 @@ export interface IGetTasksArgs {
   limit?: number;
   createdAtMin?: number;
   createdAtMax?: number;
+  cursor?: string;
   ids?: string[];
   mode?: PaymentMode;
 }
@@ -187,7 +190,9 @@ export function createTaskActions<TConfig, TTask extends { id?: string }, TFilte
             createdAtMax: args.createdAtMax,
             ...(opts.type ? { type: opts.type } : {})
           } as unknown as TFilter)
-        : buildFilter(rootState, args);
+        : args.cursor
+          ? { ...buildFilter(rootState, args), cursor: args.cursor, offset: undefined }
+          : buildFilter(rootState, args);
     const requestKey = JSON.stringify([mode, token || '', filter, Boolean(args.replace)]);
     const activeRequest = taskRequests.get(requestKey);
     if (activeRequest) return activeRequest;
@@ -198,7 +203,7 @@ export function createTaskActions<TConfig, TTask extends { id?: string }, TFilte
         const response = await opts.operator.tasks(filter, requestOptions);
         const existingItems = args.replace ? [] : state?.tasks?.items || [];
         const newItems = response.data.items || [];
-        commit('setTasksItems', mergeAndSortLists(existingItems, newItems));
+        commitHistory(commit, state.tasks, mergeAndSortLists(existingItems, newItems), response.data, args);
         const total = response.data.count ?? response.data.total;
         if (total !== undefined) commit('setTasksTotal', total);
         if (state.status) state.status.getTasks = Status.Success;

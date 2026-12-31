@@ -58,3 +58,22 @@ describe('history pagination', () => {
     expect(await loadPreviousPage(options)).toBe('exhausted');
   });
 });
+
+it('uses opaque continuations across equal timestamps and stops on the final page', async () => {
+  let tasks: TasksLike = { items: [item(40)], nextCursor: 'first' };
+  const fetch = vi.fn(async (_stamp: number, cursor?: string) => {
+    tasks = {
+      items: [{ id: String(cursor), created_at: 40 }, ...tasks.items!],
+      nextCursor: cursor === 'first' ? 'second' : null
+    };
+    return tasks.items;
+  });
+  const options = { getTasks: () => tasks, loading: false, setLoading: vi.fn(), fetch };
+  expect(await loadPreviousPage(options)).toBe('loaded');
+  expect(await loadPreviousPage(options)).toBe('exhausted');
+  expect(await loadPreviousPage(options)).toBe('exhausted');
+  expect(fetch.mock.calls).toEqual([
+    [40, 'first'],
+    [40, 'second']
+  ]);
+});

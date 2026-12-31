@@ -36,6 +36,7 @@ class SeedreamOperator {
       limit?: number;
       offset?: number;
       createdAtMax?: number;
+      cursor?: string;
       createdAtMin?: number;
     },
     options: { token: string }
@@ -74,6 +75,7 @@ class SeedreamOperator {
               offset: filter.offset
             }
           : {}),
+        ...(filter.cursor ? { cursor: filter.cursor } : {}),
         ...(filter.createdAtMax !== undefined
           ? {
               created_at_max: filter.createdAtMax

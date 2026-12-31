@@ -1,3 +1,4 @@
+import { commitHistory } from '@/store/factories/historyCursor';
 import { setApplication } from '@/utils/tokenExchange';
 import { applicationOperator, credentialOperator, seedreamOperator, serviceOperator } from '@/operators';
 import { ISeedreamState } from './models';
@@ -106,8 +107,17 @@ export const getTasks = async (
     offset,
     limit,
     createdAtMin,
-    createdAtMax
-  }: { offset?: number; limit?: number; createdAtMin?: number; createdAtMax?: number }
+    createdAtMax,
+    cursor,
+    replace
+  }: {
+    cursor?: string;
+    replace?: boolean;
+    offset?: number;
+    limit?: number;
+    createdAtMin?: number;
+    createdAtMax?: number;
+  }
 ): Promise<ISeedreamTask[]> => {
   state.status.getTasks = Status.Request;
   return new Promise((resolve, reject) => {
@@ -126,6 +136,7 @@ export const getTasks = async (
           limit,
           createdAtMin,
           createdAtMax,
+          cursor,
           type: 'images'
         },
         {
@@ -134,12 +145,12 @@ export const getTasks = async (
       )
       .then((response) => {
         console.debug('get images tasks success', response.data.items);
-        const existingItems = state?.tasks?.items || [];
+        const existingItems = replace ? [] : state?.tasks?.items || [];
         console.debug('existing items', existingItems);
         const newItems = response.data.items || [];
         console.debug('new items', newItems);
         const mergedItems = mergeAndSortLists(existingItems, newItems);
-        commit('setTasksItems', mergedItems);
+        commitHistory(commit, state.tasks, mergedItems, response.data, { replace, cursor, createdAtMin });
         commit('setTasksTotal', response.data.count);
         state.status.getTasks = Status.Success;
         resolve(response.data.items);

@@ -10,6 +10,7 @@ export interface ISunoState {
   tasks:
     | {
         items: ISunoTask[] | undefined;
+        nextCursor?: string | null;
         total: number | undefined;
         active: ISunoTask | undefined;
       }

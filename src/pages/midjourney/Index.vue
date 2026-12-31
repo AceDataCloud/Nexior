@@ -296,13 +296,19 @@ export default defineComponent({
         el.scrollTop = el.scrollHeight;
       }
     },
-    async onGetTasks(payload?: { limit?: number; createdAtMin?: number; createdAtMax?: number; replace?: boolean }) {
+    async onGetTasks(payload?: {
+      limit?: number;
+      createdAtMin?: number;
+      createdAtMax?: number;
+      cursor?: string;
+      replace?: boolean;
+    }) {
       if (this.loading || this.fetchingTasks) {
         console.debug('loading');
         return;
       }
       console.debug('start onGetTasks', payload);
-      const { limit = 5, createdAtMin, createdAtMax, replace } = this.historyQuery(payload);
+      const { limit = 5, createdAtMin, createdAtMax, cursor, replace } = this.historyQuery(payload);
       console.debug('limit', limit, 'createdAtMin', createdAtMin, 'createdAtMax', createdAtMax);
       this.fetchingTasks = true;
       try {
@@ -310,6 +316,7 @@ export default defineComponent({
           limit,
           createdAtMin,
           createdAtMax,
+          cursor,
           replace,
           ...(this.walletMode && !this.credential?.token ? { mode: 'x402', ids: this.walletTaskIds } : {})
         });

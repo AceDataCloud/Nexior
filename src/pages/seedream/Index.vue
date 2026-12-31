@@ -140,18 +140,25 @@ export default defineComponent({
         el.scrollTop = el.scrollHeight;
       }
     },
-    async onGetTasks(payload?: { limit?: number; createdAtMin?: number; createdAtMax?: number; replace?: boolean }) {
+    async onGetTasks(payload?: {
+      limit?: number;
+      createdAtMin?: number;
+      createdAtMax?: number;
+      cursor?: string;
+      replace?: boolean;
+    }) {
       if (this.applicationsLoading || this.tasksLoading) {
         console.debug('loading');
         return;
       }
       console.debug('start onGetTasks', payload);
-      const { limit = 20, createdAtMin, createdAtMax, replace } = this.historyQuery(payload);
+      const { limit = 20, createdAtMin, createdAtMax, cursor, replace } = this.historyQuery(payload);
       console.debug('limit', limit, 'createdAtMin', createdAtMin, 'createdAtMax', createdAtMax);
       return await this.$store.dispatch('seedream/getTasks', {
         limit,
         createdAtMin,
         createdAtMax,
+        cursor,
         replace
       });
     },
