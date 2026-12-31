@@ -13,14 +13,12 @@
         <div class="flex flex-col gap-4 mb-6 overflow-y-auto">
           <application-info
             v-for="(app, index) in applications"
-            :key="index"
-            :class="{
-              item: true,
-              active: application?.id === app.id
-            }"
+            :key="app.id ?? index"
             :application="app"
+            :group-name="balanceGroupName"
+            :selected="application?.id === app.id"
             show-id
-            @click="onSelectApplication(app)"
+            @select="onSelectApplication"
             @usage="onGoUsage(app)"
             @buy="onBuyMore(app)"
           />
@@ -140,7 +138,7 @@
 <script lang="ts">
 import { StatusBadge } from '@acedatacloud/core/components';
 import { WalletIcon } from '@acedatacloud/core/icons/components';
-import { defineComponent, nextTick } from 'vue';
+import { defineComponent, nextTick, useId } from 'vue';
 import QrCode from 'vue-qrcode';
 import { ElButton, ElDialog, ElMessage, ElRadioButton, ElRadioGroup, ElTabPane, ElTabs } from 'element-plus';
 import { IApplicationType, IApplication, IService } from '@/models';
@@ -213,6 +211,9 @@ export default defineComponent({
     }
   },
   emits: ['select'],
+  setup() {
+    return { balanceGroupName: `balance-${useId()}` };
+  },
   data(): IData {
     return {
       visible: false,
