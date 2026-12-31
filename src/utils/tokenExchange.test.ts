@@ -341,3 +341,12 @@ it.each([true, false])(
     expect(ctx.state.credential).toBeUndefined();
   }
 );
+
+it('drops only retired Digital Human state while preserving login and other service drafts', () => {
+  const saved = {
+    token: { access: 'account' },
+    chat: { draft: 'keep' },
+    digitalhuman: { credential: { token: 'old' }, config: { voice_id: 'unused' } }
+  };
+  expect(JSON.parse(cleanCredentialStorage(JSON.stringify(saved))!)).toEqual({ token: saved.token, chat: saved.chat });
+});

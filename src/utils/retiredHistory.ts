@@ -9,6 +9,7 @@ export const historyServices = {
   pixverse: { name: 'PixVerse', id: '74e74695-ceff-49d1-ac84-cfa876225ae8', path: '/pixverse/tasks' },
   qrart: { name: 'QR Art', id: '38ecf158-36f2-42f2-8e7f-6786cdfc2452', path: '/qrart/tasks' },
   riffusion: { name: 'Riffusion', id: '88231e63-48c8-44f3-ab81-4d06696eaa85', path: '/riffusion/tasks' },
+  'digital-human': { name: 'Digital Human', id: '5b132265-40e8-4a79-9582-589f8eea4733', path: '/digital-human/tasks' },
   sora: { name: 'Sora', id: 'b0761231-74e6-42d3-a095-c1987a61e900', path: '' }
 } as const;
 

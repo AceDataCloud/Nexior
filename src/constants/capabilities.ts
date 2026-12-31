@@ -78,7 +78,7 @@ export const CAPABILITY_KEYS = [
 
 // Keep the full key set for existing routes and stored site settings.
 export const DISCOVERABLE_CAPABILITIES = CAPABILITY_KEYS.filter(
-  (key) => !['luma', 'producer', 'hailuo', 'pika', 'pixverse', 'sora', 'qrart'].includes(key)
+  (key) => !['luma', 'producer', 'hailuo', 'pika', 'pixverse', 'sora', 'qrart', 'digitalhuman'].includes(key)
 );
 
 export type CapabilityKey = (typeof CAPABILITY_KEYS)[number];

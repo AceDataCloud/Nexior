@@ -243,7 +243,6 @@ const SCREENSHOTS = {
   auth: image('https://cdn.acedata.cloud/ae2dceaacc.png', 'https://cdn.acedata.cloud/61f717db6c.png'),
   branding: image('https://cdn.acedata.cloud/d54f145c5c.png', 'https://cdn.acedata.cloud/6d59646c4d.png'),
   capabilities: image('https://cdn.acedata.cloud/2369fa145f.png', 'https://cdn.acedata.cloud/082a69ca54.png'),
-  digitalHumanDesktop: image('https://cdn.acedata.cloud/b9ee357c33.png', 'https://cdn.acedata.cloud/a0228b206a.png'),
   distributionDesktop: image('https://cdn.acedata.cloud/6c25c74a49.png', 'https://cdn.acedata.cloud/a1e62e4425.png'),
   klingDesktop: image('https://cdn.acedata.cloud/e45bc3e2e2.png', 'https://cdn.acedata.cloud/03d73b16ce.png'),
   klingMobile: image('https://cdn.acedata.cloud/10dc431467.png', 'https://cdn.acedata.cloud/ea10c8e395.png'),
@@ -348,16 +347,6 @@ const CREATION_SHOWCASES: IShowcase[] = [
     buttonKey: 'index.button.try',
     path: '/maestro',
     desktop: SCREENSHOTS.maestroDesktop
-  },
-  {
-    key: 'digitalHuman',
-    featureKeys: ['digitalhuman'],
-    eyebrowKey: 'index.eyebrow.digitalHuman',
-    titleKey: 'index.title.digitalHuman',
-    subtitleKey: 'index.subtitle.digitalHuman',
-    buttonKey: 'index.button.try',
-    path: '/digital-human',
-    desktop: SCREENSHOTS.digitalHumanDesktop
   }
 ];
 

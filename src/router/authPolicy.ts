@@ -7,6 +7,7 @@ const AUTH_REQUIRED_PREFIXES = [
   '/qrart',
   '/sora',
   '/riffusion',
+  '/digital-human',
   '/console',
   '/distribution',
   '/settings',

@@ -30,6 +30,8 @@ export function credentialSnapshot(snapshot: Record<string, any>, enabled = fals
     delete features['api-key-once'];
     snapshot.config = { ...snapshot.config, features };
   }
+  // Retired voices and video input are never restored into a new session.
+  delete snapshot.digitalhuman;
   clearServiceSelections(snapshot, enabled);
   return snapshot;
 }
