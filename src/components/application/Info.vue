@@ -1,33 +1,22 @@
 <template>
-  <div>
-    <div class="flex flex-col min-w-0">
-      <el-icon class="check"><confirm-icon :size="'1em' as any" aria-hidden="true" focusable="false" /></el-icon>
-      <div v-if="showId" class="app-id-row">
-        <div class="icon !mb-0 flex-shrink-0">
-          <wallet-icon :size="'1em' as any" aria-hidden="true" focusable="false" />
-        </div>
-        <div class="app-id-line">
-          <span class="app-id-label">{{ $t('application.field.id') }}:</span>
-          <span class="app-id-value">{{ application.id }}</span>
-          <copy-to-clipboard v-if="application.id" :content="application.id" class="copy-small" />
-        </div>
-      </div>
-      <div v-else class="icon">
-        <wallet-icon :size="'1em' as any" aria-hidden="true" focusable="false" />
-      </div>
-      <div class="text-left">
-        <p class="description">
-          <span v-if="!application.service">{{ $t('application.title.globalBalance') }}</span>
-          <span v-else>{{ $t('application.title.applicationBalance', { service: application.service?.title }) }}</span>
-          <meta-tag v-if="application.role === 'grantee'" class="shared-badge" tone="warning" density="compact">
-            {{ $t('application.badge.shared') }}
-          </meta-tag>
-        </p>
+  <div class="item" :class="{ active: selected }" @click="$emit('select', application)">
+    <label class="balance-title" @click.stop>
+      <input type="radio" :name="groupName" :checked="selected" @change="$emit('select', application)" />
+      <span>
+        <span v-if="!application.service">{{ $t('application.title.globalBalance') }}</span>
+        <span v-else>{{ $t('application.title.applicationBalance', { service: application.service?.title }) }}</span>
+        <meta-tag v-if="application.role === 'grantee'" class="shared-badge" tone="warning" density="compact">
+          {{ $t('application.badge.shared') }}
+        </meta-tag>
+      </span>
+    </label>
+    <div class="balance-row">
+      <div class="min-w-0">
         <p class="value">
           {{ remainingAmountText }}
-          {{ $t(`service.unit.` + (application?.service?.unit || 'credit') + 's') }}
+          <span class="unit">{{ $t(`service.unit.` + (application?.service?.unit || 'credit') + 's') }}</span>
         </p>
-        <p class="description2">
+        <p class="expiry">
           <span v-if="application.type === 'Period'">
             {{ $t('application.field.expiredAt') }}: {{ $dayjs.format(application.expired_at) }}
           </span>
@@ -36,16 +25,21 @@
           </span>
         </p>
       </div>
+      <div class="actions">
+        <el-button v-if="showUsage" size="small" round @click.stop="$emit('usage', application)">
+          <analytics-icon class="mr-1 text-[11px]" :size="'1em' as any" aria-hidden="true" focusable="false" />
+          {{ $t('application.button.usage') }}
+        </el-button>
+        <el-button v-if="showPayment" type="primary" round size="small" @click.stop="$emit('buy', application)">
+          <credits-icon class="mr-1 text-[11px]" :size="'1em' as any" aria-hidden="true" focusable="false" />
+          {{ $t('application.button.buyMore') }}
+        </el-button>
+      </div>
     </div>
-    <div class="actions">
-      <el-button v-if="showUsage" size="small" round @click.stop="$emit('usage', application)">
-        <analytics-icon class="mr-1 text-[11px]" :size="'1em' as any" aria-hidden="true" focusable="false" />
-        {{ $t('application.button.usage') }}
-      </el-button>
-      <el-button v-if="showPayment" type="primary" round size="small" @click.stop="$emit('buy', application)">
-        <credits-icon class="mr-1 text-[11px]" :size="'1em' as any" aria-hidden="true" focusable="false" />
-        {{ $t('application.button.buyMore') }}
-      </el-button>
+    <div v-if="showId" class="app-id-line">
+      <span class="app-id-label">{{ $t('application.field.id') }}:</span>
+      <span class="app-id-value">{{ application.id }}</span>
+      <copy-to-clipboard v-if="application.id" :content="application.id" class="copy-small" />
     </div>
   </div>
 </template>
@@ -54,8 +48,8 @@
 import { MetaTag } from '@acedatacloud/core/components';
 import { IApplication, IServiceType } from '@/models';
 import { defineComponent } from 'vue';
-import { ElButton, ElIcon } from 'element-plus';
-import { AnalyticsIcon, ConfirmIcon, CreditsIcon, WalletIcon } from '@acedatacloud/core/icons/components';
+import { ElButton } from 'element-plus';
+import { AnalyticsIcon, CreditsIcon } from '@acedatacloud/core/icons/components';
 import CopyToClipboard from '@/components/common/CopyToClipboard.vue';
 import { canPurchaseApplication, isIOS } from '@/utils';
 
@@ -64,19 +58,20 @@ export default defineComponent({
   components: {
     MetaTag,
     AnalyticsIcon,
-    ConfirmIcon,
     CreditsIcon,
     ElButton,
-    ElIcon,
-    CopyToClipboard,
-    WalletIcon
+    CopyToClipboard
   },
   props: {
     application: {
       type: Object as () => IApplication,
       required: true
     },
-    showType: {
+    groupName: {
+      type: String,
+      required: true
+    },
+    selected: {
       type: Boolean,
       default: false
     },
@@ -85,7 +80,7 @@ export default defineComponent({
       default: false
     }
   },
-  emits: ['buy', 'usage'],
+  emits: ['select', 'buy', 'usage'],
   computed: {
     showUsage(): boolean {
       return !this.application?.service || this.application.service.type === IServiceType.API;
@@ -107,44 +102,100 @@ export default defineComponent({
 <style lang="scss" scoped>
 .item {
   cursor: pointer;
-  padding: 20px;
-  width: 100%;
+  padding: 16px 20px;
   background-color: var(--el-bg-color);
   border-radius: 16px;
   border: 1px solid var(--app-border-subtle);
-  display: flex;
-  gap: 16px;
-  justify-content: space-between;
-  align-items: center;
-  position: relative;
-  box-sizing: border-box;
+  text-align: start;
   transition:
-    box-shadow 0.2s ease,
+    background-color 0.2s ease,
     border-color 0.2s ease;
+
   &:hover {
-    box-shadow: var(--app-shadow-md);
     border-color: var(--el-color-primary-light-7);
   }
+
   &.active {
     border-color: var(--el-color-primary);
-    .check {
-      visibility: visible;
-    }
+    background-color: var(--el-color-primary-light-9);
   }
 }
 
-.app-id-row {
+.balance-title {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
+  line-height: 20px;
   gap: 8px;
-  margin-bottom: 8px;
-  width: 100%;
-  min-width: 0;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+
+  input {
+    margin-top: 2px;
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    accent-color: var(--el-color-primary);
+    cursor: pointer;
+  }
+}
+
+.shared-badge {
+  margin-inline-start: 8px;
+}
+
+.balance-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.value {
+  font-weight: 600;
+  font-size: 30px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.unit {
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.expiry {
+  color: var(--el-text-color-secondary);
+  font-size: 12px;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  margin-inline-start: auto;
+  gap: 8px;
+
+  .el-button {
+    margin: 0;
+  }
+}
+
+@media (max-width: 400px) {
+  .value {
+    font-size: 24px;
+  }
+}
+
+@media (max-width: 340px) {
+  .actions {
+    flex-flow: row wrap;
+  }
 }
 
 .app-id-line {
-  min-width: 0;
-  flex: 1;
+  margin-top: 10px;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -159,9 +210,8 @@ export default defineComponent({
 
 .app-id-value {
   min-width: 0;
-  flex: 1;
   overflow: hidden;
-  // text-overflow: ellipsis;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
@@ -170,68 +220,5 @@ export default defineComponent({
   align-items: center;
   color: inherit;
   margin-inline-start: 0;
-}
-
-.actions {
-  position: absolute;
-  right: 16px;
-  top: 50%;
-  transform: translateY(-50%);
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 8px;
-}
-
-.check {
-  color: var(--el-color-white);
-  font-size: 20px;
-  background-color: var(--el-color-primary);
-  border-radius: 50%;
-  padding: 5px;
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  visibility: hidden;
-}
-
-.icon {
-  height: 40px;
-  width: 40px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background-color: var(--el-bg-color-page);
-  margin-bottom: 10px;
-  color: var(--el-color-primary);
-
-  :deep(svg) {
-    display: block;
-    width: 18px;
-    height: 18px;
-  }
-}
-
-.value {
-  font-weight: 600;
-  font-size: 30px;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.description {
-  color: var(--el-text-color-regular);
-  font-size: 14px;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.shared-badge {
-  margin-left: 2px;
-}
-.description2 {
-  color: var(--el-text-color-secondary);
-  font-size: 12px;
-  margin-top: 5px;
 }
 </style>
