@@ -17,12 +17,6 @@
       <div v-if="useBrowser" class="auth-frame-modal__loading">
         <p>{{ $t('common.status.loading') }}</p>
       </div>
-      <native-login-challenge
-        v-else-if="nativeChallenge"
-        :initial-challenge="nativeChallenge"
-        @success="onNativeVerificationSuccess"
-        @cancel="nativeChallenge = null"
-      />
       <iframe
         v-else
         ref="iframe"
@@ -50,17 +44,8 @@
 import { withAppPreferences } from '@/utils/appNavigation';
 import { cancelAddingAccount } from '@/utils/auth/accountSessions';
 import { authReturnPath } from '@/utils/auth/returnPath';
-import {
-  isNativeLoginChallenge,
-  isNativeLoginSession,
-  type NativeLoginChallenge as NativeChallengeData,
-  type NativeLoginSession
-} from '@/utils/nativeLoginChallenge';
-import NativeLoginChallenge from './NativeLoginChallenge.vue';
 import { CloseIcon } from '@acedatacloud/core/icons/components';
 import { defineComponent } from 'vue';
-import { isAxiosError } from 'axios';
-import { anonymousHttpClient } from '@/operators/common';
 import { ElDialog } from 'element-plus';
 import { ElMessage } from 'element-plus';
 import { getBaseUrlAuth, getBaseUrlStudio, withCurrentSite } from '@/utils';
@@ -79,25 +64,11 @@ import type { PluginListenerHandle } from '@capacitor/core';
 // accounts stay linked across native and web.
 const APPLE_NATIVE_CLIENT_ID = 'com.acedatacloud.nexior';
 
-type NativeAppleLoginError = 'canceled' | 'restricted' | 'failed';
-
-export function classifyNativeAppleLoginError(error: unknown): NativeAppleLoginError {
-  const detail = error instanceof Error ? error.message : String(error);
-  if (/\b100[01]\b/.test(detail) || /cancel/i.test(detail)) {
-    return 'canceled';
-  }
-  if (isAxiosError(error) && error.response?.data?.code === 'user_restricted') {
-    return 'restricted';
-  }
-  return 'failed';
-}
-
 export default defineComponent({
   name: 'AuthPanel',
   components: {
     CloseIcon,
     ElDialog,
-    NativeLoginChallenge,
     QrCode
   },
   data() {
@@ -105,7 +76,6 @@ export default defineComponent({
       showQR: false,
       qrLink: '',
       useBrowser: false,
-      nativeChallenge: null as NativeChallengeData | null,
       messageHandler: null as ((event: MessageEvent) => Promise<void>) | null,
       browserFinishedHandle: null as PluginListenerHandle | null,
       unmounted: false
@@ -203,19 +173,16 @@ export default defineComponent({
     // postMessage asking us to open the OAuth flow in the in-app browser.
     this.messageHandler = async (event: MessageEvent) => {
       const iframe = this.$refs.iframe as HTMLIFrameElement | undefined;
-      if (event.origin !== this.authOrigin || event.source !== iframe?.contentWindow) {
+      if (!iframe || event.origin !== this.authOrigin || event.source !== iframe.contentWindow) {
         return;
       }
       console.debug('received auth frame message', typeof event.data?.name === 'string' ? event.data.name : 'unknown');
       if (event.data.name === 'nativeOAuth' && this.isInAppLogin) {
         const provider = event.data.data?.provider;
-        // On iOS, Apple Sign In must use the native ASAuthorization sheet —
-        // SFSafariViewController lacks the system bridge that Apple's JS SDK
-        // needs, so it falls back to a webpage that asks for the iCloud
-        // password instead of using Face ID.
-        // Fresh authentication stays in AuthFrontend so its MFA challenge UI
-        // completes before any token/code is returned to the app.
-        if (provider === 'apple' && isIOS() && !this.reauthenticate) {
+        // The system sheet only supplies an Apple credential. The requesting
+        // Auth frame owns login, verification and the final session response.
+        const reply = event.ports?.[0];
+        if (provider === 'apple' && isIOS() && !this.reauthenticate && reply) {
           track('apple_login_submit', { action: 'native_ios' });
           try {
             const { response } = await SignInWithApple.authorize({
@@ -223,67 +190,29 @@ export default defineComponent({
               redirectURI: '',
               scopes: 'email name'
             });
-            if (this.unmounted) return;
-            if (!response?.identityToken) {
-              throw new Error('apple identity_token missing');
-            }
-            // On a cold start Apple can finish before the idle fingerprint task.
-            // Auth treats a missing fingerprint as an unfamiliar browser.
-            if (!this.$store.getters.fingerprint) {
-              await this.$store.dispatch('getFingerprint').catch(() => undefined);
-              if (this.unmounted) return;
-            }
-            const loginResp = await anonymousHttpClient.post(`${getBaseUrlAuth()}/api/v1/auth/login/`, {
-              platform: 'apple',
+            if (this.unmounted || this.$refs.iframe !== iframe) return;
+            if (!response?.identityToken) throw new Error('Missing Apple credential');
+            reply.postMessage({
               identity_token: response.identityToken,
-              site: this.$store.state.site?.origin,
-              inviter_id: this.inviterId,
-              user: {
-                name: {
-                  firstName: response.givenName ?? '',
-                  lastName: response.familyName ?? ''
-                }
-              }
+              user: { name: { firstName: response.givenName, lastName: response.familyName } }
             });
-            if (this.unmounted) return;
-            const data = loginResp.data;
-            if (isNativeLoginChallenge(data)) {
-              this.nativeChallenge = data;
-              return;
-            }
-            if (!isNativeLoginSession(data)) throw new Error('Invalid login response');
-            await this.finishNativeLogin(data);
-          } catch (error: unknown) {
-            // ASAuthorizationError code 1001 = the user dismissed the sheet.
-            // That's an expected outcome, so stay silent and keep the iframe
-            // login UI available for another method. Any OTHER failure
-            // (network down, token rejected by AuthBackend, missing "Sign in
-            // with Apple" capability) used to be swallowed too, leaving the
-            // button looking dead — surface those to the user instead.
-            const errorType = classifyNativeAppleLoginError(error);
-            if (errorType === 'canceled') {
-              track('apple_login_canceled', { action: 'native_ios' });
-              console.debug('native apple sign in canceled by user');
-            } else {
-              track('apple_login_failed', { action: 'native_ios', error_type: errorType });
-              console.warn('native apple sign in failed', errorType);
-              const messageKey =
-                errorType === 'restricted' ? 'common.error.userRestricted' : 'common.error.appleSignInFailed';
-              ElMessage.error(this.$t(messageKey).toString());
-            }
+          } catch (error) {
+            if (this.unmounted || this.$refs.iframe !== iframe) return;
+            const canceled = /\b100[01]\b|cancel/i.test(error instanceof Error ? error.message : String(error));
+            track(canceled ? 'apple_login_canceled' : 'apple_login_failed', { action: 'native_ios' });
+            if (!canceled) ElMessage.error(this.$t('common.error.appleSignInFailed').toString());
+            reply.postMessage(null);
+          } finally {
+            reply.close();
           }
           return;
         }
-        // AuthFrontend in iframe can't do OAuth popups/redirects (X-Frame-Options).
-        // Open the auth page with the provider pre-selected, using the
-        // per-surface redirect scheme.
+        // Browser OAuth opens the same login URL with a provider selected.
+        // This is also the fallback for older frames without a reply port.
         if (typeof provider !== 'string') return;
-        const loginUrl = new URL('/auth/login/', getBaseUrlAuth());
-        if (this.inviterId) loginUrl.searchParams.set('inviter_id', this.inviterId);
-        loginUrl.searchParams.set('native_redirect', this.nativeRedirect);
+        const loginUrl = new URL(this.iframeUrl);
         loginUrl.searchParams.set('provider', provider);
-        if (this.reauthenticate) loginUrl.searchParams.set('reauthenticate', '1');
-        const authUrl = withAppPreferences(withCurrentSite(loginUrl.toString()));
+        const authUrl = loginUrl.toString();
         if (isDesktop()) {
           // Desktop has no Capacitor in-app browser. Hand off to the Electron
           // main process, which appends + stores a `state` nonce and opens the
@@ -299,6 +228,7 @@ export default defineComponent({
       }
       if (event.data.name === 'login') {
         const data = event.data.data;
+        if (!data?.access_token || !data.refresh_token || !data.code || data.status === 'mfa_required') return;
         const token = {
           access: data.access_token,
           refresh: data.refresh_token,
@@ -379,25 +309,6 @@ export default defineComponent({
     }
   },
   methods: {
-    async finishNativeLogin(data: NativeLoginSession) {
-      const token = { access: data.access_token, refresh: data.refresh_token };
-      if (await this.$store.dispatch('setToken', token)) return;
-      await this.$store.dispatch('getUser');
-      if (!this.$store.state.site?.origin) {
-        await this.$store.dispatch('initializeSite');
-      }
-      track('apple_login_success', { action: 'native_ios' });
-      this.$store.commit('setAuth', { visible: false, reauthenticate: false });
-      await this.$router.push('/');
-    },
-    async onNativeVerificationSuccess(data: NativeLoginSession) {
-      try {
-        await this.finishNativeLogin(data);
-      } catch {
-        this.nativeChallenge = null;
-        ElMessage.error(this.$t('common.error.appleSignInFailed').toString());
-      }
-    },
     closeWebLogin() {
       cancelAddingAccount();
       this.$store.commit('setAuth', { visible: false, reauthenticate: false });
