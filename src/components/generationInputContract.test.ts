@@ -9,13 +9,9 @@ const guardedServices = [
   'hailuo',
   'kling',
   'maestro',
-  'pika',
-  'pixverse',
   'producer',
-  'qrart',
   'qwenimage',
   'seedream',
-  'sora',
   'veo',
   'wan'
 ] as const;
@@ -26,12 +22,8 @@ const quotedServices = [
   'kling',
   'maestro',
   'midjourney',
-  'pika',
-  'pixverse',
   'producer',
-  'qrart',
   'seedance',
-  'sora',
   'veo',
   'wan'
 ] as const;

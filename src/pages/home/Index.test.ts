@@ -78,9 +78,7 @@ describe('Studio workbench home', () => {
 
   it('keeps hidden services out of the four home groups and custom scene options', () => {
     expect([...HOME_CAPABILITY_DEFINITIONS.keys()].sort()).toEqual(
-      CAPABILITY_KEYS.filter(
-        (key) => !['producer', 'hailuo', 'luma', 'pika', 'pixverse', 'sora', 'qrart', 'digitalhuman'].includes(key)
-      ).sort()
+      CAPABILITY_KEYS.filter((key) => !['producer', 'hailuo', 'luma'].includes(key)).sort()
     );
     expect(HOME_CATEGORIES.map((category) => category.candidates.length)).toEqual([5, 4, 4, 3]);
   });

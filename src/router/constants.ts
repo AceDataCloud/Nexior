@@ -31,14 +31,8 @@ export const ROUTE_KIMI_CONVERSATION_NEW = 'kimi-conversation-new';
 
 export const ROUTE_MIDJOURNEY_INDEX = 'midjourney-index';
 
-export const ROUTE_QRART_INDEX = 'qrart-index';
-export const ROUTE_QRART_HISTORY = 'qrart-history';
-
 export const ROUTE_LUMA_INDEX = 'luma-index';
 export const ROUTE_LUMA_HISTORY = 'luma-history';
-
-export const ROUTE_PIKA_INDEX = 'pika-index';
-export const ROUTE_PIKA_HISTORY = 'pika-history';
 
 export const ROUTE_KLING_INDEX = 'kling-index';
 export const ROUTE_KLING_HISTORY = 'kling-history';
@@ -46,14 +40,8 @@ export const ROUTE_KLING_HISTORY = 'kling-history';
 export const ROUTE_VEO_INDEX = 'veo-index';
 export const ROUTE_VEO_HISTORY = 'veo-history';
 
-export const ROUTE_SORA_INDEX = 'sora-index';
-export const ROUTE_SORA_HISTORY = 'sora-history';
 export const ROUTE_MAESTRO_INDEX = 'maestro-index';
 export const ROUTE_POIVELLE_INDEX = 'poivelle-index';
-export const ROUTE_DIGITALHUMAN_INDEX = 'digitalhuman-index';
-
-export const ROUTE_PIXVERSE_INDEX = 'pixverse-index';
-export const ROUTE_PIXVERSE_HISTORY = 'pixverse-history';
 
 export const ROUTE_FLUX_INDEX = 'flux-index';
 export const ROUTE_FLUX_HISTORY = 'flux-history';

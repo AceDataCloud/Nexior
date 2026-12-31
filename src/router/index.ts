@@ -16,16 +16,11 @@ import midjourney from './midjourney';
 import distribution from './distribution';
 import download from './download';
 import order from './order';
-import qrart from './qrart';
 import luma from './luma';
-import pika from './pika';
 import kling from './kling';
 import veo from './veo';
-import sora from './sora';
 import maestro from './maestro';
 import poivelle from './poivelle';
-import digitalhuman from './digitalhuman';
-import pixverse from './pixverse';
 import flux from './flux';
 import hailuo from './hailuo';
 import minimax from './minimax';
@@ -165,21 +160,17 @@ export const routes = [
   deepseek,
   kimi,
   mimo,
-  qrart,
+  // Keep old bookmarks useful without loading retired APIs or Vuex modules.
   {
-    path: '/riffusion',
+    path: '/:closed(pika|pixverse|qrart|riffusion|sora|digital-human)',
     component: () => import('@/layouts/Main.vue'),
-    children: [{ path: '', component: () => import('@/pages/RetiredHistory.vue'), props: { service: 'riffusion' } }]
+    children: [{ path: '', component: () => import('@/pages/RetiredService.vue') }]
   },
   luma,
-  pika,
   kling,
   veo,
-  sora,
   maestro,
   poivelle,
-  digitalhuman,
-  pixverse,
   flux,
   hailuo,
   minimax,

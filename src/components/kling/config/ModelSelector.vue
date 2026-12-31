@@ -1,11 +1,11 @@
 <template>
   <div class="field">
-    <h2 class="title font-bold">{{ $t('pika.name.model') }}</h2>
+    <h2 class="title font-bold">{{ $t('kling.name.model') }}</h2>
     <el-select
       :key="revertKey"
       :model-value="value"
       class="value"
-      :placeholder="$t('pika.placeholder.select')"
+      :placeholder="$t('kling.placeholder.select')"
       @change="onChange"
     >
       <el-option v-for="model in options" :key="model" :label="model" :value="model" />

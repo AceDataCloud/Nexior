@@ -64,7 +64,7 @@ Custom capability names configured in site settings also appear in browser tab t
 | Modality                | Models                                                                      |
 | ----------------------- | --------------------------------------------------------------------------- |
 | 💬 **AI Chat**          | ChatGPT · Claude · Gemini · Grok · DeepSeek · Kimi                          |
-| 🖼️ **AI Image**         | Midjourney · Flux · OpenAI Image · Seedream · NanoBanana · QR Art           |
+| 🖼️ **AI Image**         | Midjourney · Flux · OpenAI Image · Seedream · NanoBanana           |
 | 🎵 **AI Music & Voice** | Suno · ACE Music · Fish (TTS)                                                |
 | 🎬 **AI Video**         | Veo · Kling · Seedance · Wan · Grok Video |
 

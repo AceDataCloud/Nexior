@@ -72,8 +72,8 @@ const toRequestBody = (filter: Record<string, unknown>): Record<string, unknown>
 };
 
 /**
- * Generic base for every per-service task operator (luma / seedance / sora /
- * veo / kling / hailuo / wan / flux / nanobanana / pika / pixverse / etc.).
+ * Generic base for every per-service task operator (luma / seedance /
+ * veo / kling / hailuo / wan / flux / nanobanana / etc.).
  *
  * Each subclass picks the concrete response/request types and provides the
  * upstream paths via the constructor:

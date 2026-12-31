@@ -7,7 +7,6 @@ import {
   CHAT_MODEL_ICON_KIMI,
   CHAT_MODEL_ICON_MIMO,
   CODING_BRIDGE_LOGO,
-  DIGITALHUMAN_LOGO,
   FISH_LOGO,
   FLUX_LOGO,
   GROKVIDEO_LOGO,
@@ -21,16 +20,12 @@ import {
   NANOBANANA_LOGO,
   OMNI_LOGO,
   OPENAIIMAGE_LOGO,
-  PIKA_LOGO,
-  PIXVERSE_LOGO,
   PRODUCER_LOGO,
   ACEMUSIC_LOGO,
-  QRART_LOGO,
   SEEDANCE_LOGO,
   SEEDREAM_LOGO,
   QWEN_IMAGE_LOGO,
   SERP_LOGO,
-  SORA_LOGO,
   SUNO_LOGO,
   VEO_LOGO,
   WAN_LOGO,
@@ -44,14 +39,10 @@ export const CAPABILITY_KEYS = [
   'claude',
   'deepseek',
   'midjourney',
-  'qrart',
   'suno',
   'luma',
-  'pika',
   'kling',
   'veo',
-  'sora',
-  'pixverse',
   'flux',
   'hailuo',
   'minimax',
@@ -64,7 +55,6 @@ export const CAPABILITY_KEYS = [
   'grokvideo',
   'maestro',
   'poivelle',
-  'digitalhuman',
   'wan',
   'producer',
   'acemusic',
@@ -77,9 +67,7 @@ export const CAPABILITY_KEYS = [
 ] as const;
 
 // Keep the full key set for existing routes and stored site settings.
-export const DISCOVERABLE_CAPABILITIES = CAPABILITY_KEYS.filter(
-  (key) => !['luma', 'producer', 'hailuo', 'pika', 'pixverse', 'sora', 'qrart', 'digitalhuman'].includes(key)
-);
+export const DISCOVERABLE_CAPABILITIES = CAPABILITY_KEYS.filter((key) => !['luma', 'producer', 'hailuo'].includes(key));
 
 export type CapabilityKey = (typeof CAPABILITY_KEYS)[number];
 
@@ -90,14 +78,10 @@ export const CAPABILITY_ICONS: Record<CapabilityKey, string> = {
   claude: CHAT_MODEL_ICON_CLAUDE,
   deepseek: CHAT_MODEL_ICON_DEEPSEEK,
   midjourney: MIDJOURNEY_LOGO,
-  qrart: QRART_LOGO,
   suno: SUNO_LOGO,
   luma: LUMA_LOGO,
-  pika: PIKA_LOGO,
   kling: KLING_LOGO,
   veo: VEO_LOGO,
-  sora: SORA_LOGO,
-  pixverse: PIXVERSE_LOGO,
   flux: FLUX_LOGO,
   hailuo: HAILUO_LOGO,
   minimax: MINIMAX_LOGO,
@@ -110,7 +94,6 @@ export const CAPABILITY_ICONS: Record<CapabilityKey, string> = {
   grokvideo: GROKVIDEO_LOGO,
   maestro: MAESTRO_LOGO,
   poivelle: POIVELLE_LOGO,
-  digitalhuman: DIGITALHUMAN_LOGO,
   wan: WAN_LOGO,
   producer: PRODUCER_LOGO,
   acemusic: ACEMUSIC_LOGO,

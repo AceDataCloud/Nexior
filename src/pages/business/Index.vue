@@ -237,7 +237,6 @@ interface IResolvedShowcase extends Omit<IShowcase, 'desktop' | 'mobile'> {
 
 const image = (zh: string, en: string): ILocalizedImage => ({ zh, en });
 const STUDIO_OVERVIEW_URL = 'https://platform.acedata.cloud/documents/studio-overview';
-const HOMEPAGE_EXCLUDED_CAPABILITIES = new Set<CapabilityKey>(['qrart', 'pika']);
 
 const SCREENSHOTS = {
   auth: image('https://cdn.acedata.cloud/ae2dceaacc.png', 'https://cdn.acedata.cloud/61f717db6c.png'),
@@ -388,9 +387,7 @@ export default defineComponent({
     capabilityCount(): number {
       return this.site?.id
         ? this.capabilityCards.length
-        : DISCOVERABLE_CAPABILITIES.filter(
-            (key) => isCapabilityAvailableOnBuild(key) && !HOMEPAGE_EXCLUDED_CAPABILITIES.has(key)
-          ).length;
+        : DISCOVERABLE_CAPABILITIES.filter((key) => isCapabilityAvailableOnBuild(key)).length;
     },
     isChineseLocale(): boolean {
       return String(this.$i18n.locale).toLowerCase() === 'zh-cn';
@@ -417,9 +414,7 @@ export default defineComponent({
       const availableKeys = this.isMainSite
         ? DISCOVERABLE_CAPABILITIES
         : DISCOVERABLE_CAPABILITIES.filter((key) => this.enabledFeatures[key]?.enabled);
-      const keys = availableKeys.filter(
-        (key) => isCapabilityAvailableOnBuild(key) && !HOMEPAGE_EXCLUDED_CAPABILITIES.has(key)
-      );
+      const keys = availableKeys.filter((key) => isCapabilityAvailableOnBuild(key));
       return keys.map((key) => ({
         key,
         label: this.$t(`site.field.features${key.charAt(0).toUpperCase()}${key.slice(1)}`),

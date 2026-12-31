@@ -1,13 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { buildFluxRequest } from './flux';
-import { buildQrartRequest } from './qrart';
 import { buildLumaRequest } from './luma';
-import { buildPikaRequest } from './pika';
-import { buildPixverseRequest } from './pixverse';
 import { buildHailuoRequest } from './hailuo';
 import { buildVeoRequest } from './veo';
 import { buildSeedanceRequest } from './seedance';
-import { buildSoraRequest } from './sora';
 import { buildWanRequest } from './wan';
 import { buildOmniRequest } from './omni';
 import { buildGrokVideoRequest } from './grokvideo';
@@ -38,34 +34,9 @@ describe('scenario-owned x402 requests', () => {
     });
   });
 
-  it('preserves QR Art basic and advanced pricing parameters', () => {
-    expect(
-      buildQrartRequest({
-        type: 'link',
-        content: 'https://example.com',
-        prompt: 'tacos',
-        aspect_ratio: '1:1',
-        advanced: true,
-        steps: 20,
-        padding_noise: 0.2
-      })
-    ).toMatchObject({
-      type: 'link',
-      content: 'https://example.com',
-      prompt: 'tacos',
-      aspect_ratio: '1:1',
-      steps: 20,
-      padding_noise: 0.2,
-      async: true
-    });
-  });
-
   it.each([
     ['luma', buildLumaRequest, { prompt: 'video', enhancement: true, loop: true }],
-    ['pika', buildPikaRequest, { model: 'pika-2.2', prompt: 'video', ingredients: true }],
-    ['pixverse', buildPixverseRequest, { model: 'v4.5', duration: 8, quality: '1080p' }],
     ['hailuo', buildHailuoRequest, { model: 'MiniMax-Hailuo-02', prompt: 'video' }],
-    ['sora', buildSoraRequest, { model: 'sora-2', duration: 12, size: '1280x720' }],
     ['wan', buildWanRequest, { model: 'wan2.6-i2v', duration: 10, resolution: '1080p' }]
   ])('preserves %s pricing inputs and enables async mode', (_scenario, builder, config) => {
     expect(builder(config as never)).toMatchObject({ ...config, async: true });
@@ -159,10 +130,7 @@ describe('scenario-owned x402 requests', () => {
 
 it.each([
   ['flux', buildFluxRequest],
-  ['pika', buildPikaRequest],
-  ['pixverse', buildPixverseRequest],
   ['hailuo', buildHailuoRequest],
-  ['sora', buildSoraRequest],
   ['wan', buildWanRequest]
 ] as const)('trims scenario prompts without mutating config: %s', (_service, builder) => {
   const config = { prompt: '  video prompt  ' };

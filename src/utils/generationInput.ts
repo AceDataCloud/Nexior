@@ -9,14 +9,10 @@ export type GenerationInputService =
   | 'midjourney-imagine'
   | 'midjourney-videos'
   | 'nanobanana'
-  | 'pika'
-  | 'pixverse'
   | 'producer'
-  | 'qrart'
   | 'qwenimage'
   | 'seedance'
   | 'seedream'
-  | 'sora'
   | 'veo'
   | 'wan';
 
@@ -43,7 +39,6 @@ export function getGenerationInputError(
     case 'flux':
     case 'maestro':
     case 'nanobanana':
-    case 'qrart':
     case 'qwenimage':
     case 'seedream':
       return hasPrompt ? undefined : 'promptRequired';
@@ -55,19 +50,10 @@ export function getGenerationInputError(
     case 'veo':
       if ((request.action || 'text2video') === 'text2video') return hasPrompt ? undefined : 'promptRequired';
       return hasMediaList(request.image_urls) ? undefined : 'generationInputRequired';
-    case 'sora':
-      if ((request.action || 'text2video') === 'image2video') {
-        return hasMediaList(request.image_urls) ? undefined : 'generationInputRequired';
-      }
-      return hasPrompt ? undefined : 'promptRequired';
     case 'hailuo':
       return hasPrompt || hasMeaningfulText(request.first_image_url) || hasMeaningfulText(request.video_url)
         ? undefined
         : 'generationInputRequired';
-    case 'pixverse':
-      return hasPrompt || hasMeaningfulText(request.image_url) ? undefined : 'generationInputRequired';
-    case 'pika':
-      return hasPrompt || hasMediaList(request.image_url) ? undefined : 'generationInputRequired';
     case 'wan':
       return hasPrompt || hasMeaningfulText(request.image_url) || hasMediaList(request.media)
         ? undefined

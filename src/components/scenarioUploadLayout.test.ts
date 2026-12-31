@@ -23,17 +23,4 @@ describe('scenario upload layout', () => {
     expect(source).toContain('class="value shrink-0"');
     expect(source.slice(0, uploadStart)).toContain('<info-icon');
   });
-
-  it('keeps Pika previews below its full-width upload header', () => {
-    const source = readSource('./pika/config/ImageUrlInput.vue');
-
-    expect(source).toContain(':show-file-list="false"');
-    expect(source).toContain(':on-change="onChange"');
-    expect(source).toContain('class="value shrink-0"');
-    expect(source).toContain('<div v-if="fileList.length" class="file-list mt-2 flex flex-wrap gap-[10px]">');
-    expect(source).toContain('<image-preview');
-    expect(source).toContain('URL.revokeObjectURL(file.url)');
-    expect(source).not.toContain('grid-template-columns');
-    expect(source).not.toContain('list-type="picture"');
-  });
 });

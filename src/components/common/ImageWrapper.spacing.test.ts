@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 const readSource = (relativePath: string): string =>
   readFileSync(fileURLToPath(new URL(relativePath, import.meta.url)), 'utf8');
 
-const TASKS_WITH_SPACED_OPERATIONS = ['flux', 'nanobanana', 'openaiimage', 'qrart', 'seedream'] as const;
+const TASKS_WITH_SPACED_OPERATIONS = ['flux', 'nanobanana', 'openaiimage', 'seedream'] as const;
 
 describe('ImageWrapper spacing ownership', () => {
   it('does not own external layout spacing', () => {

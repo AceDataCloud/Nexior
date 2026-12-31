@@ -330,22 +330,14 @@ it('protects different holders independently and keeps an existing legacy select
   expect(post).not.toHaveBeenCalled();
 });
 
-it.each([true, false])(
-  'history does not create credentials even on first use when protection is %s',
-  async (protect) => {
-    enabled = protect;
-    const ctx = context();
-    await setApplication(ctx, { ...app, credentials: [] }, false, false);
-    expect(ctx.dispatch).not.toHaveBeenCalled();
-    expect(post).not.toHaveBeenCalled();
-    expect(ctx.state.credential).toBeUndefined();
-  }
-);
-
-it('drops only retired Digital Human state while preserving login and other service drafts', () => {
+it('drops retired modules while preserving login and other service drafts', () => {
   const saved = {
     token: { access: 'account' },
     chat: { draft: 'keep' },
+    pika: { draft: 'old' },
+    pixverse: {},
+    qrart: {},
+    sora: {},
     digitalhuman: { credential: { token: 'old' }, config: { voice_id: 'unused' } }
   };
   expect(JSON.parse(cleanCredentialStorage(JSON.stringify(saved))!)).toEqual({ token: saved.token, chat: saved.chat });
