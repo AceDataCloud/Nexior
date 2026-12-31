@@ -116,6 +116,7 @@
 </template>
 
 <script lang="ts">
+import { retiredApplication } from '@/utils/serviceRetirement';
 import { RouterLink } from 'vue-router';
 import { MetaTag, BackNavigation } from '@acedatacloud/core/components';
 import { defineComponent } from 'vue';
@@ -331,7 +332,7 @@ export default defineComponent({
       applicationOperator
         .get(this.id)
         .then(({ data: data }: { data: IApplicationDetailResponse }) => {
-          if (data.role === 'grantee') {
+          if (data.role === 'grantee' || retiredApplication(data)) {
             this.$router.replace({ name: ROUTE_CONSOLE_APPLICATION_LIST });
             return;
           }
@@ -359,7 +360,7 @@ export default defineComponent({
       });
     },
     onCreateOrder() {
-      if (!this.application?.id || !this.pricingAvailable || !this.package) {
+      if (retiredApplication(this.application) || !this.application?.id || !this.pricingAvailable || !this.package) {
         return;
       }
       this.creating = true;

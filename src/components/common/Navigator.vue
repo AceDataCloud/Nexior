@@ -115,22 +115,16 @@ import {
   ROUTE_CLAUDE_CONVERSATION,
   ROUTE_KLING_INDEX,
   ROUTE_KLING_HISTORY,
-  ROUTE_PIXVERSE_INDEX,
-  ROUTE_PIXVERSE_HISTORY,
   ROUTE_VEO_INDEX,
   ROUTE_VEO_HISTORY,
-  ROUTE_SORA_INDEX,
   ROUTE_MAESTRO_INDEX,
   ROUTE_POIVELLE_INDEX,
   ROUTE_DIGITALHUMAN_INDEX,
-  ROUTE_SORA_HISTORY,
   ROUTE_NANOBANANA_INDEX,
   ROUTE_OPENAIIMAGE_INDEX,
-  ROUTE_QRART_INDEX,
   ROUTE_SEEDREAM_INDEX,
   ROUTE_SEEDANCE_INDEX,
   ROUTE_GROKVIDEO_INDEX,
-  ROUTE_PIKA_INDEX,
   ROUTE_MINIMAX_INDEX,
   ROUTE_OMNI_INDEX,
   ROUTE_WAN_INDEX,
@@ -165,11 +159,9 @@ import {
   SUNO_LOGO,
   KLING_LOGO,
   VEO_LOGO,
-  SORA_LOGO,
   MAESTRO_LOGO,
   POIVELLE_LOGO,
   DIGITALHUMAN_LOGO,
-  PIXVERSE_LOGO,
   WAN_LOGO,
   ACEMUSIC_LOGO,
   FISH_LOGO,
@@ -207,14 +199,12 @@ const NAV_CAPABILITY_BY_ROUTE: Partial<Record<string, CapabilityKey>> = {
   [ROUTE_FLUX_INDEX]: 'flux',
   [ROUTE_NANOBANANA_INDEX]: 'nanobanana',
   [ROUTE_OPENAIIMAGE_INDEX]: 'openaiimage',
-  [ROUTE_QRART_INDEX]: 'qrart',
   [ROUTE_SEEDREAM_INDEX]: 'seedream',
   [ROUTE_SUNO_INDEX]: 'suno',
   [ROUTE_ACEMUSIC_INDEX]: 'acemusic',
   [ROUTE_FISH_TTS_INDEX]: 'fish',
   [ROUTE_SEEDANCE_INDEX]: 'seedance',
   [ROUTE_GROKVIDEO_INDEX]: 'grokvideo',
-  [ROUTE_PIKA_INDEX]: 'pika',
   [ROUTE_MINIMAX_INDEX]: 'minimax',
   [ROUTE_OMNI_INDEX]: 'omni',
   [ROUTE_KLING_INDEX]: 'kling',
@@ -222,8 +212,6 @@ const NAV_CAPABILITY_BY_ROUTE: Partial<Record<string, CapabilityKey>> = {
   [ROUTE_MAESTRO_INDEX]: 'maestro',
   [ROUTE_POIVELLE_INDEX]: 'poivelle',
   [ROUTE_DIGITALHUMAN_INDEX]: 'digitalhuman',
-  [ROUTE_SORA_INDEX]: 'sora',
-  [ROUTE_PIXVERSE_INDEX]: 'pixverse',
   [ROUTE_WAN_INDEX]: 'wan',
   [ROUTE_SERP_INDEX]: 'serp',
   [ROUTE_WEBEXTRATOR_INDEX]: 'webextrator',
@@ -378,15 +366,6 @@ export default defineComponent({
           category: 'image'
         });
       }
-      if (this.$store?.state?.site?.features?.qrart?.enabled) {
-        result.push({
-          route: { name: ROUTE_QRART_INDEX },
-          displayName: this.$t('common.nav.qrart'),
-          logo: CAPABILITY_ICONS.qrart,
-          routes: [ROUTE_QRART_INDEX],
-          category: 'image'
-        });
-      }
       // Music category
       if (this.$store?.state?.site?.features?.suno?.enabled) {
         result.push({
@@ -422,15 +401,6 @@ export default defineComponent({
           displayName: this.$t('common.nav.seedance'),
           logo: SEEDANCE_LOGO,
           routes: [ROUTE_SEEDANCE_INDEX],
-          category: 'video'
-        });
-      }
-      if (this.$store?.state?.site?.features?.pika?.enabled) {
-        result.push({
-          route: { name: ROUTE_PIKA_INDEX },
-          displayName: this.$t('common.nav.pika'),
-          logo: CAPABILITY_ICONS.pika,
-          routes: [ROUTE_PIKA_INDEX],
           category: 'video'
         });
       }
@@ -505,24 +475,6 @@ export default defineComponent({
           displayName: this.$t('common.nav.digitalhuman'),
           logo: DIGITALHUMAN_LOGO,
           routes: [ROUTE_DIGITALHUMAN_INDEX],
-          category: 'video'
-        });
-      }
-      if (this.$store?.state?.site?.features?.sora?.enabled) {
-        result.push({
-          route: { name: ROUTE_SORA_INDEX },
-          displayName: this.$t('common.nav.sora'),
-          logo: SORA_LOGO,
-          routes: [ROUTE_SORA_INDEX, ROUTE_SORA_HISTORY],
-          category: 'video'
-        });
-      }
-      if (this.$store?.state?.site?.features?.pixverse?.enabled) {
-        result.push({
-          route: { name: ROUTE_PIXVERSE_INDEX },
-          displayName: this.$t('common.nav.pixverse'),
-          logo: PIXVERSE_LOGO,
-          routes: [ROUTE_PIXVERSE_INDEX, ROUTE_PIXVERSE_HISTORY],
           category: 'video'
         });
       }

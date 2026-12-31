@@ -66,7 +66,7 @@ Custom capability names configured in site settings also appear in browser tab t
 | 💬 **AI Chat**          | ChatGPT · Claude · Gemini · Grok · DeepSeek · Kimi                          |
 | 🖼️ **AI Image**         | Midjourney · Flux · OpenAI Image · Seedream · NanoBanana · QR Art           |
 | 🎵 **AI Music & Voice** | Suno · ACE Music · Fish (TTS)                                                |
-| 🎬 **AI Video**         | Veo · Kling · Pixverse · Seedance · Pika · Wan · Grok Video |
+| 🎬 **AI Video**         | Veo · Kling · Seedance · Wan · Grok Video |
 
 Suno includes Simple and Custom song creation, audio upload/recording, covers and extensions,
 section replacement, vocals/accompaniment, mashups, Inspiration from 1–4 audio references,

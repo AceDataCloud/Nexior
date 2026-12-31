@@ -110,6 +110,7 @@
 </template>
 
 <script lang="ts">
+import { retiredApplication } from '@/utils/serviceRetirement';
 import { RouterLink } from 'vue-router';
 import { MetaTag, BackNavigation } from '@acedatacloud/core/components';
 import { CloseIcon, ConfirmIcon } from '@acedatacloud/core/icons/components';
@@ -271,7 +272,7 @@ export default defineComponent({
       this.loadFailed = false;
       try {
         await this.onFetchApplication();
-        if (this.application?.role === 'grantee') {
+        if (this.application?.role === 'grantee' || retiredApplication(this.application)) {
           this.$router.replace({ name: ROUTE_CONSOLE_APPLICATION_LIST });
           return;
         }
@@ -289,6 +290,7 @@ export default defineComponent({
     getPriceString,
     async onBuyExtra() {
       if (this.creatingUsageApplication) return;
+      if (retiredApplication(this.application)) return;
       this.creatingUsageApplication = true;
       try {
         if (!this.usageApplication?.id && this.service?.id) {
@@ -343,6 +345,7 @@ export default defineComponent({
       return result;
     },
     async onCreateApplications() {
+      if (retiredApplication(this.application)) return;
       const missingServiceIds = [];
       if (!this.application2) {
         missingServiceIds.push(this.application?.service?.id!);
@@ -404,7 +407,7 @@ export default defineComponent({
       if (!this.pricingAvailable || !subscription.available || packages.length === 0) return;
       this.subscription = subscription;
       this.creating = true;
-      if (!this.application2 || !this.application2.id) {
+      if (retiredApplication(this.application2) || !this.application2 || !this.application2.id) {
         ElMessage.error(this.$t('console.message.applicationNotFound'));
         this.creating = false;
         return;

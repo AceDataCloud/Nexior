@@ -1,3 +1,4 @@
+import { retiredApplication } from './serviceRetirement';
 import { IApplication, IApplicationScope, IApplicationType, IPackageType, ISite } from '@/models';
 import { ROUTE_CONSOLE_APPLICATION_EXTRA, ROUTE_CONSOLE_APPLICATION_SUBSCRIBE } from '@/router/constants';
 import { isRechargeDisabled } from './site';
@@ -14,7 +15,7 @@ export interface ApplicationPurchaseOptions {
 export function getApplicationPurchaseRoute(
   application: IApplication | undefined
 ): ApplicationPurchaseRoute | undefined {
-  if (!application?.id) return undefined;
+  if (!application?.id || retiredApplication(application)) return undefined;
 
   if (application.type === IApplicationType.USAGE) {
     return { name: ROUTE_CONSOLE_APPLICATION_EXTRA, params: { id: application.id } };

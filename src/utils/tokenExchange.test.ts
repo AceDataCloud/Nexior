@@ -329,3 +329,15 @@ it('protects different holders independently and keeps an existing legacy select
   expect(await select(context(), { ...app, credentials: [shared, own] })).toBe('unprotected');
   expect(post).not.toHaveBeenCalled();
 });
+
+it.each([true, false])(
+  'history does not create credentials even on first use when protection is %s',
+  async (protect) => {
+    enabled = protect;
+    const ctx = context();
+    await setApplication(ctx, { ...app, credentials: [] }, false, false);
+    expect(ctx.dispatch).not.toHaveBeenCalled();
+    expect(post).not.toHaveBeenCalled();
+    expect(ctx.state.credential).toBeUndefined();
+  }
+);

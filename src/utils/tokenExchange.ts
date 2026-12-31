@@ -87,8 +87,9 @@ function exchange(login: Login, id: string) {
 // credential can share a still-valid exchange, including an in-flight one.
 export async function setApplication(
   { state, rootState, commit, dispatch }: Context,
-  app: IApplication,
-  existingOnly = false
+  app: IApplication | undefined,
+  existingOnly = false,
+  allowCreate = true
 ) {
   selections.delete(state);
   commit('setApplication', app);
@@ -107,7 +108,7 @@ export async function setApplication(
       app.credentials?.find((c) => c?.host === origin && !c.token_once && (!c.user_id || c.user_id === user)) ??
       (app.role === 'grantee' ? held.find((c) => !c.token_once) : undefined);
     if (legacy || app.role === 'grantee') return commit('setCredential', legacy);
-    if (!runtime?.current()) return dispatch('createCredential');
+    if (!runtime?.current() && allowCreate) return dispatch('createCredential');
   }
   const login = runtime?.current();
   if (!runtime || !login || login.user !== user || !app.id || (existingOnly && (once || row?.token_once))) {
@@ -124,7 +125,8 @@ export async function setApplication(
     const key = JSON.stringify([user, login.origin, app.id]);
     if (row) firstUse.delete(key);
     else {
-      if (personal.length || app.role !== 'owner' || app.user_id !== user) throw new Error('No eligible credential');
+      if (!allowCreate || personal.length || app.role !== 'owner' || app.user_id !== user)
+        throw new Error('No eligible credential');
       let pending = firstUse.get(key);
       if (!pending) {
         // Another service can still hold the list from before creation. Keep
