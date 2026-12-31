@@ -45,7 +45,8 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { ElButton, ElForm, ElFormItem, ElInput } from 'element-plus';
-import axios from 'axios';
+import { isAxiosError } from 'axios';
+import { anonymousHttpClient } from '@/operators/common';
 import { getBaseUrlAuth } from '@/utils';
 import {
   isNativeLoginChallenge,
@@ -54,7 +55,7 @@ import {
   type NativeLoginSession
 } from '@/utils/nativeLoginChallenge';
 
-const props = defineProps<{ initialChallenge: NativeLoginChallenge; fingerprint?: string; locale?: string }>();
+const props = defineProps<{ initialChallenge: NativeLoginChallenge }>();
 const emit = defineEmits<{ success: [value: NativeLoginSession]; cancel: [] }>();
 const challenge = ref(props.initialChallenge);
 const code = ref('');
@@ -62,7 +63,6 @@ const recovery = ref(false);
 const busy = ref(false);
 const countdown = ref(0);
 let timer: ReturnType<typeof setInterval> | undefined;
-const config = { timeout: 20000, headers: { 'X-Fingerprint': props.fingerprint, 'Accept-Language': props.locale } };
 const error = ref('');
 let active = true;
 onBeforeUnmount(() => {
@@ -79,10 +79,10 @@ onMounted(() => {
 const url = (path: string) => `${getBaseUrlAuth()}/api/v1/auth/mfa/${path}/`;
 
 function errorKey(errorValue: unknown, sending = false): string {
-  if (axios.isAxiosError(errorValue) && errorValue.response?.data?.code === 'user_restricted') {
+  if (isAxiosError(errorValue) && errorValue.response?.data?.code === 'user_restricted') {
     return 'common.error.userRestricted';
   }
-  const status = axios.isAxiosError(errorValue) ? errorValue.response?.status : undefined;
+  const status = isAxiosError(errorValue) ? errorValue.response?.status : undefined;
   if (status === 429) return 'common.nativeMfa.rateLimited';
   if (status === 403 || status === 503 || status === undefined) return 'common.nativeMfa.unavailable';
   return sending ? 'common.nativeMfa.expired' : 'common.nativeMfa.invalid';
@@ -93,7 +93,7 @@ async function sendCode() {
   busy.value = true;
   error.value = '';
   try {
-    await axios.post(url('email/send'), { challenge_token: challenge.value.challenge_token }, config);
+    await anonymousHttpClient.post(url('email/send'), { challenge_token: challenge.value.challenge_token });
     if (!active) return;
     countdown.value = 60;
     timer = setInterval(() => {
@@ -114,11 +114,10 @@ async function verify() {
   try {
     const path = emailMode.value ? 'email/verify' : 'verify';
     const field = emailMode.value ? 'email_code' : recovery.value ? 'recovery_code' : 'otp';
-    const { data } = await axios.post(
-      url(path),
-      { challenge_token: challenge.value.challenge_token, [field]: code.value.trim() },
-      config
-    );
+    const { data } = await anonymousHttpClient.post(url(path), {
+      challenge_token: challenge.value.challenge_token,
+      [field]: code.value.trim()
+    });
     if (!active) return;
     code.value = '';
     if (isNativeLoginChallenge(data)) {

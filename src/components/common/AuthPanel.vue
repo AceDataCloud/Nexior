@@ -20,8 +20,6 @@
       <native-login-challenge
         v-else-if="nativeChallenge"
         :initial-challenge="nativeChallenge"
-        :fingerprint="$store.getters.fingerprint"
-        :locale="String($i18n.locale)"
         @success="onNativeVerificationSuccess"
         @cancel="nativeChallenge = null"
       />
@@ -61,7 +59,8 @@ import {
 import NativeLoginChallenge from './NativeLoginChallenge.vue';
 import { CloseIcon } from '@acedatacloud/core/icons/components';
 import { defineComponent } from 'vue';
-import axios from 'axios';
+import { isAxiosError } from 'axios';
+import { anonymousHttpClient } from '@/operators/common';
 import { ElDialog } from 'element-plus';
 import { ElMessage } from 'element-plus';
 import { getBaseUrlAuth, getBaseUrlStudio, withCurrentSite } from '@/utils';
@@ -87,7 +86,7 @@ export function classifyNativeAppleLoginError(error: unknown): NativeAppleLoginE
   if (/\b100[01]\b/.test(detail) || /cancel/i.test(detail)) {
     return 'canceled';
   }
-  if (axios.isAxiosError(error) && error.response?.data?.code === 'user_restricted') {
+  if (isAxiosError(error) && error.response?.data?.code === 'user_restricted') {
     return 'restricted';
   }
   return 'failed';
@@ -228,30 +227,24 @@ export default defineComponent({
             if (!response?.identityToken) {
               throw new Error('apple identity_token missing');
             }
-            // POST the identity_token directly to AuthBackend. Same endpoint
-            // as the web Apple JS flow — apple_get_user_data verifies the JWT
-            // against Apple's JWKS, no client_secret needed. Raw axios here
-            // bypasses the platform httpClient, so set an explicit timeout —
-            // otherwise a stalled connection hangs the sheet with no error.
-            const loginResp = await axios.post(
-              `${getBaseUrlAuth()}/api/v1/auth/login/`,
-              {
-                platform: 'apple',
-                identity_token: response.identityToken,
-                site: this.$store.state?.site?.origin,
-                inviter_id: this.inviterId,
-                user: {
-                  name: {
-                    firstName: response.givenName ?? '',
-                    lastName: response.familyName ?? ''
-                  }
+            // On a cold start Apple can finish before the idle fingerprint task.
+            // Auth treats a missing fingerprint as an unfamiliar browser.
+            if (!this.$store.getters.fingerprint) {
+              await this.$store.dispatch('getFingerprint').catch(() => undefined);
+              if (this.unmounted) return;
+            }
+            const loginResp = await anonymousHttpClient.post(`${getBaseUrlAuth()}/api/v1/auth/login/`, {
+              platform: 'apple',
+              identity_token: response.identityToken,
+              site: this.$store.state.site?.origin,
+              inviter_id: this.inviterId,
+              user: {
+                name: {
+                  firstName: response.givenName ?? '',
+                  lastName: response.familyName ?? ''
                 }
-              },
-              {
-                timeout: 20000,
-                headers: { 'X-Fingerprint': this.$store.getters?.fingerprint, 'Accept-Language': this.$i18n?.locale }
               }
-            );
+            });
             if (this.unmounted) return;
             const data = loginResp.data;
             if (isNativeLoginChallenge(data)) {

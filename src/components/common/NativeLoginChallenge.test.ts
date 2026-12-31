@@ -5,6 +5,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import NativeLoginChallenge from './NativeLoginChallenge.vue';
 import type { NativeLoginChallenge as ChallengeData } from '@/utils/nativeLoginChallenge';
 
+const post = vi.hoisted(() => vi.fn());
+vi.mock('@/operators/common', () => ({ anonymousHttpClient: { post } }));
 vi.mock('@/utils', () => ({ getBaseUrlAuth: () => 'https://auth.example.com' }));
 
 const emailChallenge = {
@@ -23,26 +25,22 @@ const session = {
 };
 const mountForm = (initialChallenge: ChallengeData = emailChallenge) =>
   mount(NativeLoginChallenge, {
-    props: { initialChallenge, fingerprint: 'device-fixture', locale: 'zh-CN' },
+    props: { initialChallenge },
     global: { mocks: { $t: (key: string) => key } }
   });
 
 describe('native login verification', () => {
-  afterEach(() => vi.restoreAllMocks());
+  afterEach(() => post.mockReset());
 
   it('requests and verifies the email code before emitting a session', async () => {
-    const post = vi
-      .spyOn(axios, 'post')
-      .mockResolvedValueOnce({ data: { sent: true } })
-      .mockResolvedValueOnce({
-        data: session
-      });
+    post.mockResolvedValueOnce({ data: { sent: true } }).mockResolvedValueOnce({
+      data: session
+    });
     const wrapper = mountForm();
     await flushPromises();
     expect(wrapper.get('button[type=button]').attributes('disabled')).toBeDefined();
     expect(post.mock.calls[0][0]).toBe('https://auth.example.com/api/v1/auth/mfa/email/send/');
     expect(post.mock.calls[0][1]).toEqual({ challenge_token: 'email-challenge' });
-    expect(post.mock.calls[0][2]?.headers?.['X-Fingerprint']).toBe('device-fixture');
     expect(wrapper.emitted('success')).toBeUndefined();
     await wrapper.find('#native-login-code').setValue('123456');
     await wrapper.find('form').trigger('submit');
@@ -53,8 +51,7 @@ describe('native login verification', () => {
   });
 
   it('keeps an authenticator response that requires email verification incomplete', async () => {
-    const post = vi
-      .spyOn(axios, 'post')
+    post
       .mockResolvedValueOnce({ data: emailChallenge })
       .mockResolvedValueOnce({ data: { sent: true } })
       .mockResolvedValueOnce({ data: session });
@@ -71,7 +68,6 @@ describe('native login verification', () => {
     expect(post.mock.calls[0][0]).toBe('https://auth.example.com/api/v1/auth/mfa/verify/');
     expect(post.mock.calls[0][1]).toEqual({ challenge_token: 'totp-challenge', otp: '123456' });
     expect(wrapper.emitted('success')).toBeUndefined();
-    await flushPromises();
     expect(wrapper.get('button[type=button]').attributes('disabled')).toBeDefined();
     await wrapper.find('#native-login-code').setValue('654321');
     await wrapper.find('form').trigger('submit');
@@ -81,7 +77,7 @@ describe('native login verification', () => {
   });
 
   it('does not emit a session for an invalid verification response', async () => {
-    vi.spyOn(axios, 'post').mockResolvedValue({ data: { status: 'authenticated' } });
+    post.mockResolvedValue({ data: { status: 'authenticated' } });
     const wrapper = mountForm();
     await flushPromises();
     await wrapper.find('#native-login-code').setValue('123456');
@@ -92,7 +88,7 @@ describe('native login verification', () => {
   });
 
   it('shows verification as unavailable when the backend denies it with 403', async () => {
-    vi.spyOn(axios, 'post').mockRejectedValue(
+    post.mockRejectedValue(
       new axios.AxiosError('denied', 'ERR_BAD_REQUEST', undefined, undefined, {
         data: { code: 'login_verification_unavailable' },
         status: 403,
@@ -111,7 +107,7 @@ describe('native login verification', () => {
   });
 
   it('sends a recovery code to the authenticator endpoint', async () => {
-    const post = vi.spyOn(axios, 'post').mockResolvedValue({ data: session });
+    post.mockResolvedValue({ data: session });
     const wrapper = mountForm({
       status: 'mfa_required',
       challenge_token: 'totp-challenge',
@@ -128,7 +124,7 @@ describe('native login verification', () => {
 
   it('does not complete login after the form is closed during verification', async () => {
     let resolveRequest!: (value: { data: typeof session }) => void;
-    vi.spyOn(axios, 'post')
+    post
       .mockResolvedValueOnce({ data: { sent: true } })
       .mockReturnValue(new Promise((resolve) => (resolveRequest = resolve)));
     const wrapper = mountForm();

@@ -14,8 +14,8 @@ vi.mock('@/store', () => ({
       return {
         token: { access: state.token },
         authenticated: !!state.token,
-        user: {},
-        fingerprint: undefined
+        user: { id: 'existing-account' },
+        fingerprint: 'fixture-browser'
       };
     },
     get state() {
@@ -137,11 +137,17 @@ describe('Platform HTTP auth modes', () => {
     expect(send.mock.calls[0][0].headers.get('Authorization')).toBe('Bearer account-token');
   });
 
-  it('never adds the account token to anonymous requests', async () => {
+  it('sends browser and language to Auth without the existing account credentials', async () => {
     state.token = 'account-token';
-    const { promise, send } = run(anonymousHttpClient);
-    await promise;
-    expect(send.mock.calls[0][0].headers.get('Authorization')).toBeUndefined();
+    const url = 'https://auth.example.com/api/v1/auth/login/';
+    const send = vi.fn();
+    await anonymousHttpClient.post(url, {}, { adapter: adapter(send) });
+    const config = send.mock.calls[0][0];
+    expect(anonymousHttpClient.getUri(config)).toBe(url);
+    expect(config.headers.get('X-Fingerprint')).toBe('fixture-browser');
+    expect(config.headers.get('Accept-Language')).toBeTruthy();
+    expect(config.headers.has('Authorization')).toBe(false);
+    expect(config.headers.has('X-User-Id')).toBe(false);
   });
 
   it('logs out an authenticated required request on 401', async () => {

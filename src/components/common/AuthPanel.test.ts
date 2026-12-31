@@ -13,6 +13,8 @@ const reauth = vi.hoisted(() => ({
   appleAuthorize: vi.fn()
 }));
 
+const post = vi.hoisted(() => vi.fn());
+vi.mock('@/operators/common', () => ({ anonymousHttpClient: { post } }));
 vi.mock('@/utils', () => ({
   getBaseUrlAuth: () => 'https://auth.example.com',
   getBaseUrlStudio: () => 'https://studio.example.com',
@@ -61,6 +63,7 @@ describe('classifyNativeAppleLoginError', () => {
 
 describe('AuthPanel fresh authentication', () => {
   afterEach(() => {
+    post.mockReset();
     vi.restoreAllMocks();
     reauth.native = reauth.desktop = reauth.ios = false;
     reauth.openBrowser.mockClear();
@@ -133,7 +136,7 @@ describe('AuthPanel fresh authentication', () => {
     }
   );
 
-  it('keeps native Apple login pending when the backend requires verification', async () => {
+  it.each(['fixture-browser', undefined])('keeps Apple login pending with fingerprint %s', async (fingerprint) => {
     reauth.ios = true;
     reauth.appleAuthorize.mockResolvedValue({ response: { identityToken: 'native-identity-token' } });
     const challenge = {
@@ -143,9 +146,9 @@ describe('AuthPanel fresh authentication', () => {
       destination: 'o***@example.com',
       expires_in: 300
     };
-    vi.spyOn(axios, 'post').mockResolvedValue({ data: challenge });
+    post.mockResolvedValue({ data: challenge });
     const frame = {} as Window;
-    const dispatch = vi.fn();
+    const dispatch = vi.fn().mockResolvedValue('fixture-browser');
     const context = {
       ...AuthPanel.methods,
       isNative: false,
@@ -158,7 +161,7 @@ describe('AuthPanel fresh authentication', () => {
       unmounted: false,
       nativeChallenge: null as unknown,
       $refs: { iframe: { contentWindow: frame } },
-      $store: { dispatch, getters: { fingerprint: 'fixture-browser' }, state: { site: { origin: 'portal.example' } } },
+      $store: { dispatch, getters: { fingerprint }, state: { site: { origin: 'portal.example' } } },
       messageHandler: null as ((event: MessageEvent) => Promise<void>) | null,
       browserFinishedHandle: null
     };
@@ -168,13 +171,12 @@ describe('AuthPanel fresh authentication', () => {
       source: frame,
       data: { name: 'nativeOAuth', data: { provider: 'apple' } }
     } as MessageEvent);
-    expect(axios.post).toHaveBeenCalledWith(
-      expect.stringContaining('/auth/login/'),
-      expect.objectContaining({ site: 'portal.example' }),
-      expect.objectContaining({ headers: expect.objectContaining({ 'X-Fingerprint': 'fixture-browser' }) })
+    expect(post).toHaveBeenCalledWith(
+      'https://auth.example.com/api/v1/auth/login/',
+      expect.objectContaining({ site: 'portal.example', platform: 'apple' })
     );
     expect(context.nativeChallenge).toEqual(challenge);
-    expect(dispatch).not.toHaveBeenCalled();
+    expect(dispatch.mock.calls).toEqual(fingerprint ? [] : [['getFingerprint']]);
     await (AuthPanel.beforeUnmount as () => Promise<void>).call(context);
   });
 
@@ -205,6 +207,7 @@ describe('AuthPanel fresh authentication', () => {
 
 describe('AuthPanel message listener lifecycle', () => {
   afterEach(() => {
+    post.mockReset();
     vi.restoreAllMocks();
     addBrowserListenerMock.mockReset();
   });
