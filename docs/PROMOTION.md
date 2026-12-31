@@ -2,7 +2,7 @@
 
 > **无需从零开发，低门槛部署，并通过 AI 服务拓展收益。**
 
-Nexior 是一个开源的一站式 AI 消费平台，集成了当下最前沿的 AI 能力——聊天、绘画、音乐、视频、证件照、艺术二维码等 20+ 项服务。无需任何开发经验，无需采购 AI 账号，无需配置支付系统，只需几分钟即可部署属于你自己的 AI 应用，并通过内置的分销系统开始赚钱。
+Nexior 是一个开源的一站式 AI 消费平台，集成了当下最前沿的 AI 能力——聊天、绘画、音乐、视频等多种服务。无需任何开发经验，无需采购 AI 账号，无需配置支付系统，只需几分钟即可部署属于你自己的 AI 应用，并通过内置的分销系统开始赚钱。
 
 🔗 **在线体验**：[https://studio.acedata.cloud](https://studio.acedata.cloud)
 📦 **GitHub 开源**：[https://github.com/AceDataCloud/Nexior](https://github.com/AceDataCloud/Nexior)
@@ -28,7 +28,7 @@ Nexior 是一个开源的一站式 AI 消费平台，集成了当下最前沿的
 
 **AI 平台太多了，但 Nexior 真的不一样。**
 
-市面上的 AI 工具往往是单一功能——要么只能聊天，要么只能画图。而 Nexior 把 **ChatGPT、Claude、DeepSeek、Gemini、Grok、Midjourney、Suno、Sora、Luma** 等 20+ 项顶级 AI 服务整合到了一个平台中，用户无需在多个 App 之间来回切换，一个入口满足所有需求。
+市面上的 AI 工具往往是单一功能——要么只能聊天，要么只能画图。而 Nexior 把 **ChatGPT、Claude、DeepSeek、Gemini、Grok、Midjourney、Suno、Veo、Kling** 等多种 AI 服务整合到了一个平台中，用户无需在多个 App 之间来回切换，一个入口满足所有需求。
 
 更重要的是，Nexior 不仅是一个产品——它是一个 **开箱即用的 AI SaaS 方案**。你可以 Fork 源码，一键部署到 Vercel 或 Docker，拥有完全属于你的 AI 平台，自定义品牌、域名、功能、定价，然后通过内置的支付和分销系统变现。
 
@@ -40,11 +40,10 @@ Nexior 是一个开源的一站式 AI 消费平台，集成了当下最前沿的
 |------|------|------|
 | 🤖 **AI 聊天** | ChatGPT (GPT-5/4o)、DeepSeek (Flash、V4 Pro、V3.2)、Grok (4/3)、Gemini (3.0/2.5)、Claude (Opus 4/Sonnet 4) | 24 个模型，支持联网、图片识别、文件上传、深度推理 |
 | 🎨 **AI 绘画** | Midjourney、Flux、NanoBanana、Seedream | 多种风格一键生成高质量图片 |
-| 📱 **AI 二维码** | QRArt | 将二维码变成艺术品，多种风格可选 |
 | 🎵 **AI 音乐** | Suno (v2~v5) | 输入描述即可生成完整歌曲，支持翻唱、混搭、声曲分离 |
-| 🎬 **AI 视频** | Luma、Sora、Veo、Pika、Kling、Pixverse、Hailuo、Seedance | 8 大视频模型，文字/图片一键生成视频 |
+| 🎬 **AI 视频** | Veo、Kling、Seedance | 通过文字或图片生成视频 |
 
-**总计：20+ 项 AI 服务，65+ 个路由页面，覆盖文字、图片、音频、视频全媒体类型。**
+**覆盖文字、图片、音频和视频。**
 
 ---
 
@@ -144,17 +143,12 @@ Suno 是目前最强大的 AI 音乐生成平台，Nexior 完整集成了 Suno �
 
 ---
 
-### 🎬 AI 视频 — 8 大模型全覆盖
+### 🎬 AI 视频 — 从创意到视频
 
 | 模型 | 厂商 | 特点 |
 |------|------|------|
-| **Sora** | OpenAI | 电影级质量，最强视频生成 |
 | **Veo** | Google | Google 旗舰视频模型 |
-| **Luma** | Luma AI | Dream Machine，灵活扩展 |
 | **Kling** | 快手 | 国产之光，效果出众 |
-| **Pika** | Pika Labs | 创意视频生成 |
-| **Hailuo** | MiniMax | 高质量视频 |
-| **Pixverse** | Pixverse | 多风格视频 |
 | **Seedance** | 字节跳动 | 新一代视频生成 |
 
 每个视频服务都支持：
@@ -163,16 +157,6 @@ Suno 是目前最强大的 AI 音乐生成平台，Nexior 完整集成了 Suno �
 - 视频扩展/延长
 - 历史记录查看
 - 一键下载
-
----
-
-### 📱 AI 艺术二维码 — QRArt
-
-- 支持多种艺术二维码风格
-- 上传已有二维码，一键艺术化
-- 自定义提示词控制风格
-- 多种像素风格可选
-- 打造独特的视觉效果
 
 ---
 
@@ -356,7 +340,7 @@ npm run dev
 | **企业** | 内部部署 AI 工具平台，统一管理员工 AI 使用 |
 | **设计师** | 一站式使用 Midjourney、Flux 等绘画工具 |
 | **音乐人** | 利用 Suno 快速创作、翻唱、混音 |
-| **视频创作者** | 使用 Sora、Luma、Kling 等快速生成视频素材 |
+| **视频创作者** | 使用 Veo、Seedance、Kling 等快速生成视频素材 |
 | **普通用户** | 不懂技术也能轻松使用全球最先进的 AI 服务 |
 
 ---
@@ -412,9 +396,9 @@ A：有。基于 Capacitor 7 构建了 iOS 和 Android 原生 App，也支持网
 
 | 特性 | 详情 |
 |------|------|
-| AI 服务数量 | 20+ 项（聊天/绘画/音乐/视频/证件照/二维码） |
+| AI 服务数量 | 聊天、绘画、音乐和视频等 |
 | 聊天模型 | OpenAI / DeepSeek / xAI / Google / Anthropic |
-| 视频模型 | 8 个（Sora/Veo/Luma/Kling/Pika/Hailuo/Pixverse/Seedance） |
+| 视频模型 | Veo、Kling、Seedance 等 |
 | 支持语言 | 18 种 |
 | 支付方式 | 4 种（微信/支付宝/Stripe/X402 加密货币） |
 | 部署平台 | Vercel / Docker / 本地开发 |
