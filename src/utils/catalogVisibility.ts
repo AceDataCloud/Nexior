@@ -5,9 +5,7 @@ export function linksToUnlistedService(href?: string | null): boolean {
     const current = typeof window === 'undefined' ? 'https://studio.acedata.cloud' : window.location.origin;
     const url = new URL(href, current);
     if (url.origin !== current && !/^(studio|platform|docs)\.acedata\.cloud$/i.test(url.hostname)) return false;
-    return /^\/(?:(?:services|documents|mcp)\/)?(?:hailuo|luma|producer|tripo|pika|pixverse|sora|qrart|riffusion|headshots|udio|chatdoc|kickart|digital-?human)(?:[/-]|$)/i.test(
-      url.pathname
-    );
+    return /^\/(?:(?:services|documents|mcp)\/)?(?:hailuo|luma|producer|tripo)(?:[/-]|$)/i.test(url.pathname);
   } catch {
     return false;
   }

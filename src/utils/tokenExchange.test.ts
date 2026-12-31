@@ -329,16 +329,3 @@ it('protects different holders independently and keeps an existing legacy select
   expect(await select(context(), { ...app, credentials: [shared, own] })).toBe('unprotected');
   expect(post).not.toHaveBeenCalled();
 });
-
-it('drops retired modules while preserving login and other service drafts', () => {
-  const saved = {
-    token: { access: 'account' },
-    chat: { draft: 'keep' },
-    pika: { draft: 'old' },
-    pixverse: {},
-    qrart: {},
-    sora: {},
-    digitalhuman: { credential: { token: 'old' }, config: { voice_id: 'unused' } }
-  };
-  expect(JSON.parse(cleanCredentialStorage(JSON.stringify(saved))!)).toEqual({ token: saved.token, chat: saved.chat });
-});

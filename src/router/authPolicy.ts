@@ -1,13 +1,4 @@
 const AUTH_REQUIRED_PREFIXES = [
-  '/luma',
-  '/hailuo',
-  '/producer',
-  '/pika',
-  '/pixverse',
-  '/qrart',
-  '/sora',
-  '/riffusion',
-  '/digital-human',
   '/console',
   '/distribution',
   '/settings',

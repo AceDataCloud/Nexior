@@ -300,7 +300,6 @@
 </template>
 
 <script lang="ts">
-import { retiredApplication } from '@/utils/serviceRetirement';
 import { MetaTag } from '@acedatacloud/core/components';
 import { AnalyticsIcon, ApplicationsIcon, CreditsIcon, WalletIcon } from '@acedatacloud/core/icons/components';
 import { defineComponent } from 'vue';
@@ -425,11 +424,7 @@ export default defineComponent({
     // A per-service app row shows "Buy More" on every surface, but on iOS
     // only when it has an Apple-buyable package (apple_product_id mapped).
     rowCanPay(application: IApplication): boolean {
-      if (
-        retiredApplication(application) ||
-        application.role === 'grantee' ||
-        isRechargeDisabled(this.$store.getters.site)
-      ) {
+      if (application.role === 'grantee' || isRechargeDisabled(this.$store.getters.site)) {
         return false;
       }
       if (!isIOS()) {

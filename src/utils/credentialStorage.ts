@@ -30,8 +30,6 @@ export function credentialSnapshot(snapshot: Record<string, any>, enabled = fals
     delete features['api-key-once'];
     snapshot.config = { ...snapshot.config, features };
   }
-  // Remove only retired module snapshots, preserving account sessions and other drafts.
-  for (const name of ['digitalhuman', 'sora', 'pika', 'pixverse', 'qrart']) delete snapshot[name];
   clearServiceSelections(snapshot, enabled);
   return snapshot;
 }

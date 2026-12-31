@@ -160,12 +160,6 @@ export const routes = [
   deepseek,
   kimi,
   mimo,
-  // Keep old bookmarks useful without loading retired APIs or Vuex modules.
-  {
-    path: '/:closed(pika|pixverse|qrart|riffusion|sora|digital-human)',
-    component: () => import('@/layouts/Main.vue'),
-    children: [{ path: '', component: () => import('@/pages/RetiredService.vue') }]
-  },
   luma,
   kling,
   veo,
