@@ -94,6 +94,20 @@
               dir="ltr"
               >USDC · Base → Solana</a
             >
+            <a
+              href="https://www.bitpont.com/bridge/arbitrum/usdc/solana/usdc/#bridgeTicket"
+              target="_blank"
+              rel="noopener noreferrer"
+              dir="ltr"
+              >Arbitrum USDC → Solana</a
+            >
+            <a
+              href="https://www.bitpont.com/bridge/evm-56/usdc/solana/usdc/#bridgeTicket"
+              target="_blank"
+              rel="noopener noreferrer"
+              dir="ltr"
+              >Binance-Peg USDC on BNB Smart Chain → Solana</a
+            >
           </details>
           <div class="x402-actions">
             <el-button

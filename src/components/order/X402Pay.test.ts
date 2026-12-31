@@ -43,7 +43,9 @@ it('keeps funding separate from payment and sends no order or payer data', async
   const links = dialog.findAll('details a');
   expect(links.map((link) => link.attributes('href'))).toEqual([
     'https://www.bitpont.com/swap/sol/usdc/#swap-workspace',
-    'https://www.bitpont.com/bridge/base/usdc/solana/usdc/#bridgeTicket'
+    'https://www.bitpont.com/bridge/base/usdc/solana/usdc/#bridgeTicket',
+    'https://www.bitpont.com/bridge/arbitrum/usdc/solana/usdc/#bridgeTicket',
+    'https://www.bitpont.com/bridge/evm-56/usdc/solana/usdc/#bridgeTicket'
   ]);
   for (const link of links) expect(link.attributes('rel')).toBe('noopener noreferrer');
   await dialog.setData({ signing: true });
@@ -58,13 +60,13 @@ it('withdraws the funding links when the session loses a usable recipient', asyn
   vi.stubEnv('VITE_SURFACE', 'web');
   vi.stubEnv('VITE_X402_USDC_FUNDING', 'bitpont');
   const dialog = checkout();
-  expect(dialog.findAll('details a')).toHaveLength(2);
+  expect(dialog.findAll('details a')).toHaveLength(4);
   await dialog.setProps({ session: { accepts: [{ ...request, payTo: undefined }] } });
   expect(dialog.find('details').exists()).toBe(false);
   await dialog.setProps({ session: { accepts: [{ ...request, pay_to: '3'.repeat(44) }] } });
   expect(dialog.find('details').exists()).toBe(false);
   await dialog.setProps({ session: { accepts: [{ ...request, payTo: undefined, pay_to: request.payTo }] } });
-  expect(dialog.findAll('details a')).toHaveLength(2);
+  expect(dialog.findAll('details a')).toHaveLength(4);
 });
 
 it('stays hidden without opt-in, a connected wallet or a web deployment', () => {
