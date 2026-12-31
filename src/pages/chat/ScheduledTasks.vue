@@ -108,6 +108,13 @@
                 {{ selectedTask.device_name || $t('chat.scheduledTasks.execution.local') }}
               </meta-tag>
             </div>
+            <p v-if="selectedTask.execution_expires_at" class="hint">
+              {{
+                $t('chat.scheduledTasks.grantExpiry', {
+                  date: new Date(selectedTask.execution_expires_at * 1000).toLocaleString()
+                })
+              }}
+            </p>
             <div v-if="showNextRun(selectedTask)" class="task-next-run" data-testid="next-run">
               {{ nextRunLabel(selectedTask) }}
             </div>
@@ -213,6 +220,9 @@
               <el-option :label="$t('chat.scheduledTasks.view.rich')" value="rich" />
             </el-select>
           </div>
+          <el-button v-if="deviceIdentity?.paired" @click="unbindDevice">{{
+            $t('chat.scheduledTasks.unpair')
+          }}</el-button>
           <el-dropdown
             v-if="!managementOnly"
             split-button
@@ -939,7 +949,7 @@ import type {
   IScheduledExecution
 } from '@/operators/scheduledTasks';
 import { findSavedChatModel, CHAT_MODEL_GROUPS, CHAT_MODEL_NAME_GPT_5_6_SOL } from '@/constants';
-import { isApiToken } from '@/utils/tokenExchange';
+import { isApiToken, scheduledConsent, scheduledEnabled } from '@/utils/tokenExchange';
 import { credentialSelection } from '@/utils/credentialSelection';
 import { getSurface, isDesktop } from '@/utils/surface';
 import { desktopBridge, localExec, type LocalToolSpec } from '@/utils/desktop';
@@ -1113,7 +1123,13 @@ export default defineComponent({
       // Desktop identity + local tool inventory, loaded once when the dialog
       // opens on desktop. Both stay null elsewhere, which is what disables the
       // "this device" option.
-      deviceIdentity: null as null | { device_id: string; device_name: string; open_at_login: boolean },
+      deviceIdentity: null as null | {
+        device_id: string;
+        device_name: string;
+        open_at_login: boolean;
+        secure?: boolean;
+        paired?: boolean;
+      },
       localToolSpecs: [] as LocalToolSpec[]
     };
   },
@@ -1141,7 +1157,12 @@ export default defineComponent({
      * are offered the cloud, which is what they use today.
      */
     canRunLocally(): boolean {
-      return isDesktop() && !!this.deviceIdentity;
+      return (
+        isDesktop() &&
+        !!this.deviceIdentity &&
+        (!isApiToken(this.token) ||
+          (scheduledEnabled(true) && !!this.deviceIdentity.secure && !!desktopBridge()?.scheduler?.bindDevice))
+      );
     },
     /** Why the local option is unavailable, if it is. Shown as a tooltip so the
      *  disabled radio explains itself instead of just being dead. */
@@ -1155,7 +1176,7 @@ export default defineComponent({
       return this.$t('chat.scheduledTasks.form.executionDeviceUnavailable') as string;
     },
     managementOnly(): boolean {
-      return isApiToken(this.token);
+      return isApiToken(this.token) && !scheduledEnabled();
     },
     selection(): string | undefined {
       return credentialSelection(this.$store.state.chat?.credential);
@@ -1329,6 +1350,7 @@ export default defineComponent({
     } catch {
       // Keep the compact default when storage is unavailable.
     }
+    if (isDesktop()) void this.loadDesktopContext();
     await this.loadTasks();
     if (this.$route?.params?.id) {
       await this.openTaskFromRoute(this.$route.params.id as string);
@@ -2008,21 +2030,68 @@ export default defineComponent({
       };
       await this.submitTask(payload, false);
     },
+    async unbindDevice() {
+      if (
+        !(await ElMessageBox.confirm(String(this.$t('chat.scheduledTasks.unpairConfirm'))).then(
+          () => true,
+          () => false
+        ))
+      )
+        return;
+      const ok = await desktopBridge()?.scheduler?.unbindDevice?.();
+      await this.loadDesktopContext();
+      if (!ok) ElMessage.error(String(this.$t('chat.scheduledTasks.loadError')));
+    },
+    async confirmGrant(token: string, local: boolean) {
+      if (
+        !(await ElMessageBox.confirm(
+          String(this.$t(local ? 'chat.scheduledTasks.deviceConsent' : 'chat.scheduledTasks.consent'))
+        ).then(
+          () => true,
+          () => false
+        ))
+      )
+        return false;
+      if (local) {
+        const scheduler = desktopBridge()?.scheduler;
+        const device = this.deviceIdentity?.device_id;
+        if (
+          !this.canRunLocally ||
+          !device ||
+          !scheduler?.bindDevice ||
+          (this.editingTask && this.editingTask.device_id !== device)
+        ) {
+          ElMessage.warning(String(this.$t('chat.scheduledTasks.triggerWrongDevice')));
+          return false;
+        }
+        const { proof, account, credentialId } = await scheduledConsent(token, 'device', device);
+        if (!(await scheduler.bindDevice(proof, account, credentialId, window.location.hostname)))
+          throw new Error('Pairing failed');
+        await this.loadDesktopContext();
+      }
+      return true;
+    },
     async submitTask(payload: ScheduledTaskPayload, force: boolean) {
       this.saving = true;
       // A pending "skill not bound" prompt to raise AFTER `saving` is reset,
       // so the confirm dialog is interactive rather than stuck behind a spinner.
       let notActive: IScheduledTaskCapabilityDetail | null = null;
       try {
-        if (this.editingTask) {
-          const editId = this.editingTask.id;
-          const updated = await scheduledTasksOperator.updateTask(this.token!, editId, payload, force);
+        const token = this.token!;
+        const delegate = isApiToken(token) && scheduledEnabled();
+        const editId = this.editingTask?.id;
+        if (delegate && !(await this.confirmGrant(token, this.form.execution === 'local'))) return;
+        if (editId) {
+          const updated = delegate
+            ? await scheduledTasksOperator.updateTask(token, editId, payload, force, true)
+            : await scheduledTasksOperator.updateTask(token, editId, payload, force);
           // Patch the edited row in place — no full reload / skeleton flash.
           const idx = this.tasks.findIndex((t) => t.id === editId);
           if (idx !== -1) this.tasks[idx] = updated;
           if (this.selectedTask?.id === editId) this.selectedTask = updated;
         } else {
-          await scheduledTasksOperator.createTask(this.token!, payload, force);
+          if (delegate) await scheduledTasksOperator.createTask(token, payload, force, true);
+          else await scheduledTasksOperator.createTask(token, payload, force);
           this.page = 1;
         }
         ElMessage.success(this.$t('chat.scheduledTasks.saveSuccess') as string);
@@ -2136,8 +2205,16 @@ export default defineComponent({
       if (idx !== -1) this.tasks[idx] = { ...task, state: nextState };
       if (this.selectedTask?.id === task.id) this.selectedTask = { ...task, state: nextState };
       try {
-        const updated =
-          enabled && task.template_source
+        const token = this.token!;
+        const renew = enabled && task.template_source && task.execution_mode === 'delegated';
+        if (renew && !(await this.confirmGrant(token, false))) {
+          if (idx !== -1) this.tasks[idx] = task;
+          if (this.selectedTask?.id === task.id) this.selectedTask = task;
+          return;
+        }
+        const updated = renew
+          ? await scheduledTasksOperator.updateTask(token, task.id, { state: 'enabled' }, false, true)
+          : enabled && task.template_source
             ? await scheduledTasksOperator.enableTemplateTask(this.token!, task.id)
             : await scheduledTasksOperator.updateTask(this.token!, task.id, { state: nextState });
         if (idx !== -1) this.tasks[idx] = updated;

@@ -9,6 +9,9 @@ import { configureTokenExchange, resetTokenExchange } from './tokenExchange';
 export function installTokenExchange() {
   configureTokenExchange({
     enabled: () => store.getters.config?.features?.['api-key-once'] === true,
+    scheduled: (local) =>
+      store.getters.config?.features?.['scheduled-execution-grants'] === true &&
+      (!local || store.getters.config?.features?.['scheduled-device-grants'] === true),
     current() {
       const user = store.state.user?.id;
       const account = store.state.token?.access;
@@ -17,7 +20,7 @@ export function installTokenExchange() {
       return { user, account, origin };
     },
     async post(path, account, body) {
-      const base = new URL(path === '/auth/exchange/' ? getBaseUrlAuth() : getBaseUrlPlatform());
+      const base = new URL(path === '/credentials/' ? getBaseUrlPlatform() : getBaseUrlAuth());
       if (base.protocol !== 'https:' || base.username || base.password) throw new Error('Invalid service endpoint');
       const response = await fetch(new URL('/api/v1' + path, base).href, {
         method: 'POST',

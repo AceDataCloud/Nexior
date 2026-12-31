@@ -177,10 +177,21 @@ export default defineComponent({
       // store — without this handoff a local task stops firing the moment the
       // window closes, which looks identical to the machine being asleep.
       this.offCredentialWatch = this.$watch(
-        () => existingKey(this.$store.state.chat?.credential?.token),
-        (token) => {
-          if (token) void bridge?.scheduler?.setCredentials(token, currentSiteOrigin());
-          else void bridge?.scheduler?.clearCredentials();
+        () => {
+          const row = this.$store.state.chat?.credential;
+          return [
+            this.$store.state.token?.access ? this.$store.state.user?.id : undefined,
+            row?.id,
+            existingKey(row?.token),
+            row?.user_id
+          ] as const;
+        },
+        ([account, id, token, holder]) => {
+          const scheduler = bridge?.scheduler;
+          if (!account || (holder && holder !== account)) void scheduler?.clearCredentials();
+          else if (token) void scheduler?.setCredentials(token, currentSiteOrigin(), account, id);
+          else if (scheduler?.syncDevice) void scheduler.syncDevice(account, id);
+          else void scheduler?.clearCredentials();
         },
         { immediate: true }
       );

@@ -10,7 +10,18 @@ import { setRoots } from './local/fs';
 import { load as loadLocalConfig, rootsWithWorkingDir } from './local/config';
 import { daemon } from './scheduler/daemon';
 import { initTray, refreshTray, setOpenAtLogin, isOpenAtLogin } from './scheduler/tray';
-import { getDeviceId, getDeviceName, setDeviceName, setCredentials, clearCredentials } from './scheduler/credentials';
+import { pairDevice, clearDeviceRuns, revokeDeviceToken } from './scheduler/deviceSession';
+import {
+  getToken,
+  deviceAccessAvailable,
+  deviceBinding,
+  setDeviceToken,
+  getDeviceId,
+  getDeviceName,
+  setDeviceName,
+  setCredentials,
+  clearCredentials
+} from './scheduler/credentials';
 import { normalizeAirwallexCheckoutUrl } from './payment';
 
 const DESKTOP_SCHEME = 'acedata-desktop';
@@ -43,7 +54,9 @@ const allowedHost = (u: string, set: Set<string>): boolean => {
 };
 const isAppOrigin = (url: string | undefined): boolean => {
   try {
-    return !!url && new URL(url).origin === new URL(APP_ORIGIN).origin;
+    if (!url) return false;
+    const parsed = new URL(url);
+    return `${parsed.protocol}//${parsed.host}` === APP_ORIGIN && !parsed.username && !parsed.password;
   } catch {
     return false;
   }
@@ -392,25 +405,116 @@ ipcMain.handle('notify:show', (_e, { title, body }: { title: string; body: strin
 // hands it over on sign-in and main persists it (OS-encrypted, 0600). Nothing
 // here reads the token back out to the renderer — it only ever goes inward.
 
-ipcMain.handle('scheduler:identity', () => ({
-  device_id: getDeviceId(),
-  device_name: getDeviceName() ?? defaultDeviceName(),
-  open_at_login: isOpenAtLogin()
-}));
-
-ipcMain.handle('scheduler:setCredentials', (_e, { token, siteOrigin }: { token: string; siteOrigin?: string }) => {
-  if (typeof token !== 'string' || !token) return false;
-  setCredentials(token, typeof siteOrigin === 'string' ? siteOrigin : undefined);
-  daemon.start();
-  refreshTray(() => focusWindow());
-  return true;
-});
-
-ipcMain.handle('scheduler:clearCredentials', () => {
+function schedulerSender(event: Electron.IpcMainInvokeEvent) {
+  return (
+    event.sender === mainWindow?.webContents &&
+    event.senderFrame === event.sender.mainFrame &&
+    isAppOrigin(event.senderFrame?.url)
+  );
+}
+let generation = 0;
+let selection: { account: string; credentialId?: string } | undefined;
+function forgetScheduler() {
+  generation++;
+  const old = getToken();
+  clearDeviceRuns();
   clearCredentials();
+  daemon.stop();
   refreshTray(() => focusWindow());
+  return revokeDeviceToken(old).then(
+    () => true,
+    () => false
+  );
+}
+ipcMain.handle('scheduler:identity', (event) => {
+  if (!schedulerSender(event)) throw new Error('Invalid scheduler frame');
+  return {
+    device_id: getDeviceId(),
+    device_name: getDeviceName() ?? defaultDeviceName(),
+    open_at_login: isOpenAtLogin(),
+    secure: deviceAccessAvailable(),
+    paired: !!deviceBinding().grant
+  };
+});
+ipcMain.handle('scheduler:syncDevice', (event, account: string, credentialId?: string) => {
+  if (!schedulerSender(event) || !account) return false;
+  if (selection?.account !== account || (credentialId && selection.credentialId !== credentialId)) generation++;
+  selection = { account, credentialId };
+  const previous = deviceBinding();
+  if (
+    previous.account !== account ||
+    (credentialId && previous.credentialId !== credentialId) ||
+    (!previous.grant && credentialId && getToken())
+  )
+    void forgetScheduler();
   return true;
 });
+ipcMain.handle(
+  'scheduler:bindDevice',
+  async (event, proof: string, account: string, credentialId: string, siteOrigin: string) => {
+    if (
+      !schedulerSender(event) ||
+      !deviceAccessAvailable() ||
+      !account ||
+      !credentialId ||
+      selection?.account !== account ||
+      selection.credentialId !== credentialId
+    )
+      return false;
+    const expected = ++generation;
+    try {
+      const pair = await pairDevice(proof, account, credentialId);
+      try {
+        if (
+          generation !== expected ||
+          !schedulerSender(event) ||
+          !setDeviceToken(pair.refresh_token, account, pair.grant_id, siteOrigin, credentialId)
+        )
+          throw new Error('Device changed');
+      } catch {
+        await revokeDeviceToken(pair.refresh_token);
+        return false;
+      }
+      clearDeviceRuns();
+      daemon.stop();
+      daemon.start();
+      refreshTray(() => focusWindow());
+      return true;
+    } catch {
+      return false;
+    }
+  }
+);
+ipcMain.handle(
+  'scheduler:setCredentials',
+  (
+    event,
+    {
+      token,
+      siteOrigin,
+      account,
+      credentialId
+    }: { token: string; siteOrigin?: string; account?: string; credentialId?: string }
+  ) => {
+    if (!schedulerSender(event) || typeof token !== 'string' || !token) return false;
+    if (deviceBinding().grant) void forgetScheduler();
+    generation++;
+    selection = undefined;
+    setCredentials(token, typeof siteOrigin === 'string' ? siteOrigin : undefined, account, credentialId);
+    daemon.start();
+    refreshTray(() => focusWindow());
+    return true;
+  }
+);
+ipcMain.handle('scheduler:clearCredentials', (event) => {
+  if (!schedulerSender(event)) return false;
+  selection = undefined;
+  return forgetScheduler();
+});
+ipcMain.handle(
+  'scheduler:unbindDevice',
+  (event) => schedulerSender(event) && !!deviceBinding().grant && forgetScheduler()
+);
 
 ipcMain.handle('scheduler:setDeviceName', (_e, name: string) => {
   if (typeof name !== 'string' || !name.trim()) return false;

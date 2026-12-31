@@ -422,3 +422,58 @@ it('protects different holders independently and keeps an existing legacy select
   expect(await select(context(), { ...app, credentials: [shared, own] })).toBe('unprotected');
   expect(post).not.toHaveBeenCalled();
 });
+
+it('requires opt-in, binds each delegated request to its wire intent and scrubs the consent', async () => {
+  const { createHash, webcrypto } = await import('node:crypto');
+  vi.stubGlobal('crypto', webcrypto);
+  let allowed = false;
+  configureTokenExchange({
+    enabled: () => true,
+    scheduled: (local) => allowed && !local,
+    current: () => ({ origin, account, user: 'holder' }),
+    post,
+    failed
+  });
+  const token = await select();
+  const client = axios.create();
+  installServiceRequestAuthGuard(client);
+  const body = {
+    execution_mode: 'delegated',
+    action: 'update_delegated',
+    id: 't',
+    template: { question: 'test', model: 'm' }
+  };
+  const request = (extra = {}) =>
+    client.post(
+      'https://api.acedata.cloud/aichat2/scheduled-tasks',
+      { ...body, ...extra },
+      { headers: { Authorization: 'Bearer ' + token } }
+    );
+  const proof = 'a'.repeat(43);
+  client.defaults.adapter = async (config) => {
+    expect(JSON.parse(config.data)).toEqual({ ...body, subject_token: proof });
+    return { data: {}, status: 200, statusText: 'OK', headers: {}, config };
+  };
+  await expect(request()).rejects.toThrow();
+  allowed = true;
+  await expect(request({ execution: 'local' })).rejects.toThrow();
+  await expect(request({ subject_token: proof })).rejects.toThrow();
+  post.mockResolvedValueOnce({ subject_token: proof, expires_in: 120 });
+  const result = await request();
+  const wire =
+    '{"action":"update_delegated","execution_mode":"delegated","id":"t","template":{"model":"m","question":"test"}}';
+  expect(post).toHaveBeenLastCalledWith('/auth/scheduled-grants/', account, {
+    action: 'consent',
+    kind: 'cloud',
+    credential_id: row.id,
+    application_id: app.id,
+    intent: createHash('sha256').update(wire).digest('hex')
+  });
+  expect(result.config.data).toBeUndefined();
+  expect(result.config.headers.get('Authorization')).toBeUndefined();
+  post.mockImplementationOnce(() => {
+    account = 'changed';
+    return { subject_token: proof, expires_in: 120 };
+  });
+  await expect(request()).rejects.toThrow('Invalid scheduled consent');
+});

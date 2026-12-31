@@ -25,9 +25,11 @@ export function clearServiceSelections(root: object, enabled: boolean) {
 
 // Pass a detached reducer result or freshly parsed snapshot, never live config.
 export function credentialSnapshot(snapshot: Record<string, any>, enabled = false) {
-  if (snapshot.config?.features?.['api-key-once'] !== undefined) {
+  if (snapshot.config?.features) {
     const features = { ...snapshot.config.features };
     delete features['api-key-once'];
+    delete features['scheduled-execution-grants'];
+    delete features['scheduled-device-grants'];
     snapshot.config = { ...snapshot.config, features };
   }
   clearServiceSelections(snapshot, enabled);

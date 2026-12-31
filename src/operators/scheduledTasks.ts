@@ -20,6 +20,8 @@ const BASE = `${BASE_URL_API}/aichat2/scheduled-tasks`;
 const RUN_REQUEST_TIMEOUT_MS = 20_000;
 
 export interface IScheduledTask {
+  execution_mode?: 'delegated';
+  execution_expires_at?: number;
   id: string;
   name: string;
   description?: string;
@@ -356,10 +358,19 @@ class ScheduledTasksOperator {
     return data;
   }
 
-  async createTask(token: string, payload: ScheduledTaskPayload, force = false): Promise<IScheduledTask> {
+  async createTask(
+    token: string,
+    payload: ScheduledTaskPayload,
+    force = false,
+    delegate = false
+  ): Promise<IScheduledTask> {
     const { data } = await axios.post(
       BASE,
-      { action: 'create', ...payload, ...(force ? { force: true } : {}) },
+      {
+        ...payload,
+        ...(delegate ? { action: 'create_delegated', execution_mode: 'delegated' } : { action: 'create' }),
+        ...(force ? { force: true } : {})
+      },
       { headers: headers(token) }
     );
     return data;
@@ -381,11 +392,17 @@ class ScheduledTasksOperator {
         | 'unattended_policy'
       >
     >,
-    force = false
+    force = false,
+    delegate = false
   ): Promise<IScheduledTask> {
     const { data } = await axios.post(
       BASE,
-      { action: 'update', id, ...patch, ...(force ? { force: true } : {}) },
+      {
+        ...patch,
+        id,
+        ...(delegate ? { action: 'update_delegated', execution_mode: 'delegated' } : { action: 'update' }),
+        ...(force ? { force: true } : {})
+      },
       { headers: headers(token) }
     );
     return data;
@@ -477,11 +494,17 @@ class ScheduledTasksOperator {
       inputs: Record<string, string | number | boolean>;
       schedule?: IScheduleSpec;
       connection_bindings?: IScheduledConnectionBinding[];
-    }
+    },
+    delegate = false
   ): Promise<IScheduledTask> {
     const { data } = await axios.post(
       BASE,
-      { action: 'instantiate_template', ...payload },
+      {
+        ...payload,
+        ...(delegate
+          ? { action: 'instantiate_template_delegated', execution_mode: 'delegated' }
+          : { action: 'instantiate_template' })
+      },
       { headers: headers(token) }
     );
     return data;

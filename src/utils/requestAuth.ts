@@ -1,4 +1,4 @@
-import { isApiToken, resolveServiceToken } from './tokenExchange';
+import { isApiToken, resolveServiceToken, scheduledConsent } from './tokenExchange';
 import axios, { type AxiosInstance, type InternalAxiosRequestConfig } from 'axios';
 import { BASE_URL_API } from '@/constants';
 
@@ -96,6 +96,7 @@ const scheduledManagementActions = new Set([
 ]);
 
 export const installServiceRequestAuthGuard = (client: AxiosInstance = axios): (() => void) => {
+  const proofs = new WeakSet<InternalAxiosRequestConfig>();
   const sensitive = new WeakSet<InternalAxiosRequestConfig>();
   const interceptor = client.interceptors.request.use(async (config) => {
     const origin = requestOrigin(config);
@@ -105,10 +106,26 @@ export const installServiceRequestAuthGuard = (client: AxiosInstance = axios): (
     if (token && isApiToken(token)) {
       if (!api) throw new CredentialNotReadyError();
       const scheduled = /^\/aichat2\/scheduled-tasks\/?$/.test(new URL(config.url || '', config.baseURL).pathname);
-      if (scheduled && (config.method !== 'post' || !scheduledManagementActions.has(config.data?.action))) {
+      const delegated =
+        scheduled &&
+        config.method === 'post' &&
+        config.data?.execution_mode === 'delegated' &&
+        ['create_delegated', 'update_delegated', 'instantiate_template_delegated'].includes(config.data.action);
+      if (
+        scheduled &&
+        (config.data?.subject_token ||
+          (!delegated && (config.method !== 'post' || !scheduledManagementActions.has(config.data?.action))))
+      ) {
         throw new CredentialNotReadyError();
       }
+      const consent = delegated
+        ? await scheduledConsent(token, config.data.execution === 'local' ? 'local' : 'cloud', config.data)
+        : undefined;
       const bearer = await resolveServiceToken(token);
+      if (consent) {
+        proofs.add(config);
+        config.data = { ...config.data, subject_token: consent.proof };
+      }
       sensitive.add(config);
       config.headers.set('Authorization', 'Bearer ' + bearer);
     }
@@ -118,6 +135,7 @@ export const installServiceRequestAuthGuard = (client: AxiosInstance = axios): (
   // Unset the short bearer before UI callers or telemetry can inspect them.
   const scrub = (config?: InternalAxiosRequestConfig) => {
     if (config && sensitive.has(config)) {
+      if (proofs.delete(config)) config.data = undefined;
       config.headers.delete('Authorization');
       sensitive.delete(config);
     }
