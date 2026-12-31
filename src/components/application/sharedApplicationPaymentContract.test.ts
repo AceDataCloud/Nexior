@@ -11,9 +11,11 @@ describe('shared application payment contract', () => {
   const extraSource = readSource('../../pages/console/application/Extra.vue');
   const subscribeSource = readSource('../../pages/console/application/Subscribe.vue');
 
-  it('hides payment actions for grantees in application selectors and lists', () => {
+  it('hides payment actions for grantees, retired applications and recharge-disabled sites', () => {
     expect(infoSource).toContain('canPurchaseApplication(this.application');
-    expect(listSource).toContain("application.role === 'grantee' || isRechargeDisabled");
+    expect(listSource.replace(/\s+/g, ' ')).toContain(
+      "retiredApplication(application) || application.role === 'grantee' || isRechargeDisabled(this.$store.getters.site)"
+    );
   });
 
   it('hides the used-up payment action for a shared application', () => {
@@ -21,10 +23,12 @@ describe('shared application payment contract', () => {
     expect(messageSource).toContain('getApplicationPurchaseRoute(this.application)');
   });
 
-  it('redirects grantees away from direct purchase pages', () => {
-    expect(extraSource).toContain("if (data.role === 'grantee')");
+  it('redirects grantees and retired applications away from direct purchase pages', () => {
+    expect(extraSource).toContain("if (data.role === 'grantee' || retiredApplication(data))");
     expect(extraSource).toContain('this.$router.replace({ name: ROUTE_CONSOLE_APPLICATION_LIST });');
-    expect(subscribeSource).toContain("if (this.application?.role === 'grantee')");
+    expect(subscribeSource).toContain(
+      "if (this.application?.role === 'grantee' || retiredApplication(this.application))"
+    );
     expect(subscribeSource).toContain('this.$router.replace({ name: ROUTE_CONSOLE_APPLICATION_LIST });');
   });
 });
