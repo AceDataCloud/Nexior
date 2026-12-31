@@ -10,7 +10,8 @@ const RIGHT_ALIGNED_UPLOAD_FIELDS = [
   './nanobanana/config/ImageUrlsInput.vue',
   './omni/config/ReferenceImagesInput.vue',
   './omni/config/VideoInput.vue',
-  './openaiimage/config/ImageUrlsInput.vue'
+  './openaiimage/config/ImageUrlsInput.vue',
+  './qwenimage/config/ImageInput.vue'
 ] as const;
 
 describe('scenario upload layout', () => {

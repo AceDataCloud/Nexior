@@ -9,10 +9,11 @@ const panels = import.meta.glob<string>(['./*/ConfigPanel.vue', './*/config/*.vu
 
 describe('generator field labels', () => {
   it('does not let inline field names inherit body typography', () => {
+    expect(panels).toHaveProperty(['./nanobanana/ConfigPanel.vue']);
     const unstyled = Object.entries(panels).flatMap(([path, source]) => {
       const template = parse(source).descriptor.template?.content ?? '';
       return Array.from(
-        template.matchAll(/<(?:span|label|h2)>\s*{{\s*\$t\(['"](\w+\.name\.\w+)/g),
+        template.matchAll(/<(?:span|label|h2|b|strong)>\s*{{\s*\$t\(['"](\w+\.name\.\w+)/g),
         ([, key]) => `${path}: ${key}`
       );
     });
