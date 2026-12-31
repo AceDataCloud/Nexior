@@ -1,4 +1,7 @@
 const AUTH_REQUIRED_PREFIXES = [
+  '/luma',
+  '/hailuo',
+  '/producer',
   '/console',
   '/distribution',
   '/settings',

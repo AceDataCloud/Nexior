@@ -76,6 +76,9 @@ export const CAPABILITY_KEYS = [
   'codingBridge'
 ] as const;
 
+// Keep the full key set for existing routes and stored site settings.
+export const DISCOVERABLE_CAPABILITIES = CAPABILITY_KEYS.filter((key) => !['luma', 'producer', 'hailuo'].includes(key));
+
 export type CapabilityKey = (typeof CAPABILITY_KEYS)[number];
 
 export const CAPABILITY_ICONS: Record<CapabilityKey, string> = {

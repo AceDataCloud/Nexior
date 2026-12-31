@@ -21,7 +21,6 @@
             v-t="'index.title.acemusic'"
             index="/acemusic"
           ></el-menu-item>
-          <el-menu-item v-if="site?.features?.luma?.enabled" v-t="'index.title.luma'" index="/luma"></el-menu-item>
         </el-sub-menu>
         <el-menu-item v-t="'index.nav.business'" index="/business"></el-menu-item>
         <el-menu-item

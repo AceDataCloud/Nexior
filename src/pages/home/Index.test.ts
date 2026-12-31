@@ -76,9 +76,36 @@ describe('Studio workbench home', () => {
     expect(destinations.some((item) => 'path' in item)).toBe(false);
   });
 
-  it('registers every navigable capability without changing default four groups', () => {
-    expect([...HOME_CAPABILITY_DEFINITIONS.keys()].sort()).toEqual([...CAPABILITY_KEYS].sort());
-    expect(HOME_CATEGORIES.map((category) => category.candidates.length)).toEqual([5, 4, 4, 4]);
+  it('keeps hidden services out of the four home groups and custom scene options', () => {
+    expect([...HOME_CAPABILITY_DEFINITIONS.keys()].sort()).toEqual(
+      CAPABILITY_KEYS.filter((key) => !['producer', 'hailuo', 'luma'].includes(key)).sort()
+    );
+    expect(HOME_CATEGORIES.map((category) => category.candidates.length)).toEqual([5, 4, 4, 3]);
+  });
+
+  it('does not expose an unlisted service through stale tenant settings', () => {
+    const wrapper = mountHome({
+      id: 'tenant',
+      features: {
+        luma: { enabled: true },
+        producer: { enabled: true },
+        hailuo: { enabled: true },
+        veo: { enabled: true }
+      },
+      home: {
+        scenes: [
+          {
+            id: 'video',
+            title: 'Video',
+            tools: [{ capability: 'luma' }, { capability: 'hailuo' }, { capability: 'veo' }]
+          }
+        ]
+      }
+    });
+    const vm = wrapper.vm as any;
+    expect([...vm.enabledKeys]).toEqual(['veo']);
+    expect(vm.categories[0].items.map((item: any) => item.capability)).toEqual(['veo']);
+    wrapper.unmount();
   });
 
   it('renders configured scenes in tenant order and filters disabled tools', () => {

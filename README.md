@@ -4,7 +4,7 @@
 
 ### The open-source, self-hostable **all-in-one AI app**
 
-**Every model in one app — ChatGPT · Claude · Gemini · Grok · DeepSeek · Kimi · Midjourney · Flux · Suno · Veo · Kling · Hailuo · Wan — deploy your own in minutes. One AceData key. MIT licensed.**
+**Every model in one app — ChatGPT · Claude · Gemini · Grok · DeepSeek · Kimi · Midjourney · Flux · Suno · Veo · Kling · Wan — deploy your own in minutes. One AceData key. MIT licensed.**
 
 一个开源、可自托管的**全能 AI 应用** —— 聊天 / 图片 / 音乐 / 视频 的所有模型,一处搞定。几分钟部署你自己的,一个 AceData key 即可使用,MIT 协议。
 
@@ -65,8 +65,8 @@ Custom capability names configured in site settings also appear in browser tab t
 | ----------------------- | --------------------------------------------------------------------------- |
 | 💬 **AI Chat**          | ChatGPT · Claude · Gemini · Grok · DeepSeek · Kimi                          |
 | 🖼️ **AI Image**         | Midjourney · Flux · OpenAI Image · Seedream · NanoBanana · QR Art           |
-| 🎵 **AI Music & Voice** | Suno · ACE Music · Producer · Fish (TTS)                                                |
-| 🎬 **AI Video**         | Veo · Kling · Luma · Hailuo · Pixverse · Seedance · Pika · Wan · Grok Video |
+| 🎵 **AI Music & Voice** | Suno · ACE Music · Fish (TTS)                                                |
+| 🎬 **AI Video**         | Veo · Kling · Pixverse · Seedance · Pika · Wan · Grok Video |
 
 Suno includes Simple and Custom song creation, audio upload/recording, covers and extensions,
 section replacement, vocals/accompaniment, mashups, Inspiration from 1–4 audio references,
