@@ -54,7 +54,7 @@
                     <edit-icon :size="16" aria-hidden="true" focusable="false" />
                   </el-button>
                 </el-tooltip>
-                <el-tooltip :content="$t('chat.scheduledTasks.duplicate')" placement="top">
+                <el-tooltip v-if="!managementOnly" :content="$t('chat.scheduledTasks.duplicate')" placement="top">
                   <el-button
                     text
                     class="icon-action"
@@ -123,6 +123,13 @@
               }}</span>
             </div>
             <el-skeleton v-if="runsLoading" :rows="3" animated />
+            <el-empty
+              v-else-if="runsFailed && !runs.length"
+              :description="$t('chat.scheduledTasks.loadError')"
+              class="empty"
+            >
+              <el-button @click="loadTaskRuns(selectedTask.id)">{{ $t('common.button.refresh') }}</el-button>
+            </el-empty>
             <el-empty v-else-if="!runs.length" :description="$t('chat.scheduledTasks.noRuns')" />
             <template v-else>
               <div class="run-list">
@@ -207,6 +214,7 @@
             </el-select>
           </div>
           <el-dropdown
+            v-if="!managementOnly"
             split-button
             type="primary"
             :disabled="saving"
@@ -243,9 +251,17 @@
       </div>
 
       <template v-if="!isTaskDetail && activeTab === 'tasks'">
+        <p v-if="managementOnly" class="hint" role="status">{{ $t('chat.scheduledTasks.creationUnavailable') }}</p>
         <el-skeleton v-if="loading" :rows="4" animated class="loading-block" />
 
-        <div v-else-if="!tasks.length && !taskSearch.trim()" class="template-empty">
+        <el-empty
+          v-else-if="tasksFailed && !tasks.length"
+          :description="$t('chat.scheduledTasks.loadError')"
+          class="empty"
+        >
+          <el-button @click="loadTasks()">{{ $t('common.button.refresh') }}</el-button>
+        </el-empty>
+        <div v-else-if="!managementOnly && !tasks.length && !taskSearch.trim()" class="template-empty">
           <h3>{{ $t('chat.scheduledTemplates.emptyTitle') }}</h3>
           <p>{{ $t('chat.scheduledTemplates.emptyDescription') }}</p>
           <div class="template-empty-actions">
@@ -256,7 +272,11 @@
           </div>
         </div>
 
-        <el-empty v-else-if="!tasks.length" :description="$t('chat.scheduledTasks.noSearchResults')" class="empty" />
+        <el-empty
+          v-else-if="!tasks.length"
+          :description="$t(taskSearch.trim() ? 'chat.scheduledTasks.noSearchResults' : 'common.message.noData')"
+          class="empty"
+        />
 
         <template v-else-if="tasks.length">
           <div class="task-list card-gap">
@@ -330,7 +350,7 @@
                       <edit-icon :size="16" aria-hidden="true" focusable="false" />
                     </el-button>
                   </el-tooltip>
-                  <el-tooltip :content="$t('chat.scheduledTasks.duplicate')" placement="top">
+                  <el-tooltip v-if="!managementOnly" :content="$t('chat.scheduledTasks.duplicate')" placement="top">
                     <el-button
                       text
                       class="icon-action"
@@ -432,6 +452,13 @@
 
         <el-skeleton v-if="allRunsLoading" :rows="4" animated class="loading-block" />
 
+        <el-empty
+          v-else-if="allRunsFailed && !allRuns.length"
+          :description="$t('chat.scheduledTasks.loadError')"
+          class="empty"
+        >
+          <el-button @click="loadAllRuns()">{{ $t('common.button.refresh') }}</el-button>
+        </el-empty>
         <el-empty v-else-if="!allRuns.length" :description="$t('chat.scheduledTasks.noRuns')" class="empty" />
 
         <template v-else>
@@ -507,7 +534,7 @@
     </div>
 
     <scheduled-template-wizard
-      v-if="token"
+      v-if="token && !managementOnly"
       v-model="showTemplateWizard"
       :token="token"
       :initial-category="templateInitialCategory"
@@ -912,6 +939,7 @@ import type {
   IScheduledExecution
 } from '@/operators/scheduledTasks';
 import { findSavedChatModel, CHAT_MODEL_GROUPS, CHAT_MODEL_NAME_GPT_5_6_SOL } from '@/constants';
+import { isApiToken } from '@/utils/tokenExchange';
 import { credentialSelection } from '@/utils/credentialSelection';
 import { getSurface, isDesktop } from '@/utils/surface';
 import { desktopBridge, localExec, type LocalToolSpec } from '@/utils/desktop';
@@ -1021,6 +1049,9 @@ export default defineComponent({
       taskSearch: '',
       taskSearchTimer: null as ReturnType<typeof setTimeout> | null,
       tasksRequestId: 0,
+      tasksFailed: false,
+      allRunsFailed: false,
+      runsFailed: false,
       taskView: 'compact' as TaskView,
       connectorCatalog: [] as IConnectorCatalogItem[],
       connectorSkills: [] as IAuthorizableSkill[],
@@ -1122,6 +1153,9 @@ export default defineComponent({
       }
       if (surface === 'web') return this.$t('chat.scheduledTasks.form.executionWebUnsupported') as string;
       return this.$t('chat.scheduledTasks.form.executionDeviceUnavailable') as string;
+    },
+    managementOnly(): boolean {
+      return isApiToken(this.token);
     },
     selection(): string | undefined {
       return credentialSelection(this.$store.state.chat?.credential);
@@ -1256,6 +1290,19 @@ export default defineComponent({
       if (this.taskSearchTimer) clearTimeout(this.taskSearchTimer);
       this.taskSearchTimer = null;
       this.tasks = [];
+      this.tasksFailed = false;
+      this.allRunsRequestId += 1;
+      this.allRuns = [];
+      this.allRunsCount = 0;
+      this.allRunsPage = 1;
+      this.allRunsLoading = false;
+      this.allRunsFailed = false;
+      this.runsFailed = false;
+      this.taskLoading = false;
+      this.taskLinkNotFound = false;
+      this.runPollInFlight = false;
+      this.runPollSeq += 1;
+      this.stopRunPolling();
       this.taskCount = 0;
       this.page = 1;
       this.loading = false;
@@ -1264,13 +1311,11 @@ export default defineComponent({
       this.connectorSkills = [];
       this.connectorMcpServers = [];
       this.connectorTemplates = [];
-      if (!selected) {
-        this.selectedTask = null;
-        this.runs = [];
-        this.runsRequestId += 1;
-        this.stopRunPolling();
-        return;
-      }
+      this.selectedTask = null;
+      this.runs = [];
+      this.runsRequestId += 1;
+      if (!selected) return;
+      if (this.activeTab === 'runs') void this.loadAllRuns();
       void this.loadTasks();
       if (this.$route?.params?.id) {
         void this.openTaskFromRoute(this.$route.params.id as string);
@@ -1283,8 +1328,6 @@ export default defineComponent({
       if (localStorage.getItem('scheduled-tasks-view') === 'rich') this.taskView = 'rich';
     } catch {
       // Keep the compact default when storage is unavailable.
-    }
-    if (typeof this.$store?.dispatch === 'function') {
     }
     await this.loadTasks();
     if (this.$route?.params?.id) {
@@ -1373,6 +1416,7 @@ export default defineComponent({
           await this.loadTasks(silent);
           return;
         }
+        this.tasksFailed = false;
         this.tasks = items;
         this.taskCount = count;
         if (
@@ -1382,7 +1426,9 @@ export default defineComponent({
           void this.loadConnectorIcons();
         }
       } catch {
-        if (requestId === this.tasksRequestId) ElMessage.error(this.$t('chat.scheduledTasks.loadError') as string);
+        if (requestId !== this.tasksRequestId) return;
+        this.tasksFailed = true;
+        ElMessage.error(this.$t('chat.scheduledTasks.loadError') as string);
       } finally {
         if (requestId === this.tasksRequestId) this.loading = false;
       }
@@ -1404,6 +1450,8 @@ export default defineComponent({
         return;
       }
       if (!this.token) return;
+      const selection = this.selection;
+      const current = () => this.selection === selection && this.$route.params.id === id;
       this.taskLinkNotFound = false;
       this.taskLoading = true;
       this.selectedTask = null;
@@ -1416,18 +1464,18 @@ export default defineComponent({
         // for tasks outside the currently loaded page.
         const task =
           this.tasks.find((item) => item.id === id) ?? (await scheduledTasksOperator.getTask(this.token, id));
-        if (this.$route.params.id !== id) return;
+        if (!current()) return;
         this.activeTab = 'tasks';
         this.taskLoading = false;
         void this.$nextTick(() => this.$el?.scrollTo?.({ top: 0 }));
         await this.selectTask(task);
       } catch {
-        if (this.$route.params.id === id) {
+        if (current()) {
           this.selectedTask = null;
           this.taskLinkNotFound = true;
         }
       } finally {
-        if (this.$route.params.id === id) this.taskLoading = false;
+        if (current()) this.taskLoading = false;
       }
     },
     closeTaskLink() {
@@ -1453,10 +1501,12 @@ export default defineComponent({
         // newer request overtook this one mid-flight.
         if (requestId !== this.runsRequestId) return;
         if (this.selectedTask?.id !== taskId) return;
+        this.runsFailed = false;
         this.runs = items;
         this.runPollFailures = 0;
       } catch {
         if (requestId !== this.runsRequestId) return;
+        this.runsFailed = true;
         this.runPollFailures += 1;
         if (!silent) ElMessage.error(this.$t('chat.scheduledTasks.loadError') as string);
       } finally {
@@ -1508,11 +1558,13 @@ export default defineComponent({
         });
         // Drop the response if the user changed filter/page mid-flight.
         if (requestId !== this.allRunsRequestId) return;
+        this.allRunsFailed = false;
         this.allRuns = items;
         this.allRunsCount = count;
         this.runPollFailures = 0;
       } catch {
         if (requestId !== this.allRunsRequestId) return;
+        this.allRunsFailed = true;
         this.runPollFailures += 1;
         // A poll runs unattended; a transient network blip shouldn't spray
         // toasts at a user who never asked for this request.
@@ -1599,7 +1651,7 @@ export default defineComponent({
       }
     },
     openTemplateGallery() {
-      if (this.saving) return;
+      if (this.saving || this.managementOnly) return;
       this.templateInitialCategory = String(this.$route.query.template_category ?? '');
       this.showTemplateWizard = true;
     },
@@ -1612,7 +1664,7 @@ export default defineComponent({
       void this.loadTasks(true);
     },
     openCreate() {
-      if (this.saving) return;
+      if (this.saving || this.managementOnly) return;
       this.editingTask = null;
       this.form = this.emptyForm();
       this.ensureVisibleFormModel();
@@ -1734,7 +1786,7 @@ export default defineComponent({
     // `enabled` and registers them with the scheduler before the response
     // lands, so a silent copy could fire once before the user could review it.
     openDuplicate(task: IScheduledTask) {
-      if (this.saving) return;
+      if (this.saving || this.managementOnly) return;
       this.editingTask = null;
       this.form = {
         ...this.taskToForm(task),

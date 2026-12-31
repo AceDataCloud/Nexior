@@ -113,6 +113,82 @@ describe('chat/ScheduledTasks — cloud timing', () => {
   });
   afterEach(() => vi.restoreAllMocks());
 
+  it('shows a retry instead of empty tasks or history when requests fail', async () => {
+    vi.spyOn(ElMessage, 'error').mockImplementation(() => undefined as never);
+    vi.mocked(scheduledTasksOperator.listTasks).mockRejectedValueOnce(new Error('offline'));
+    vi.spyOn(scheduledTasksOperator, 'listAllRuns')
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValue({ items: [], count: 0 });
+    const wrapper = mountComponent(
+      { token: 'tok' },
+      {
+        ElEmpty: { props: ['description'], template: '<div>{{ description }}<slot /></div>' },
+        ElButton: { template: '<button><slot /></button>' }
+      }
+    );
+    await flushPromises();
+    expect(wrapper.find('.template-empty').exists()).toBe(false);
+    expect(wrapper.text()).toContain('chat.scheduledTasks.loadError');
+    await wrapper.get('.empty button').trigger('click');
+    await flushPromises();
+    expect(wrapper.find('.template-empty').exists()).toBe(true);
+    await wrapper.findAll('[role="tab"]')[1].trigger('click');
+    await flushPromises();
+    expect(wrapper.text()).toContain('chat.scheduledTasks.loadError');
+    expect(wrapper.text()).not.toContain('chat.scheduledTasks.noRuns');
+    await wrapper.get('.empty button').trigger('click');
+    await flushPromises();
+    expect(wrapper.text()).toContain('chat.scheduledTasks.noRuns');
+  });
+
+  it('loads the active history tab after exchange and discards results from the old selection', async () => {
+    const credential = reactive({ token: '', token_once: true, id: 'first', user_id: 'user', application_id: 'app' });
+    const wrapper = mountComponent(credential);
+    let resolveOld!: (result: { items: IScheduledRun[]; count: number }) => void;
+    const history = vi
+      .spyOn(scheduledTasksOperator, 'listAllRuns')
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            resolveOld = resolve;
+          })
+      )
+      .mockResolvedValue({ items: [], count: 0 });
+    await wrapper.findAll('[role="tab"]')[1].trigger('click');
+    expect(history).not.toHaveBeenCalled();
+    credential.token = 'eyJ0eXAiOiJhdCtqd3QifQ.e30.c2ln';
+    await flushPromises();
+    expect(history).toHaveBeenCalledOnce();
+    credential.token += 'renewed';
+    await flushPromises();
+    expect(history).toHaveBeenCalledOnce();
+    credential.id = 'second';
+    await flushPromises();
+    expect(history).toHaveBeenCalledTimes(2);
+    resolveOld({ items: [{ id: 'old', task_id: 'old', status: 'success', scheduled_at: 1 }], count: 1 });
+    await flushPromises();
+    expect(wrapper.find('.run-item').exists()).toBe(false);
+  });
+
+  it('keeps new, copy and template creation unavailable with an exchanged bearer', async () => {
+    const wrapper = mountComponent({ token: 'eyJ0eXAiOiJhdCtqd3QifQ.e30.c2ln' });
+    await flushPromises();
+    expect(wrapper.text()).toContain('chat.scheduledTasks.creationUnavailable');
+    expect(wrapper.find('.template-empty').exists()).toBe(false);
+    const vm = wrapper.vm as unknown as {
+      openCreate: () => void;
+      openDuplicate: (task: IScheduledTask) => void;
+      openTemplateGallery: () => void;
+      showTemplateWizard: boolean;
+      showCreateDialog: boolean;
+    };
+    vm.openCreate();
+    vm.openDuplicate(editedTask);
+    vm.openTemplateGallery();
+    expect(vm.showCreateDialog).toBe(false);
+    expect(vm.showTemplateWizard).toBe(false);
+  });
+
   it.each([0, 300])('round-trips jitter=%s and the exact schedule when editing only the prompt', async (jitter) => {
     const saved: IScheduledTask = {
       ...editedTask,
