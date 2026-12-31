@@ -4,7 +4,6 @@ type Login = { user: string; account: string; origin: string };
 type Runtime = {
   enabled: () => boolean;
   current: () => Login | undefined;
-  scheduled?: () => boolean;
   post: (
     path: '/auth/delegations/' | '/auth/exchange/' | '/credentials/',
     account: string,
@@ -214,7 +213,9 @@ export function becameWriteOnly(credential: ICredential | undefined, fresh: IApp
   );
 }
 
-export const scheduledEnabled = () => runtime?.scheduled?.() === true;
+// Use the authenticated holder's live Token Once decision. A protected row can
+// outlive a rollout rollback, so the presence of an API JWT alone is not enough.
+export const scheduledEnabled = () => runtime?.enabled() === true;
 
 // A consent is for one wire operation, not a reusable service credential.
 export async function scheduledConsent(value: string, body: object) {

@@ -9,7 +9,6 @@ import { configureTokenExchange, resetTokenExchange } from './tokenExchange';
 export function installTokenExchange() {
   configureTokenExchange({
     enabled: () => store.getters.config?.features?.['api-key-once'] === true,
-    scheduled: () => store.getters.config?.features?.['scheduled-execution-grants'] === true,
     current() {
       const user = store.state.user?.id;
       const account = store.state.token?.access;

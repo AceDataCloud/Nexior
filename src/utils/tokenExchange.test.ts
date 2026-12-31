@@ -8,6 +8,7 @@ import {
   resetTokenExchange,
   existingKey,
   resolveServiceToken,
+  scheduledEnabled,
   setApplication
 } from './tokenExchange';
 import { cleanCredentialStorage, credentialSnapshot } from './credentialStorage';
@@ -423,17 +424,9 @@ it('protects different holders independently and keeps an existing legacy select
   expect(post).not.toHaveBeenCalled();
 });
 
-it('requires opt-in, binds each delegated request to its wire intent and scrubs the consent', async () => {
+it('uses the Token Once rollout, binds each delegated request to its wire intent and scrubs the consent', async () => {
   const { createHash, webcrypto } = await import('node:crypto');
   vi.stubGlobal('crypto', webcrypto);
-  let allowed = false;
-  configureTokenExchange({
-    enabled: () => true,
-    scheduled: () => allowed,
-    current: () => ({ origin, account, user: 'holder' }),
-    post,
-    failed
-  });
   const token = await select();
   const client = axios.create();
   installServiceRequestAuthGuard(client);
@@ -454,8 +447,14 @@ it('requires opt-in, binds each delegated request to its wire intent and scrubs 
     expect(JSON.parse(config.data)).toEqual({ ...body, delegation: { secret: proof } });
     return { data: {}, status: 200, statusText: 'OK', headers: {}, config };
   };
+  // Even if a valid exchanged JWT remains after rollback, only the live
+  // api-key-once decision can start a new delegation.
+  enabled = false;
+  expect(scheduledEnabled()).toBe(false);
   await expect(request()).rejects.toThrow();
-  allowed = true;
+  expect(post).toHaveBeenCalledTimes(1);
+  enabled = true;
+  expect(scheduledEnabled()).toBe(true);
   await expect(request({ execution: 'local' })).rejects.toThrow();
   await expect(request({ delegation: { secret: proof } })).rejects.toThrow();
   post.mockResolvedValueOnce({ subject_token: proof, expires_in: 120 });

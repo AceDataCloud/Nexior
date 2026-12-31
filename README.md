@@ -133,11 +133,11 @@ Create an API key and review current pricing at **[platform.acedata.cloud](https
 
 ## Scheduled tasks with one-time API keys / 一次展示 API Key 与定时任务
 
-Studio uses short-lived API tokens to manage scheduled tasks. Existing cloud tasks keep their saved authorization. With `scheduled-execution-grants` enabled, confirm creation or edit and save a task to replace its authorization under the original credential. Refreshing the page never migrates or renews tasks. Grants last at most 90 days and may end sooner. Edit and confirm again before expiry.
+Studio uses short-lived API tokens to manage scheduled tasks. Existing cloud tasks keep their saved authorization. With `api-key-once` enabled for the signed-in holder, confirm creation or edit and save a task to replace its authorization under the original credential. Refreshing the page never migrates or renews tasks. Grants last at most 90 days and may end sooner. Edit and confirm again before expiry.
 
-This rollout only enables cloud tasks. Local execution still requires an existing durable credential. Keep the flag off until Auth and every AIChat2 worker are upgraded. Revoking a delegation stops new exchanges; an already issued API JWT may remain valid for up to 600 seconds.
+This rollout only enables cloud tasks. Local execution still requires an existing durable credential. There is no second user rollout. Deploy Auth and all AIChat2 workers before this client. Revoking a delegation stops new exchanges; an already issued API JWT may remain valid for up to 600 seconds.
 
-已有云端任务沿用旧授权。开通云端定时任务授权后，使用原凭据编辑并确认保存，才会替换该任务的授权。刷新页面不会迁移或续期。授权最长 90 天，到期前请重新编辑并确认。本次不包含桌面本地执行，撤销后已签发的 API JWT 最多还可使用 600 秒。
+已有云端任务沿用旧授权。云端定时任务沿用 `api-key-once` 的用户灰度，无需单独开启。使用原凭据编辑并确认保存，才会替换该任务的授权。刷新页面不会迁移或续期。授权最长 90 天，到期前请重新编辑并确认。本次不包含桌面本地执行，撤销后已签发的 API JWT 最多还可使用 600 秒。
 
 ## Help and feedback / 帮助与反馈
 
