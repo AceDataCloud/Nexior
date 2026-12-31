@@ -131,6 +131,12 @@ Create an API key and review current pricing at **[platform.acedata.cloud](https
 
 ---
 
+## Scheduled tasks with one-time API keys / 一次展示 API Key 与定时任务
+
+Studio can use a short-lived API token to view run history and manage existing tasks. Existing cloud runs use the authorization saved with the task, not the browser token. Creating or duplicating tasks (including from templates) and unattended desktop execution still require a persistent credential. Refreshing the page does not renew a task's authorization.
+
+Studio 使用短期 API 令牌时，可以查看运行记录、管理已有任务。已有云端任务运行时使用任务保存的授权，不依赖浏览器令牌。新建、复制、从模板创建任务及桌面端无人值守执行仍需要持久凭据。刷新页面不会续期任务授权。
+
 ## Help and feedback / 帮助与反馈
 
 Configure the floating Support dialog in **Settings → Site → Customer support contacts**.

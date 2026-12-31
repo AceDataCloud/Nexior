@@ -76,6 +76,25 @@ const requestOrigin = (config: InternalAxiosRequestConfig): string | undefined =
   }
 };
 
+// Scheduled tasks share a single POST route. Only let short API JWTs through for
+// actions that never save the caller's bearer. A cloud trigger uses the task's
+// existing execution credential, not the management request's Authorization.
+const scheduledManagementActions = new Set([
+  'retrieve_batch',
+  'retrieve',
+  'retrieve_runs',
+  'retrieve_runs_batch',
+  'retrieve_authorizable_skills',
+  'retrieve_template_batch',
+  'retrieve_template',
+  'preview_template',
+  'update',
+  'enable',
+  'delete',
+  'trigger',
+  'trigger_selected'
+]);
+
 export const installServiceRequestAuthGuard = (client: AxiosInstance = axios): (() => void) => {
   const sensitive = new WeakSet<InternalAxiosRequestConfig>();
   const interceptor = client.interceptors.request.use(async (config) => {
@@ -86,7 +105,9 @@ export const installServiceRequestAuthGuard = (client: AxiosInstance = axios): (
     if (token && isApiToken(token)) {
       if (!api) throw new CredentialNotReadyError();
       const scheduled = /^\/aichat2\/scheduled-tasks\/?$/.test(new URL(config.url || '', config.baseURL).pathname);
-      if (scheduled) throw new CredentialNotReadyError();
+      if (scheduled && (config.method !== 'post' || !scheduledManagementActions.has(config.data?.action))) {
+        throw new CredentialNotReadyError();
+      }
       const bearer = await resolveServiceToken(token);
       sensitive.add(config);
       config.headers.set('Authorization', 'Bearer ' + bearer);

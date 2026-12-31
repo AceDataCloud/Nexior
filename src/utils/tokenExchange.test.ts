@@ -13,6 +13,9 @@ import {
 import { cleanCredentialStorage, credentialSnapshot } from './credentialStorage';
 import type { IApplication, ICredential, ICredentialType } from '@/models';
 
+// The scheduled operator only needs site identity, not the browser UI barrel.
+vi.mock('@/utils', () => ({ currentSiteOrigin: () => 'studio.example' }));
+
 const post = vi.fn(),
   failed = vi.fn();
 const origin = 'https://studio.example';
@@ -203,7 +206,97 @@ it('coalesces concurrent calls and renews before expiry', async () => {
   expect(post).toHaveBeenCalledTimes(2);
   expect(await resolveServiceToken('manual')).toBe('manual');
 });
-it('keeps scheduled work and wallet calls on existing keys, and scrubs HTTP headers', async () => {
+it('loads both Studio scheduled tabs through the real operators without persisting the JWT on creation', async () => {
+  const { scheduledTasksOperator: tasks } = await import('@/operators/scheduledTasks');
+  const previous = axios.defaults.adapter;
+  const off = installServiceRequestAuthGuard();
+  const actions: string[] = [];
+  axios.defaults.adapter = async (config) => {
+    expect(config.headers.get('Authorization')).toBe('Bearer ' + ticket.access_token);
+    const { action } = JSON.parse(config.data);
+    actions.push(action);
+    return { data: { items: [{ id: action }], count: 1 }, status: 200, statusText: 'OK', headers: {}, config };
+  };
+  try {
+    const token = await select();
+    expect((await tasks.listTasks(token)).items[0].id).toBe('retrieve_batch');
+    expect((await tasks.listAllRuns(token)).items[0].id).toBe('retrieve_runs_batch');
+    await expect(
+      tasks.createTask(token, {
+        name: 'test',
+        schedule: { type: 'once', at: 1, tz: 'UTC' },
+        template: { model: 'test', question: 'test' }
+      })
+    ).rejects.toMatchObject({ code: 'credential_not_ready' });
+    await expect(
+      tasks.instantiateTemplate(token, { template_id: 'test', version: 1, inputs: {} })
+    ).rejects.toMatchObject({ code: 'credential_not_ready' });
+    expect(actions).toEqual(['retrieve_batch', 'retrieve_runs_batch']);
+  } finally {
+    off();
+    axios.defaults.adapter = previous;
+  }
+});
+
+it('allows existing scheduled tasks and history through the HTTP guard and renews before polling', async () => {
+  const client = axios.create();
+  installServiceRequestAuthGuard(client);
+  const sent = vi.fn();
+  client.defaults.adapter = async (config) => {
+    sent(JSON.parse(config.data).action, config.headers.get('authorization'));
+    return { data: {}, status: 200, statusText: 'OK', headers: {}, config };
+  };
+  const token = await select();
+  const send = (action: string) =>
+    client.post(
+      'https://api.acedata.cloud/aichat2/scheduled-tasks',
+      { action },
+      {
+        headers: { Authorization: 'Bearer ' + token }
+      }
+    );
+  for (const action of [
+    'retrieve_batch',
+    'retrieve',
+    'retrieve_runs',
+    'retrieve_runs_batch',
+    'retrieve_authorizable_skills',
+    'retrieve_template_batch',
+    'retrieve_template',
+    'preview_template',
+    'update',
+    'enable',
+    'delete',
+    'trigger',
+    'trigger_selected'
+  ]) {
+    const result = await send(action);
+    expect(sent).toHaveBeenLastCalledWith(action, 'Bearer ' + token);
+    expect(result.config.headers.has('Authorization')).toBe(false);
+  }
+  expect(post).toHaveBeenCalledOnce();
+  vi.advanceTimersByTime(46000);
+  post.mockResolvedValueOnce({ ...ticket, access_token: token + 'renewed' });
+  await send('retrieve_runs_batch');
+  expect(sent).toHaveBeenLastCalledWith('retrieve_runs_batch', 'Bearer ' + token + 'renewed');
+  expect(post).toHaveBeenCalledTimes(2);
+});
+
+it('does not send short bearers for new schedules, daemon or unknown actions', async () => {
+  const client = axios.create({ baseURL: 'https://api.acedata.cloud' });
+  installServiceRequestAuthGuard(client);
+  const adapter = vi.fn();
+  client.defaults.adapter = adapter;
+  const headers = { Authorization: 'Bearer ' + (await select()) };
+  for (const action of ['create', 'instantiate_template', 'claim_local_run', 'future_action', undefined]) {
+    await expect(client.post('/aichat2/scheduled-tasks/?x=1', { action }, { headers })).rejects.toMatchObject({
+      code: 'credential_not_ready'
+    });
+  }
+  expect(adapter).not.toHaveBeenCalled();
+});
+
+it('keeps legacy scheduled and wallet calls working, and scrubs HTTP headers', async () => {
   const client = axios.create();
   installServiceRequestAuthGuard(client);
   const send = vi.fn();
