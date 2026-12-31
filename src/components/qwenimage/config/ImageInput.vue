@@ -1,13 +1,11 @@
 <template>
   <div v-if="supported">
-    <div class="field">
-      <div class="label">
-        <div class="box">
-          <h2 class="title font-bold">{{ $t('qwenimage.name.imageUrls') }}</h2>
-          <info-icon :content="$t('qwenimage.description.imageUrls')" class="info" />
-        </div>
+    <div class="scenario-field-header">
+      <div class="flex min-w-0 items-center">
+        <h2 class="scenario-field-label">{{ $t('qwenimage.name.imageUrls') }}</h2>
+        <info-icon :content="$t('qwenimage.description.imageUrls')" />
       </div>
-      <div class="value">
+      <div class="value shrink-0">
         <el-upload
           ref="uploader"
           v-model:file-list="fileList"
@@ -201,39 +199,3 @@ export default defineComponent({
   }
 });
 </script>
-
-<style lang="scss" scoped>
-.field {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-
-  .label {
-    width: 30%;
-    display: flex;
-    align-items: center;
-
-    .box {
-      display: flex;
-      flex-direction: row;
-      align-items: center;
-
-      .title {
-        font-size: 14px;
-        margin: 0;
-      }
-
-      .info {
-        margin-left: 6px;
-      }
-    }
-  }
-
-  .value {
-    width: 160px;
-    display: flex;
-    justify-content: flex-end;
-  }
-}
-</style>

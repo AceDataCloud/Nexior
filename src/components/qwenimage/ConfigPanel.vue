@@ -1,24 +1,27 @@
 <template>
   <div class="flex flex-col h-full">
     <div class="flex-1 overflow-y-auto p-5 space-y-4">
-      <div>
-        <b>{{ $t('qwenimage.name.model') }}</b
-        ><el-select v-model="model" class="w-full"
-          ><el-option value="qwen-image-3.0" label="qwen-image-3.0" /><el-option
-            value="qwen-image-3.0-pro"
-            label="qwen-image-3.0-pro"
-        /></el-select>
-      </div>
-      <prompt-input /><image-input />
-      <div>
-        <b>{{ $t('qwenimage.name.size') }}</b
-        ><el-input v-model="size" placeholder="1024*1024" />
-      </div>
-      <div>
-        <b>{{ $t('qwenimage.name.count') }}</b
-        ><el-input-number v-model="n" :min="1" :max="6" />
-      </div>
-      <el-checkbox v-model="thinking">{{ $t('qwenimage.name.thinking') }}</el-checkbox>
+      <label class="scenario-option-row">
+        <span class="scenario-field-label">{{ $t('qwenimage.name.model') }}</span>
+        <el-select v-model="model" :aria-label="$t('qwenimage.name.model')">
+          <el-option value="qwen-image-3.0" label="qwen-image-3.0" />
+          <el-option value="qwen-image-3.0-pro" label="qwen-image-3.0-pro" />
+        </el-select>
+      </label>
+      <prompt-input />
+      <image-input />
+      <label class="scenario-option-row">
+        <span class="scenario-field-label">{{ $t('qwenimage.name.size') }}</span>
+        <el-input v-model="size" placeholder="1024*1024" />
+      </label>
+      <label class="scenario-option-row">
+        <span class="scenario-field-label">{{ $t('qwenimage.name.count') }}</span>
+        <el-input-number v-model="n" class="!w-full" :min="1" :max="6" />
+      </label>
+      <label class="scenario-field-header">
+        <span class="scenario-field-label">{{ $t('qwenimage.name.thinking') }}</span>
+        <el-switch v-model="thinking" :aria-label="$t('qwenimage.name.thinking')" />
+      </label>
     </div>
     <div class="px-5 pb-5">
       <service-pricing-summary :value="consumption" :service="service" /><el-button
@@ -34,7 +37,7 @@
 </template>
 <script lang="ts">
 import { defineComponent } from 'vue';
-import { ElButton, ElSelect, ElOption, ElInput, ElInputNumber, ElCheckbox } from 'element-plus';
+import { ElButton, ElSelect, ElOption, ElInput, ElInputNumber, ElSwitch } from 'element-plus';
 import PromptInput from './config/PromptInput.vue';
 import ImageInput from './config/ImageInput.vue';
 import ServicePricingSummary from '../common/ServicePricingSummary.vue';
@@ -49,7 +52,7 @@ export default defineComponent({
     ElOption,
     ElInput,
     ElInputNumber,
-    ElCheckbox,
+    ElSwitch,
     PromptInput,
     ImageInput,
     ServicePricingSummary

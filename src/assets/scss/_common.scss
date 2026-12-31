@@ -243,6 +243,10 @@ w3m-modal {
   padding: 0 !important;
 }
 
+.el-drawer.generator-drawer {
+  max-width: 100%;
+}
+
 .el-drawer.generator-drawer .el-drawer__body {
   padding: 0;
   overflow: hidden;
@@ -492,6 +496,8 @@ html.dark .el-dialog {
 
 .scenario-field-label {
   margin: 0;
+  hyphens: auto;
+  overflow-wrap: anywhere;
   color: var(--el-text-color-primary);
   font-size: var(--adc-font-size-sm);
   font-weight: var(--adc-font-weight-bold);

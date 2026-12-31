@@ -1,8 +1,10 @@
 <template>
-  <div class="field">
-    <h2 class="title">{{ $t('midjourney.name.translation') }}</h2>
-    <el-switch v-model="value" class="value" />
-    <info-icon :content="$t('midjourney.description.translation')" class="info" />
+  <div class="scenario-field-header">
+    <div class="flex items-center">
+      <h2 class="scenario-field-label">{{ $t('midjourney.name.translation') }}</h2>
+      <info-icon :content="$t('midjourney.description.translation')" />
+    </div>
+    <el-switch v-model="value" :aria-label="$t('midjourney.name.translation')" />
   </div>
 </template>
 
@@ -39,20 +41,3 @@ export default defineComponent({
   }
 });
 </script>
-
-<style lang="scss" scoped>
-.field {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-
-  .title {
-    font-size: 14px;
-    margin: 0;
-    width: 30%;
-  }
-  .value {
-    flex: 1;
-  }
-}
-</style>

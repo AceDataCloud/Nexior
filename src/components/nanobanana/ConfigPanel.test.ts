@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { flushPromises, shallowMount } from '@vue/test-utils';
-import { reactive } from 'vue';
+import { nextTick, reactive } from 'vue';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
@@ -65,7 +65,7 @@ it('sends an explicit auto aspect ratio when selected', async () => {
 });
 
 const mountPanel = (prompt = '') => {
-  const config = reactive({ model: 'nano-banana', prompt });
+  const config = reactive({ model: 'nano-banana', prompt, layers: false });
   const wrapper = shallowMount(ConfigPanel, {
     global: {
       mocks: {
@@ -99,6 +99,21 @@ describe('nanobanana/ConfigPanel', () => {
     mocks.walletMode = true;
     mocks.paymentState.quoteUsdc = undefined;
     mocks.paymentState.quoteLoading = false;
+  });
+
+  it('keeps conditional layer and background labels in the standard field layout', async () => {
+    const { wrapper, config } = mountPanel();
+    const labels = () => wrapper.findAll('label > .scenario-field-label').map((label) => label.text());
+    expect(labels()).toEqual([]);
+    config.model = 'nano-banana-3';
+    await nextTick();
+    expect(labels()).toEqual(['seedream.name.layerDecomposition', 'seedream.name.background']);
+    expect(wrapper.get('.scenario-field-header').findComponent({ name: 'ElSwitch' }).exists()).toBe(true);
+    expect(wrapper.get('.scenario-option-row').findComponent({ name: 'ElSelect' }).exists()).toBe(true);
+    config.layers = true;
+    await nextTick();
+    expect(labels()).toEqual(['seedream.name.layerDecomposition']);
+    expect(wrapper.find('.scenario-option-row').exists()).toBe(false);
   });
 
   it('disables generation and skips wallet quotes for blank prompts', async () => {
