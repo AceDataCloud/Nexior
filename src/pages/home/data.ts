@@ -11,12 +11,10 @@ import {
   ROUTE_KLING_INDEX,
   ROUTE_MIDJOURNEY_INDEX,
   ROUTE_QRART_INDEX,
-  ROUTE_LUMA_INDEX,
   ROUTE_PIKA_INDEX,
   ROUTE_SORA_INDEX,
   ROUTE_PIXVERSE_INDEX,
   ROUTE_FLUX_INDEX,
-  ROUTE_HAILUO_INDEX,
   ROUTE_MINIMAX_INDEX,
   ROUTE_OMNI_INDEX,
   ROUTE_POIVELLE_INDEX,
@@ -29,7 +27,6 @@ import {
   ROUTE_MAESTRO_INDEX,
   ROUTE_NANOBANANA_INDEX,
   ROUTE_OPENAIIMAGE_INDEX,
-  ROUTE_PRODUCER_INDEX,
   ROUTE_ACEMUSIC_INDEX,
   ROUTE_SEEDANCE_INDEX,
   ROUTE_SEEDREAM_INDEX,
@@ -198,7 +195,6 @@ export const HOME_CATEGORIES: HomeCategory[] = [
     candidates: [
       capability('suno', ROUTE_SUNO_INDEX, 'Suno', 'intro.model.suno', ''),
       capability('acemusic', ROUTE_ACEMUSIC_INDEX, 'ACE Music', 'acemusic.description', ''),
-      capability('producer', ROUTE_PRODUCER_INDEX, 'Producer', 'intro.model.producer', ''),
       capability('fish', ROUTE_FISH_TTS_INDEX, 'Fish Audio', 'intro.model.fish', '')
     ]
   }
@@ -212,11 +208,9 @@ export const HOME_CAPABILITY_DEFINITIONS = new Map<CapabilityKey, HomeCapability
     capability('midjourney', ROUTE_MIDJOURNEY_INDEX, 'Midjourney', 'intro.model.midjourney', ''),
     capability('qrart', ROUTE_QRART_INDEX, 'QR Art', 'intro.model.qrart', ''),
     capability('flux', ROUTE_FLUX_INDEX, 'Flux', 'intro.model.flux', ''),
-    capability('luma', ROUTE_LUMA_INDEX, 'Luma', 'intro.model.luma', ''),
     capability('pika', ROUTE_PIKA_INDEX, 'Pika', 'intro.model.pika', ''),
     capability('sora', ROUTE_SORA_INDEX, 'Sora', 'intro.model.sora', ''),
     capability('pixverse', ROUTE_PIXVERSE_INDEX, 'Pixverse', 'intro.model.pixverse', ''),
-    capability('hailuo', ROUTE_HAILUO_INDEX, 'Hailuo', 'intro.model.hailuo', ''),
     capability('minimax', ROUTE_MINIMAX_INDEX, 'MiniMax', 'intro.model.minimax', ''),
     capability('omni', ROUTE_OMNI_INDEX, 'Omni', 'intro.model.omni', ''),
     capability('maestro', ROUTE_MAESTRO_INDEX, 'Maestro', 'intro.model.maestro', ''),

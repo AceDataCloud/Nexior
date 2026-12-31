@@ -100,10 +100,6 @@ import { ElTooltip, ElImage, ElPopover } from 'element-plus';
 import {
   ROUTE_INDEX,
   ROUTE_MIDJOURNEY_INDEX,
-  ROUTE_LUMA_INDEX,
-  ROUTE_LUMA_HISTORY,
-  ROUTE_HAILUO_INDEX,
-  ROUTE_HAILUO_HISTORY,
   ROUTE_SUNO_INDEX,
   ROUTE_SUNO_HISTORY,
   ROUTE_FLUX_INDEX,
@@ -138,7 +134,6 @@ import {
   ROUTE_MINIMAX_INDEX,
   ROUTE_OMNI_INDEX,
   ROUTE_WAN_INDEX,
-  ROUTE_PRODUCER_INDEX,
   ROUTE_ACEMUSIC_INDEX,
   ROUTE_FISH_TTS_INDEX,
   ROUTE_FISH_MODEL_INDEX,
@@ -168,8 +163,6 @@ import {
   GROKVIDEO_LOGO,
   OMNI_LOGO,
   SUNO_LOGO,
-  LUMA_LOGO,
-  HAILUO_LOGO,
   KLING_LOGO,
   VEO_LOGO,
   SORA_LOGO,
@@ -178,7 +171,6 @@ import {
   DIGITALHUMAN_LOGO,
   PIXVERSE_LOGO,
   WAN_LOGO,
-  PRODUCER_LOGO,
   ACEMUSIC_LOGO,
   FISH_LOGO,
   CHAT_MODEL_ICON_KIMI,
@@ -218,7 +210,6 @@ const NAV_CAPABILITY_BY_ROUTE: Partial<Record<string, CapabilityKey>> = {
   [ROUTE_QRART_INDEX]: 'qrart',
   [ROUTE_SEEDREAM_INDEX]: 'seedream',
   [ROUTE_SUNO_INDEX]: 'suno',
-  [ROUTE_PRODUCER_INDEX]: 'producer',
   [ROUTE_ACEMUSIC_INDEX]: 'acemusic',
   [ROUTE_FISH_TTS_INDEX]: 'fish',
   [ROUTE_SEEDANCE_INDEX]: 'seedance',
@@ -226,8 +217,6 @@ const NAV_CAPABILITY_BY_ROUTE: Partial<Record<string, CapabilityKey>> = {
   [ROUTE_PIKA_INDEX]: 'pika',
   [ROUTE_MINIMAX_INDEX]: 'minimax',
   [ROUTE_OMNI_INDEX]: 'omni',
-  [ROUTE_LUMA_INDEX]: 'luma',
-  [ROUTE_HAILUO_INDEX]: 'hailuo',
   [ROUTE_KLING_INDEX]: 'kling',
   [ROUTE_VEO_INDEX]: 'veo',
   [ROUTE_MAESTRO_INDEX]: 'maestro',
@@ -417,15 +406,6 @@ export default defineComponent({
           category: 'music'
         });
       }
-      if (this.$store?.state?.site?.features?.producer?.enabled) {
-        result.push({
-          route: { name: ROUTE_PRODUCER_INDEX },
-          displayName: this.$t('common.nav.producer'),
-          logo: PRODUCER_LOGO,
-          routes: [ROUTE_PRODUCER_INDEX],
-          category: 'music'
-        });
-      }
       if (this.$store?.state?.site?.features?.fish?.enabled) {
         result.push({
           route: { name: ROUTE_FISH_TTS_INDEX },
@@ -478,24 +458,6 @@ export default defineComponent({
           displayName: this.$t('common.nav.omni'),
           logo: OMNI_LOGO,
           routes: [ROUTE_OMNI_INDEX],
-          category: 'video'
-        });
-      }
-      if (this.$store?.state?.site?.features?.luma?.enabled) {
-        result.push({
-          route: { name: ROUTE_LUMA_INDEX },
-          displayName: this.$t('common.nav.luma'),
-          logo: LUMA_LOGO,
-          routes: [ROUTE_LUMA_INDEX, ROUTE_LUMA_HISTORY],
-          category: 'video'
-        });
-      }
-      if (this.$store?.state?.site?.features?.hailuo?.enabled) {
-        result.push({
-          route: { name: ROUTE_HAILUO_INDEX },
-          displayName: this.$t('common.nav.hailuo'),
-          logo: HAILUO_LOGO,
-          routes: [ROUTE_HAILUO_INDEX, ROUTE_HAILUO_HISTORY],
           category: 'video'
         });
       }
