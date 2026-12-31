@@ -78,6 +78,14 @@ if [ "$app" = studio-frontend ]; then
     exit 1
   fi
 fi
+# A final image may serve the old chunk, but must not carry it into a third release.
+for container in "$bridge_container" "$final_container"; do
+  docker exec "$container" test -s /opt/acedata/release-assets
+done
+if docker exec "$final_container" cat /opt/acedata/release-assets | grep -Fx old.js >/dev/null; then
+  echo 'previous-only chunk leaked into the new release manifest' >&2
+  exit 1
+fi
 current_asset=$(docker exec "$final_container" sed -n '1p' /opt/acedata/release-assets)
 [ -n "$current_asset" ]
 for container in "$bridge_container" "$final_container"; do

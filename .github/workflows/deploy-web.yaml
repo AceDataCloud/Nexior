@@ -33,6 +33,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           fetch-depth: 1
+          persist-credentials: false
 
       - name: Compute Docker Hub version tag
         id: docker_tag
@@ -59,10 +60,41 @@ jobs:
           BUILD_NUMBER="$(TZ=Asia/Shanghai date +%Y%m%d).$GITHUB_RUN_NUMBER"
           if (( GITHUB_RUN_ATTEMPT > 1 )); then BUILD_NUMBER+="-$GITHUB_RUN_ATTEMPT"; fi
           docker buildx build --pull --tag "ghcr.io/acedatacloud/studio-frontend:$BUILD_NUMBER" --push \
-            --provenance=mode=min --annotation "index:org.opencontainers.image.revision=$GITHUB_SHA" .
+            --provenance=mode=min \
+            --metadata-file "$RUNNER_TEMP/build.json" --annotation "index:org.opencontainers.image.revision=$GITHUB_SHA" .
+          echo "BUILD_NUMBER=$BUILD_NUMBER" >> "$GITHUB_ENV"
 
       - name: Publish final image to Docker Hub
         run: |
           docker buildx build \
             --tag "acedatacloud/nexior:${{ steps.docker_tag.outputs.version }}" \
             --tag acedatacloud/nexior:latest --push --cache-from type=gha .
+
+      - name: Record published Linux images
+        if: github.event_name == 'push'
+        shell: bash
+        run: |
+          set -euo pipefail
+          package=studio-frontend
+          image="ghcr.io/acedatacloud/$package"
+          index=$(jq -er '."containerimage.digest"' "$RUNNER_TEMP/build.json")
+          [[ $index =~ ^sha256:[a-f0-9]{64}$ ]] || exit 1
+          mkdir -p "$RUNNER_TEMP/$package"
+          docker buildx imagetools inspect --raw "$image@$index" |
+            jq -e --arg image "$image" '
+              select(.annotations["org.opencontainers.image.revision"] == env.GITHUB_SHA)
+              | [.manifests[] | select(.platform.os=="linux" and .platform.architecture=="amd64")]
+              | select(length == 1) | .[0].digest | select(test("^sha256:[a-f0-9]{64}$"))
+              | {repo:env.GITHUB_REPOSITORY, repo_id:(env.GITHUB_REPOSITORY_ID|tonumber),
+                 source:env.GITHUB_SHA, workflow:".github/workflows/deploy-web.yaml",
+                 run:(env.GITHUB_RUN_ID|tonumber), attempt:(env.GITHUB_RUN_ATTEMPT|tonumber),
+                 image:$image, tag:env.BUILD_NUMBER, digest:.}' > "$RUNNER_TEMP/$package/release.json"
+
+      - name: Upload studio-frontend receipt
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-studio-frontend-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/studio-frontend/release.json
+          if-no-files-found: error
+          retention-days: 90
