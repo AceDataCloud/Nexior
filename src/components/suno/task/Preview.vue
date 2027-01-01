@@ -517,7 +517,12 @@ export default defineComponent({
     },
     onReport(audio: any) {
       this.reportTargetId = audio?.id || '';
-      this.reportSnapshot = { prompt: audio?.prompt, title: audio?.title };
+      this.reportSnapshot = {
+        prompt: audio?.prompt,
+        title: audio?.title,
+        audio_url: audio?.audio_url,
+        video_url: audio?.video_url
+      };
       this.reportVisible = true;
     },
     shortModel(audio: ISunoAudio): string {

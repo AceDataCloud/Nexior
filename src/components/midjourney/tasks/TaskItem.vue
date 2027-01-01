@@ -91,7 +91,10 @@
           <report-button
             service="midjourney"
             :target-id="modelValue?.id"
-            :snapshot="{ prompt: modelValue?.request?.prompt }"
+            :snapshot="{
+              prompt: modelValue?.request?.prompt,
+              image_url: modelValue?.response?.raw_image_url || modelValue?.response?.image_url
+            }"
           />
         </div>
         <el-alert :closable="false" class="mt-2 success">
@@ -250,7 +253,7 @@
           <report-button
             service="midjourney"
             :target-id="modelValue?.id"
-            :snapshot="{ prompt: modelValue?.request?.prompt }"
+            :snapshot="{ prompt: modelValue?.request?.prompt, video_urls: modelValue?.response?.video_urls }"
           />
         </div>
         <el-alert :closable="false" class="mt-2 success">
@@ -406,7 +409,10 @@
           <report-button
             service="midjourney"
             :target-id="modelValue?.id"
-            :snapshot="{ image_url: modelValue?.request?.image_url }"
+            :snapshot="{
+              image_url: modelValue?.request?.image_url,
+              answer: modelValue?.response?.descriptions?.join('\n')
+            }"
           />
         </div>
         <el-alert :closable="false" class="mt-2 success">

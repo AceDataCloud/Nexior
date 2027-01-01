@@ -1,6 +1,7 @@
 <template>
   <div class="content-report-form">
     <p class="intro">{{ $t('common.message.reportIntro') }}</p>
+    <p v-if="snapshot" class="intro">{{ $t('common.message.reportEvidence') }}</p>
     <label v-if="requestTarget" class="target">
       <span>{{ $t('common.support.reportTarget') }}</span>
       <el-input v-model="target" maxlength="255" :placeholder="$t('common.support.reportTargetPlaceholder')" />
@@ -29,6 +30,7 @@
 </template>
 
 <script lang="ts">
+import { reportSnapshot } from './reportSnapshot';
 import { defineComponent } from 'vue';
 import { ElButton, ElInput, ElMessage, ElRadio, ElRadioGroup } from 'element-plus';
 import { contentReportOperator, IContentReportReason } from '@/operators';
@@ -44,10 +46,6 @@ const REASONS: IContentReportReason[] = [
   'ip',
   'other'
 ];
-
-// Keep the snapshot small — it only needs to give a moderator enough context
-// to judge the content once the user's own task row is gone.
-const MAX_SNAPSHOT_TEXT = 1000;
 
 export default defineComponent({
   name: 'ContentReportForm',
@@ -87,10 +85,6 @@ export default defineComponent({
     };
   },
   methods: {
-    truncate(value: unknown): unknown {
-      if (typeof value !== 'string') return value;
-      return value.length > MAX_SNAPSHOT_TEXT ? `${value.slice(0, MAX_SNAPSHOT_TEXT)}…` : value;
-    },
     async onSubmit() {
       if (this.submitting) return;
       if (!this.$store.getters.authenticated) {
@@ -108,15 +102,12 @@ export default defineComponent({
       }
       this.submitting = true;
       try {
-        const snapshot = this.snapshot
-          ? Object.fromEntries(Object.entries(this.snapshot).map(([k, v]) => [k, this.truncate(v)]))
-          : undefined;
         const { data } = await contentReportOperator.create({
           service: this.service,
           target_id: this.target.trim(),
           reason: this.reason,
           detail: this.detail,
-          snapshot
+          snapshot: reportSnapshot(this.snapshot)
         });
         this.$emit('submitted', data.id);
       } catch {
