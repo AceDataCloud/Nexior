@@ -64,7 +64,7 @@
     "description": "تعليمات حول إدخال النص"
   },
   "description.model": {
-    "message": "اختر نموذج Grok Imagine. :reverse يستخدم نقطة النهاية السريعة/القياسية؛ :official يستخدم نقطة النهاية الرسمية (جودة أعلى، يتم احتساب الرسوم حسب الثواني). grok-imagine-video-1.5:official يدعم فقط إنشاء الفيديو من الصور.",
+    "message": "اختر نموذجًا. يتطلب grok-imagine-video-1.5:official صورة.",
     "description": "تعليمات حول اختيار النموذج"
   },
   "description.ratio": {
@@ -72,11 +72,11 @@
     "description": "تعليمات حول نسبة العرض إلى الارتفاع"
   },
   "description.resolution": {
-    "message": "اختر دقة الإخراج. كلما كانت الدقة أعلى، زادت التكلفة لكل ثانية.",
+    "message": "قد تزيد تكلفة الدقة الأعلى في النماذج الرسمية.",
     "description": "تعليمات حول الدقة"
   },
   "description.duration": {
-    "message": "مدة الفيديو (بالثواني). يدعم 1.5-fast (عكسي) من 6 إلى 30 ثانية، ويتم احتساب الرسوم حسب المدة؛ بينما تدعم المتغيرات الأخرى من 1 إلى 15 ثانية، ويتم احتساب الرسوم حسب عدد الثواني الناتجة.",
+    "message": "من 1 إلى 15 ثانية، وتُحسب التكلفة لكل ثانية من الفيديو الناتج.",
     "description": "تعليمات حول المدة"
   },
   "description.image": {
@@ -94,10 +94,6 @@
   "placeholder.select": {
     "message": "يرجى الاختيار",
     "description": "نص بديل للاختيارات"
-  },
-  "model.fastReverse": {
-    "message": "Grok Imagine فيديو 1.5 سريع (6–30 ثانية)",
-    "description": "تسمية نموذج 1.5-fast العكسي"
   },
   "model.reverse": {
     "message": "Grok Imagine فيديو (قياسي، 1–15 ثانية)",

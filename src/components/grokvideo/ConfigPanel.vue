@@ -36,7 +36,7 @@ import { getConsumption } from '@/utils';
 import ScenarioPaymentMode from '../common/ScenarioPaymentMode.vue';
 import { isScenarioX402Enabled, scenarioPaymentState } from '@/utils/x402/scenarioPayment';
 import { buildGrokVideoRequest, grokvideoOperator } from '@/operators/grokvideo';
-import { isGrokVideoImageOnlyModel } from '@/constants';
+import { isGrokVideoImageOnlyModel, isSelectableGrokVideoModel } from '@/constants';
 
 export default defineComponent({
   name: 'GrokVideoConfigPanel',
@@ -67,6 +67,7 @@ export default defineComponent({
       return !isGrokVideoImageOnlyModel(this.$store.state.grokvideo?.config?.model);
     },
     consumption() {
+      if (!isSelectableGrokVideoModel(this.config?.model)) return undefined;
       return getConsumption(this.config, this.service?.cost);
     },
     service() {
@@ -105,6 +106,7 @@ export default defineComponent({
       state.quoteLoading = true;
       state.quoteUsdc = undefined;
       try {
+        if (!isSelectableGrokVideoModel(this.config?.model)) return;
         const quote = await grokvideoOperator.quote(buildGrokVideoRequest(this.config));
         if (runId === this.quoteRunId && state.mode === 'wallet') state.quoteUsdc = quote.amountUsdc;
       } catch (error) {

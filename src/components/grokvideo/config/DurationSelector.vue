@@ -16,13 +16,7 @@
 import { defineComponent } from 'vue';
 import { ElSelect, ElOption } from 'element-plus';
 import InfoIcon from '@/components/common/InfoIcon.vue';
-import {
-  GROKVIDEO_DEFAULT_DURATION,
-  GROKVIDEO_DURATION_OPTIONS,
-  getGrokVideoMaxDuration,
-  getGrokVideoMinDuration
-} from '@/constants';
-
+import { GROKVIDEO_DEFAULT_DURATION, GROKVIDEO_DURATION_OPTIONS } from '@/constants';
 export default defineComponent({
   name: 'GrokVideoDurationSelector',
   components: {
@@ -31,18 +25,8 @@ export default defineComponent({
     InfoIcon
   },
   computed: {
-    model(): string | undefined {
-      return this.$store.state.grokvideo?.config?.model;
-    },
-    // reverse 1.5-fast is 6-30s; every other variant is 1-15s.
-    maxDuration(): number {
-      return getGrokVideoMaxDuration(this.model);
-    },
-    minDuration(): number {
-      return getGrokVideoMinDuration(this.model);
-    },
     options(): { value: number; label: string }[] {
-      return GROKVIDEO_DURATION_OPTIONS.filter((d) => d >= this.minDuration && d <= this.maxDuration).map((d) => ({
+      return GROKVIDEO_DURATION_OPTIONS.map((d) => ({
         value: d,
         label: `${d}s`
       }));
@@ -60,21 +44,11 @@ export default defineComponent({
     }
   },
   watch: {
-    // Switching models clamps the value into the new model's [min, max] range.
-    maxDuration(max: number) {
-      if (this.value && this.value > max) {
-        this.value = max;
+    value: {
+      immediate: true,
+      handler(duration?: number) {
+        if (!duration || duration < 1 || duration > 15) this.value = GROKVIDEO_DEFAULT_DURATION;
       }
-    },
-    minDuration(min: number) {
-      if (this.value && this.value < min) {
-        this.value = min;
-      }
-    }
-  },
-  mounted() {
-    if (!this.value) {
-      this.value = GROKVIDEO_DEFAULT_DURATION;
     }
   }
 });

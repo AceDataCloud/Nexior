@@ -64,7 +64,7 @@
     "description": "有關提示輸入的說明"
   },
   "description.model": {
-    "message": "選擇 Grok Imagine 模型。:reverse 走快速/標準端點；:official 走官方端點（畫質更高，按秒計費）。grok-imagine-video-1.5:official 僅支持圖生視頻。",
+    "message": "請選擇模型。grok-imagine-video-1.5:official 必須上傳圖片。",
     "description": "模型選擇的說明"
   },
   "description.ratio": {
@@ -72,11 +72,11 @@
     "description": "有關畫面比例的說明"
   },
   "description.resolution": {
-    "message": "選擇輸出解析度。解析度越高，每秒消耗的額度越多。",
+    "message": "官方模型選擇更高解析度可能增加費用。",
     "description": "有關解析度的說明"
   },
   "description.duration": {
-    "message": "視頻時長（秒）。1.5-fast（反向）支持 6-30 秒，按時長分檔計費；其餘變體支持 1-15 秒，按輸出秒數計費。",
+    "message": "時長為 1–15 秒，按輸出秒數計費。",
     "description": "時長的說明"
   },
   "description.image": {
@@ -94,10 +94,6 @@
   "placeholder.select": {
     "message": "請選擇",
     "description": "選擇的佔位符"
-  },
-  "model.fastReverse": {
-    "message": "Grok Imagine 視頻 1.5 Fast（快速，6–30 秒）",
-    "description": "1.5-fast 反向模型標籤"
   },
   "model.reverse": {
     "message": "Grok Imagine 視頻（標準，1–15 秒）",
