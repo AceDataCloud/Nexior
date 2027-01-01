@@ -64,6 +64,8 @@
             service="openaiimage"
             :target-id="modelValue?.id"
             :snapshot="{
+              input_image_urls: referenceImages,
+              model: modelValue?.request?.model,
               prompt: modelValue?.request?.prompt,
               image_urls: images.map((image) => image?.image_url || image?.url)
             }"

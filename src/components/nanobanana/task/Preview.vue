@@ -288,6 +288,7 @@ export default defineComponent({
     },
     reportSnapshot(): Record<string, unknown> {
       return {
+        input_image_urls: this.modelValue?.request?.image_urls,
         prompt: this.modelValue?.request?.prompt,
         image_urls: this.images.map((image) => image.image_url).filter(Boolean),
         model: this.modelValue?.request?.model,

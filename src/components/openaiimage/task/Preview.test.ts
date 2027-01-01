@@ -42,6 +42,21 @@ const mountPreview = (response?: IOpenAIImageTask['response'], dispatch = vi.fn(
   });
 
 describe('openaiimage/task/Preview', () => {
+  it('reports the original reference separately from an edited result', async () => {
+    const wrapper = mountPreview();
+    await wrapper.setProps({
+      modelValue: {
+        id: 'task-1',
+        request: { prompt: 'edit', image_urls: ['https://example.org/in'] },
+        response: { task_id: 'task-1', success: true, data: [{ url: 'https://example.org/out' }] }
+      }
+    });
+    expect(wrapper.findComponent({ name: 'ReportButton' }).props('snapshot')).toMatchObject({
+      prompt: 'edit',
+      input_image_urls: ['https://example.org/in'],
+      image_urls: ['https://example.org/out']
+    });
+  });
   it('uses the GIF MIME type for an inline animated result', async () => {
     const wrapper = mountPreview({ task_id: 'task-1', success: true, data: [{ b64_json: 'R0lGODlh' }] });
     await wrapper.setProps({

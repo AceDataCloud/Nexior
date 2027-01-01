@@ -11,6 +11,20 @@ describe('report evidence', () => {
       audio_urls: ['https://example.org/song']
     });
   });
+  it('bounds input and output separately and drops private request fields', () => {
+    const images = Array.from({ length: 4 }, (_, i) => `https://example.org/${i}`);
+    expect(
+      reportSnapshot({
+        input_image_urls: ['blob:foo', 'https://user:pass@example.org', ...images],
+        image_urls: images,
+        callback_url: 'private'
+      })
+    ).toEqual({ input_image_urls: images, image_urls: images });
+    expect(reportSnapshot({ input_image_url: images[0], answer: 'description' })).toEqual({
+      input_image_urls: [images[0]],
+      answer: 'description'
+    });
+  });
   it('bounds layers and drops unusable links without dropping text', () => {
     const images = Array.from({ length: 6 }, (_, i) => `https://example.org/${i}`);
     const snapshot = reportSnapshot({

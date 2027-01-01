@@ -410,7 +410,8 @@
             service="midjourney"
             :target-id="modelValue?.id"
             :snapshot="{
-              image_url: modelValue?.request?.image_url,
+              action: 'describe',
+              input_image_url: modelValue?.request?.image_url,
               answer: modelValue?.response?.descriptions?.join('\n')
             }"
           />

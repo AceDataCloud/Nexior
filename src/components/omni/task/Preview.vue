@@ -65,7 +65,11 @@
           <report-button
             service="omni"
             :target-id="modelValue?.id"
-            :snapshot="{ prompt: modelValue?.request?.prompt, video_url: video?.video_url }"
+            :snapshot="{
+              input_image_urls: modelValue?.request?.image_urls,
+              prompt: modelValue?.request?.prompt,
+              video_url: video?.video_url
+            }"
           />
         </div>
         <el-alert :closable="false" class="mt-2 success">

@@ -57,7 +57,11 @@
           <report-button
             service="hailuo"
             :target-id="modelValue?.id"
-            :snapshot="{ prompt: modelValue?.request?.prompt, video_url: video?.video_url }"
+            :snapshot="{
+              input_image_url: modelValue?.request?.first_image_url,
+              prompt: modelValue?.request?.prompt,
+              video_url: video?.video_url
+            }"
           />
         </div>
         <el-alert :closable="false" class="mt-2 success">

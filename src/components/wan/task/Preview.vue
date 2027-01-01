@@ -53,7 +53,11 @@
           <report-button
             service="wan"
             :target-id="modelValue?.id"
-            :snapshot="{ prompt: modelValue?.request?.prompt, video_url: videoUrl }"
+            :snapshot="{
+              input_image_url: modelValue?.request?.image_url,
+              prompt: modelValue?.request?.prompt,
+              video_url: videoUrl
+            }"
           />
         </div>
         <el-alert :closable="false" class="mt-2 success">
