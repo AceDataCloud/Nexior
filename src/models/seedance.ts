@@ -1,3 +1,4 @@
+import type { TaskPage } from './common';
 export type SeedanceImageRole = 'first_frame' | 'last_frame' | 'reference_image';
 export type SeedanceTaskType = 'auto' | 'reference' | 'edit' | 'extend';
 export type SeedanceOutputFormat = 'mp4' | 'mov';
@@ -114,7 +115,4 @@ export interface ISeedanceTask {
 
 export type ISeedanceTaskResponse = ISeedanceTask;
 
-export interface ISeedanceTasksResponse {
-  count: number;
-  items: ISeedanceTask[];
-}
+export type ISeedanceTasksResponse = TaskPage<ISeedanceTask>;

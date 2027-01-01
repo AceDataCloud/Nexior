@@ -1,3 +1,4 @@
+import { commitHistory } from '@/store/factories/historyCursor';
 import { credentialSelection } from '@/utils/credentialSelection';
 import { createTaskActions } from '@/store/factories/createTaskActions';
 import { acemusicOperator } from '@/operators/acemusic';
@@ -9,14 +10,6 @@ import { isAcemusicTaskPending, mergeAcemusicTasks } from '@/utils/acemusic';
 const actions = createTaskActions<IAcemusicConfig, IAcemusicTask, IAcemusicTaskFilter>({
   serviceId: ACEMUSIC_SERVICE_ID,
   operator: acemusicOperator,
-  paginated: true,
-  buildFilter: (_root, args) => ({
-    ids: args.ids,
-    limit: args.limit,
-    offset: args.offset,
-    createdAtMin: args.createdAtMin,
-    createdAtMax: args.createdAtMax
-  }),
   isPending: isAcemusicTaskPending
 });
 export default {
@@ -52,8 +45,8 @@ export default {
     try {
       const { data } = await acemusicOperator.tasks(args, { token });
       if (selection !== credentialSelection(state.credential)) return [];
-      commit('setTasksItems', mergeAcemusicTasks(args.replace ? [] : state.tasks?.items || [], data.items || []));
-      commit('setTasksTotal', data.count);
+      const items = mergeAcemusicTasks(args.replace ? [] : state.tasks?.items || [], data.items || []);
+      commitHistory(commit, state.tasks, items, data, args);
       state.status.getTasks = Status.Success;
       return data.items || [];
     } catch (error) {

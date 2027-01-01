@@ -8,7 +8,6 @@ const actions = createTaskActions<INanobananaConfig, INanobananaTask, Record<str
   serviceId: NANOBANANA_SERVICE_ID,
   operator: nanobananaOperator,
   isPending: pendingUntilResponse,
-  paginated: true,
   type: 'images'
 });
 

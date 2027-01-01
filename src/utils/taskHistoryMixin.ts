@@ -45,7 +45,8 @@ export function taskHistoryMixin(storeModule: string) {
         );
       },
       historyHasMore(): boolean {
-        return !this.historyExhausted && Boolean((this as any).tasks?.items?.length);
+        const tasks = (this as any).$store.state[storeModule]?.tasks;
+        return tasks?.nextCursor !== null && !this.historyExhausted && Boolean(tasks?.items?.length);
       }
     },
     watch: {

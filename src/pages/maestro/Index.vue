@@ -137,17 +137,24 @@ export default defineComponent({
         el.scrollTop = el.scrollHeight;
       }
     },
-    async onGetTasks(payload?: { limit?: number; createdAtMin?: number; createdAtMax?: number; replace?: boolean }) {
+    async onGetTasks(payload?: {
+      limit?: number;
+      createdAtMin?: number;
+      createdAtMax?: number;
+      cursor?: string;
+      replace?: boolean;
+    }) {
       if (this.applicationsLoading || this.fetchingTasks) {
         return;
       }
-      const { limit = 5, createdAtMin, createdAtMax, replace } = this.historyQuery(payload);
+      const { limit = 5, createdAtMin, createdAtMax, cursor, replace } = this.historyQuery(payload);
       this.fetchingTasks = true;
       try {
         return await this.$store.dispatch('maestro/getTasks', {
           limit,
           createdAtMin,
           createdAtMax,
+          cursor,
           replace,
           ...(this.walletMode && !this.credential?.token ? { mode: 'x402', ids: this.walletTaskIds } : {})
         });

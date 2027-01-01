@@ -1,3 +1,4 @@
+import type { TaskPage } from './common';
 export type OmniResolution = '360p' | '720p' | '1080p' | '4K';
 export type OmniRatio = '16:9' | '9:16';
 
@@ -58,7 +59,4 @@ export interface IOmniTask {
 
 export type IOmniTaskResponse = IOmniTask;
 
-export interface IOmniTasksResponse {
-  count: number;
-  items: IOmniTask[];
-}
+export type IOmniTasksResponse = TaskPage<IOmniTask>;

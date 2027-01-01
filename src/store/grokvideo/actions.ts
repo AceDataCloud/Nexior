@@ -8,7 +8,6 @@ const actions = createTaskActions<IGrokVideoConfig, IGrokVideoTask, Record<strin
   serviceId: GROKVIDEO_SERVICE_ID,
   operator: grokvideoOperator,
   isPending: pendingByResponseState,
-  paginated: true,
   type: 'videos'
 });
 

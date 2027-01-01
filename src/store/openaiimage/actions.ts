@@ -7,8 +7,7 @@ import { pendingUntilResponse } from '@/store/factories/taskPolling';
 const actions = createTaskActions<IOpenAIImageConfig, IOpenAIImageTask, Record<string, unknown>>({
   serviceId: OPENAIIMAGE_SERVICE_ID,
   operator: openaiimageOperator,
-  isPending: pendingUntilResponse,
-  paginated: true
+  isPending: pendingUntilResponse
 });
 
 export default actions;

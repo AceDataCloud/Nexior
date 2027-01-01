@@ -1,3 +1,4 @@
+import type { TaskPage } from './common';
 export interface Song {
   id?: string;
   audio_url?: string;
@@ -315,10 +316,7 @@ export interface ISunoTask {
 
 export type ISunoTaskResponse = ISunoTask;
 
-export interface ISunoTasksResponse {
-  count: number;
-  items: ISunoTask[];
-}
+export type ISunoTasksResponse = TaskPage<ISunoTask>;
 
 export type SunoCustomModelStatus = 'queued' | 'uploading' | 'training' | 'ready' | 'failed' | 'archived';
 

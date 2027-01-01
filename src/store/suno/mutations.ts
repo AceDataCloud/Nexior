@@ -40,14 +40,6 @@ export const setTasksItems = (state: ISunoState, payload: ISunoTask[]): void => 
   state.tasks = newPayload;
 };
 
-export const setTasksTotal = (state: ISunoState, payload: number): void => {
-  const newPayload = {
-    ...state.tasks,
-    total: payload
-  } as typeof state.tasks;
-  state.tasks = newPayload;
-};
-
 export const setTasksActive = (state: ISunoState, payload: ISunoTask): void => {
   const newPayload = {
     ...state.tasks,
@@ -94,7 +86,6 @@ export default {
   setService,
   setTasksActive,
   setTasksItems,
-  setTasksTotal,
   setAudio,
   setPersonas,
   setCustomModels,

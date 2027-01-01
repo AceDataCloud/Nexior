@@ -10,7 +10,7 @@ export interface IMaestroState {
   tasks:
     | {
         items: IMaestroTask[] | undefined;
-        total: number | undefined;
+        nextCursor?: string | null;
         active: IMaestroTask | undefined;
       }
     | undefined;

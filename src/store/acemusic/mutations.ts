@@ -42,14 +42,6 @@ export const setTasksItems = (state: IAcemusicState, payload: IAcemusicTask[]): 
   state.tasks = newPayload;
 };
 
-export const setTasksTotal = (state: IAcemusicState, payload: number): void => {
-  const newPayload = {
-    ...state.tasks,
-    total: payload
-  } as typeof state.tasks;
-  state.tasks = newPayload;
-};
-
 export const setTasksActive = (state: IAcemusicState, payload: IAcemusicTask): void => {
   const newPayload = {
     ...state.tasks,
@@ -87,7 +79,6 @@ export default {
   setService,
   setTasksActive,
   setTasksItems,
-  setTasksTotal,
   setAudio,
   resetAll
 };

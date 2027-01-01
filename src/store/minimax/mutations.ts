@@ -34,14 +34,6 @@ export const setTasksItems = (state: IMinimaxState, payload: IMinimaxVideoTask[]
   state.tasks = newPayload;
 };
 
-export const setTasksTotal = (state: IMinimaxState, payload: number): void => {
-  const newPayload = {
-    ...state.tasks,
-    total: payload
-  } as typeof state.tasks;
-  state.tasks = newPayload;
-};
-
 export const setTasksActive = (state: IMinimaxState, payload: IMinimaxVideoTask): void => {
   const newPayload = {
     ...state.tasks,
@@ -63,6 +55,5 @@ export default {
   setService,
   setTasksActive,
   setTasksItems,
-  setTasksTotal,
   resetAll
 };

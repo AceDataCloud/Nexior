@@ -7,7 +7,7 @@ export interface IMidjourneyState {
   tasks:
     | {
         items: IMidjourneyTask[] | undefined;
-        total: number | undefined;
+        nextCursor?: string | null;
       }
     | undefined;
   credential: ICredential | undefined;

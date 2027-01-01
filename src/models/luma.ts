@@ -1,3 +1,4 @@
+import type { TaskPage } from './common';
 export interface ILumaConfig {
   action?: string;
   video_id?: string;
@@ -58,7 +59,4 @@ export interface ILumaTask {
 
 export type ILumaTaskResponse = ILumaTask;
 
-export interface ILumaTasksResponse {
-  count: number;
-  items: ILumaTask[];
-}
+export type ILumaTasksResponse = TaskPage<ILumaTask>;

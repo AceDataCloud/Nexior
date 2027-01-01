@@ -12,7 +12,7 @@ export interface IAcemusicState {
   tasks:
     | {
         items: IAcemusicTask[] | undefined;
-        total: number | undefined;
+        nextCursor?: string | null;
         active: IAcemusicTask | undefined;
       }
     | undefined;

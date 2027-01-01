@@ -40,14 +40,6 @@ export const setTasksItems = (state: IMaestroState, payload: IMaestroTask[]): vo
   state.tasks = newPayload;
 };
 
-export const setTasksTotal = (state: IMaestroState, payload: number): void => {
-  const newPayload = {
-    ...state.tasks,
-    total: payload
-  } as typeof state.tasks;
-  state.tasks = newPayload;
-};
-
 export const setTasksActive = (state: IMaestroState, payload: IMaestroTask): void => {
   const newPayload = {
     ...state.tasks,
@@ -69,6 +61,5 @@ export default {
   setService,
   setTasksActive,
   setTasksItems,
-  setTasksTotal,
   resetAll
 };

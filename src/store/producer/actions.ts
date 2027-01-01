@@ -93,10 +93,6 @@ export const setTasksItems = ({ commit }: any, payload: IProducerTask[]) => {
   commit('setTasksItems', payload);
 };
 
-export const setTasksTotal = ({ commit }: any, payload: number) => {
-  commit('setTasksTotal', payload);
-};
-
 export const setTasksActive = ({ commit }: any, payload: IProducerTask) => {
   commit('setTasksActive', payload);
 };
@@ -109,7 +105,6 @@ export const getTasks = async (
   { commit, state, rootState }: ActionContext<IProducerState, IRootState>,
   {
     replace,
-    offset,
     limit,
     createdAtMin,
     createdAtMax,
@@ -118,7 +113,6 @@ export const getTasks = async (
     ids
   }: {
     replace?: boolean;
-    offset?: number;
     limit?: number;
     createdAtMin?: number;
     createdAtMax?: number;
@@ -128,20 +122,18 @@ export const getTasks = async (
   }
 ): Promise<IProducerTask[]> => {
   return new Promise((resolve, reject) => {
-    console.debug('start to get tasks', offset, limit, createdAtMax, createdAtMin);
     const credential = state.credential;
     const token = credential?.token;
     if (mode === 'credits' && !token) return reject('no token');
     if (mode === 'x402' && !ids?.length) {
       commit('setTasksItems', []);
-      commit('setTasksTotal', 0);
       return resolve([]);
     }
     producerOperator
       .tasks(
         mode === 'x402'
           ? { ids, createdAtMin, createdAtMax, type: 'audios' }
-          : { userId: rootState?.user?.id, createdAtMin, createdAtMax, cursor, type: 'audios' },
+          : { userId: rootState?.user?.id, limit, createdAtMin, createdAtMax, cursor, type: 'audios' },
         mode === 'x402' ? { mode: 'x402' } : { token }
       )
       .then((response) => {
@@ -154,7 +146,6 @@ export const getTasks = async (
         // sort and de-duplicate using created_at
         const mergedItems = mergeAndSortLists(existingItems, newItems);
         commitHistory(commit, state.tasks, mergedItems, response.data, { replace, cursor, createdAtMin, mode });
-        commit('setTasksTotal', response.data.count);
         resolve(response.data.items);
       })
       .catch((error) => {
@@ -191,7 +182,6 @@ export default {
   getApplications,
   setTasks,
   setTasksItems,
-  setTasksTotal,
   setTasksActive,
   getTasks,
   setAudio,

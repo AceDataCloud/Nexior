@@ -323,10 +323,6 @@ export default defineComponent({
       } finally {
         this.fetchingTasks = false;
       }
-      // return await this.$store.dispatch('midjourney/getTasks', {
-      //   limit: 30,
-      //   offset: 0
-      // });
     },
     getTasksScrollElement(): HTMLElement | undefined {
       const list = this.$refs.taskList as any;

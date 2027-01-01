@@ -14,14 +14,6 @@ export const setTasksItems = (state: IMidjourneyState, payload: IMidjourneyTask[
   state.tasks = newPayload;
 };
 
-export const setTasksTotal = (state: IMidjourneyState, payload: number): void => {
-  const newPayload = {
-    ...state.tasks,
-    total: payload
-  } as typeof state.tasks;
-  state.tasks = newPayload;
-};
-
 export const setService = (state: IMidjourneyState, payload: IService): void => {
   state.service = payload;
 };
@@ -51,7 +43,6 @@ export default {
   setApplications,
   setConfig,
   setTasksItems,
-  setTasksTotal,
   setCredential,
   setService,
   setTasks,

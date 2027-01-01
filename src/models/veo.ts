@@ -1,3 +1,4 @@
+import type { TaskPage } from './common';
 export interface IVeoConfig {
   action?: string;
   model?: string;
@@ -54,7 +55,4 @@ export interface IVeoTask {
 
 export type IVeoTaskResponse = IVeoTask;
 
-export interface IVeoTasksResponse {
-  count: number;
-  items: IVeoTask[];
-}
+export type IVeoTasksResponse = TaskPage<IVeoTask>;

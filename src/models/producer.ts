@@ -1,3 +1,4 @@
+import type { TaskPage } from './common';
 export interface IProducerConfig {
   prompt?: string;
   model?: string;
@@ -133,7 +134,4 @@ export interface IProducerTask {
 
 export type IProducerTaskResponse = IProducerTask;
 
-export interface IProducerTasksResponse {
-  count: number;
-  items: IProducerTask[];
-}
+export type IProducerTasksResponse = TaskPage<IProducerTask>;

@@ -1,3 +1,4 @@
+import type { TaskPage } from './common';
 export type IKlingCameraType = 'simple' | 'down_back' | 'forward_up' | 'left_turn_forward' | 'right_turn_forward';
 
 export interface IKlingCameraControlConfig {
@@ -155,7 +156,4 @@ export interface IKlingTask {
 
 export type IKlingTaskResponse = IKlingTask;
 
-export interface IKlingTasksResponse {
-  count: number;
-  items: IKlingTask[];
-}
+export type IKlingTasksResponse = TaskPage<IKlingTask>;

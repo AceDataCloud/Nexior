@@ -1,3 +1,4 @@
+import type { TaskPage } from './common';
 export interface IHailuoConfig {
   action?: string;
   prompt?: string;
@@ -51,7 +52,4 @@ export interface IHailuoTask {
 
 export type IHailuoTaskResponse = IHailuoTask;
 
-export interface IHailuoTasksResponse {
-  count: number;
-  items: IHailuoTask[];
-}
+export type IHailuoTasksResponse = TaskPage<IHailuoTask>;

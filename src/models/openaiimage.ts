@@ -1,3 +1,4 @@
+import type { TaskPage } from './common';
 export type OpenAIImageQuality = 'auto' | 'low' | 'medium' | 'high' | 'xhigh' | 'max';
 export type OpenAIImageComplexity = 'low' | 'medium' | 'high';
 export type OpenAIImageOutputFormat = 'png' | 'jpeg' | 'webp' | 'gif';
@@ -75,7 +76,4 @@ export interface IOpenAIImageTask {
 
 export type IOpenAIImageTaskResponse = IOpenAIImageTask;
 
-export interface IOpenAIImageTasksResponse {
-  count: number;
-  items: IOpenAIImageTask[];
-}
+export type IOpenAIImageTasksResponse = TaskPage<IOpenAIImageTask>;

@@ -7,7 +7,7 @@ export interface IGrokVideoState {
   tasks:
     | {
         items: IGrokVideoTask[] | undefined;
-        total: number | undefined;
+        nextCursor?: string | null;
         active: IGrokVideoTask | undefined;
       }
     | undefined;

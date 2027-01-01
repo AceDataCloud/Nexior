@@ -10,7 +10,7 @@ export interface ISeedreamState {
   tasks:
     | {
         items: ISeedreamTask[] | undefined;
-        total: number | undefined;
+        nextCursor?: string | null;
         active: ISeedreamTask | undefined;
       }
     | undefined;

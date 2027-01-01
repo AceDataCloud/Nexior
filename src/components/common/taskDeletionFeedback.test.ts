@@ -50,15 +50,12 @@ describe.each([
             status: {},
             credential: { token: 'test' },
             audio: { id: 'audio-1' },
-            tasks: { items: [task], total: 1 }
+            tasks: { items: [task] }
           },
           actions: { ...actions, setAudio: ({ commit }: any, audio: any) => commit('setAudio', audio) },
           mutations: {
             setTasksItems: (state: any, items: any[]) => {
               state.tasks.items = items;
-            },
-            setTasksTotal: (state: any, total: number) => {
-              state.tasks.total = total;
             },
             setAudio: (state: any, audio: any) => {
               state.audio = audio;

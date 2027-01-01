@@ -12,7 +12,7 @@ export interface IFishState {
   tasks:
     | {
         items: IFishTask[] | undefined;
-        total: number | undefined;
+        nextCursor?: string | null;
         active: IFishTask | undefined;
       }
     | undefined;

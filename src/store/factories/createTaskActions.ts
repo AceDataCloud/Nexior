@@ -1,7 +1,7 @@
 import { setApplication } from '@/utils/tokenExchange';
 import { ActionContext, ActionTree } from 'vuex';
 import { IApplication, ICredential, IService } from '@/models';
-import { Status } from '@/models/common';
+import { Status, type TaskPage } from '@/models/common';
 import { applicationOperator, credentialOperator, serviceOperator } from '@/operators';
 import { mergeAndSortLists } from '@/utils/merge';
 import { IRootState } from '../common/models';
@@ -25,7 +25,6 @@ export interface ITaskServiceState<TConfig, TTask> {
   tasks:
     | {
         items: TTask[] | undefined;
-        total: number | undefined;
         nextCursor?: string | null;
         active: TTask | undefined;
       }
@@ -39,10 +38,7 @@ export interface ITaskServiceState<TConfig, TTask> {
 
 /** Minimal contract every per-service operator must satisfy. */
 export interface ITaskOperator<TFilter, TTask> {
-  tasks(
-    filter: TFilter,
-    options: OperatorRequestOptions
-  ): Promise<{ data: { items: TTask[]; count?: number; total?: number } }>;
+  tasks(filter: TFilter, options: OperatorRequestOptions): Promise<{ data: TaskPage<TTask> }>;
   delete?(
     id: string,
     options: { token: string; userId?: string; applicationId?: string }
@@ -52,7 +48,6 @@ export interface ITaskOperator<TFilter, TTask> {
 /** Optional argument bag the page-level `dispatch('xxx/getTasks', ...)` passes. */
 export interface IGetTasksArgs {
   replace?: boolean;
-  offset?: number;
   limit?: number;
   createdAtMin?: number;
   createdAtMax?: number;
@@ -69,7 +64,7 @@ export interface IGetTasksArgs {
  *  • the per-service `<SERVICE>_ID` constant passed to
  *    `serviceOperator.get(...)` and `applicationOperator.getAll(...)`
  *  • (optionally) a static upstream `type` discriminator
- *    (`'images'` / `'videos'`) and/or pagination opt-in
+ *    (`'images'` / `'videos'`)
  *
  * Everything else (`setApplication` credential-creation logic,
  * `createCredential`, the trivial setters) is byte-identical.
@@ -81,11 +76,9 @@ export interface IGetTasksArgs {
 export function createTaskActions<TConfig, TTask extends { id?: string }, TFilter>(opts: {
   serviceId: string;
   operator: ITaskOperator<TFilter, TTask>;
-  /** Pass through `offset` / `limit` from the dispatch arg. */
-  paginated?: boolean;
   /** Static upstream `type` discriminator, e.g. `'images'` / `'videos'`. */
   type?: string;
-  /** Fully custom filter — when provided, `paginated` and `type` are ignored. */
+  /** Fully custom filter — when provided, `type` is ignored. */
   buildFilter?: (rootState: IRootState, args: IGetTasksArgs) => TFilter;
   isPending?: (task: TTask) => boolean;
 }): ActionTree<ITaskServiceState<TConfig, TTask>, IRootState> {
@@ -97,7 +90,7 @@ export function createTaskActions<TConfig, TTask extends { id?: string }, TFilte
     ((rootState: IRootState, args: IGetTasksArgs): TFilter =>
       ({
         userId: rootState?.user?.id,
-        ...(opts.paginated ? { offset: args.offset, limit: args.limit } : {}),
+        limit: args.limit,
         createdAtMin: args.createdAtMin,
         createdAtMax: args.createdAtMax,
         ...(opts.type ? { type: opts.type } : {})
@@ -177,21 +170,19 @@ export function createTaskActions<TConfig, TTask extends { id?: string }, TFilte
     if (mode === 'credits' && !token) return Promise.reject(new Error('no token'));
     if (mode === 'x402' && !args.ids?.length) {
       commit('setTasksItems', []);
-      commit('setTasksTotal', 0);
       return Promise.resolve([]);
     }
     const filter =
       mode === 'x402'
         ? ({
             ids: args.ids,
-            offset: args.offset,
             limit: args.limit,
             createdAtMin: args.createdAtMin,
             createdAtMax: args.createdAtMax,
             ...(opts.type ? { type: opts.type } : {})
           } as unknown as TFilter)
         : args.cursor
-          ? { ...buildFilter(rootState, args), cursor: args.cursor, offset: undefined }
+          ? { ...buildFilter(rootState, args), cursor: args.cursor }
           : buildFilter(rootState, args);
     const requestKey = JSON.stringify([mode, token || '', filter, Boolean(args.replace)]);
     const activeRequest = taskRequests.get(requestKey);
@@ -204,8 +195,6 @@ export function createTaskActions<TConfig, TTask extends { id?: string }, TFilte
         const existingItems = args.replace ? [] : state?.tasks?.items || [];
         const newItems = response.data.items || [];
         commitHistory(commit, state.tasks, mergeAndSortLists(existingItems, newItems), response.data, args);
-        const total = response.data.count ?? response.data.total;
-        if (total !== undefined) commit('setTasksTotal', total);
         if (state.status) state.status.getTasks = Status.Success;
         return newItems;
       } catch (error) {
@@ -246,7 +235,7 @@ export function createTaskActions<TConfig, TTask extends { id?: string }, TFilte
   };
 
   // Hard-delete one of the caller's own tasks and drop it from the list.
-  // Optimistic: remove the card + decrement total FIRST so the ≤5s poll can't
+  // Optimistic: remove the card FIRST so the ≤5s poll can't
   // flash it back mid-flight; on failure, roll the snapshot back and rethrow.
   const deleteTask = async (
     { commit, state, rootState }: ActionContext<S, IRootState>,
@@ -261,12 +250,8 @@ export function createTaskActions<TConfig, TTask extends { id?: string }, TFilte
       throw new Error('delete not available');
     }
     const prevItems = state?.tasks?.items || [];
-    const prevTotal = state?.tasks?.total;
     const nextItems = (prevItems as Array<{ id?: string }>).filter((t) => t?.id !== id) as TTask[];
     commit('setTasksItems', nextItems);
-    if (typeof prevTotal === 'number') {
-      commit('setTasksTotal', Math.max(0, prevTotal - (prevItems.length - nextItems.length)));
-    }
     try {
       const response = await opts.operator.delete(id, { token, userId: rootState?.user?.id });
       // A skip-auth worker answers 200 even when nothing matched {id, user_id}
@@ -278,9 +263,6 @@ export function createTaskActions<TConfig, TTask extends { id?: string }, TFilte
       }
     } catch (error) {
       commit('setTasksItems', prevItems);
-      if (typeof prevTotal === 'number') {
-        commit('setTasksTotal', prevTotal);
-      }
       throw error;
     }
   };
@@ -297,8 +279,6 @@ export function createTaskActions<TConfig, TTask extends { id?: string }, TFilte
   const setTasks = ({ commit }: ActionContext<S, IRootState>, payload: S['tasks']): void => commit('setTasks', payload);
   const setTasksItems = ({ commit }: ActionContext<S, IRootState>, payload: TTask[]): void =>
     commit('setTasksItems', payload);
-  const setTasksTotal = ({ commit }: ActionContext<S, IRootState>, payload: number): void =>
-    commit('setTasksTotal', payload);
   const setTasksActive = ({ commit }: ActionContext<S, IRootState>, payload: TTask): void =>
     commit('setTasksActive', payload);
 
@@ -314,7 +294,6 @@ export function createTaskActions<TConfig, TTask extends { id?: string }, TFilte
     setConfig,
     setTasks,
     setTasksItems,
-    setTasksTotal,
     setTasksActive,
     getTasks,
     refreshPendingTasks,

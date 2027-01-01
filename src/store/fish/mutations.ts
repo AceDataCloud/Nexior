@@ -38,14 +38,6 @@ export const setTasksItems = (state: IFishState, payload: IFishTask[]): void => 
   state.tasks = newPayload;
 };
 
-export const setTasksTotal = (state: IFishState, payload: number): void => {
-  const newPayload = {
-    ...state.tasks,
-    total: payload
-  } as typeof state.tasks;
-  state.tasks = newPayload;
-};
-
 export const setTasksActive = (state: IFishState, payload: IFishTask): void => {
   const newPayload = {
     ...state.tasks,
@@ -67,7 +59,6 @@ export default {
   setService,
   setTasksActive,
   setTasksItems,
-  setTasksTotal,
   setVoices,
   resetAll
 };

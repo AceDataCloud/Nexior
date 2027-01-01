@@ -1021,8 +1021,7 @@ export default defineComponent({
         return;
       }
       await this.$store.dispatch('suno/getTasks', {
-        limit: 30,
-        offset: 0
+        limit: 30
       });
     }
   }

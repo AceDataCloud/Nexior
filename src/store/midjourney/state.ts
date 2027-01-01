@@ -7,8 +7,7 @@ export default (): IMidjourneyState => {
     application: undefined,
     applications: undefined,
     tasks: {
-      items: undefined,
-      total: undefined
+      items: undefined
     },
     credential: undefined,
     config: {},

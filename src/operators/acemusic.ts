@@ -9,7 +9,8 @@ import type {
   IAcemusicConfig,
   IAcemusicResponse,
   IAcemusicTask,
-  IAcemusicTaskFilter
+  IAcemusicTaskFilter,
+  TaskPage
 } from '@/models';
 import type { OperatorRequestOptions } from './x402';
 
@@ -132,13 +133,13 @@ class AcemusicOperator {
     return this.post<T>('/acemusic/tasks', { action: 'retrieve', id }, options);
   }
   tasks(filter: IAcemusicTaskFilter, options: OperatorRequestOptions) {
-    return this.post<{ count: number; items: IAcemusicTask[] }>(
+    return this.post<TaskPage<IAcemusicTask>>(
       '/acemusic/tasks',
       {
         action: filter.ids ? 'retrieve_batch' : 'list',
         ...(filter.ids
           ? { ids: filter.ids }
-          : { type: 'audios', limit: filter.limit ?? 10, offset: filter.offset ?? 0 }),
+          : { type: 'audios', limit: filter.limit ?? 10, ...(filter.cursor ? { cursor: filter.cursor } : {}) }),
         ...(filter.createdAtMin !== undefined ? { created_at_min: filter.createdAtMin } : {}),
         ...(filter.createdAtMax !== undefined ? { created_at_max: filter.createdAtMax } : {})
       },

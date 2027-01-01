@@ -34,7 +34,6 @@ class QwenImageOperator {
       userId?: string;
       type?: string;
       limit?: number;
-      offset?: number;
       createdAtMax?: number;
       cursor?: string;
       createdAtMin?: number;
@@ -68,11 +67,6 @@ class QwenImageOperator {
         ...(filter.limit !== undefined
           ? {
               limit: filter.limit
-            }
-          : {}),
-        ...(filter.offset !== undefined
-          ? {
-              offset: filter.offset
             }
           : {}),
         ...(filter.cursor ? { cursor: filter.cursor } : {}),

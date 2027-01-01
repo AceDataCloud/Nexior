@@ -1,3 +1,4 @@
+import type { TaskPage } from './common';
 export interface ISeedreamSequentialOptions {
   max_images?: number;
 }
@@ -93,7 +94,4 @@ export interface ISeedreamTask {
 
 export type ISeedreamTaskResponse = ISeedreamTask;
 
-export interface ISeedreamTasksResponse {
-  count: number;
-  items: ISeedreamTask[];
-}
+export type ISeedreamTasksResponse = TaskPage<ISeedreamTask>;

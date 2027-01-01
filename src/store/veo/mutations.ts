@@ -34,14 +34,6 @@ export const setTasksItems = (state: IVeoState, payload: IVeoTask[]): void => {
   state.tasks = newPayload;
 };
 
-export const setTasksTotal = (state: IVeoState, payload: number): void => {
-  const newPayload = {
-    ...state.tasks,
-    total: payload
-  } as typeof state.tasks;
-  state.tasks = newPayload;
-};
-
 export const setTasksActive = (state: IVeoState, payload: IVeoTask): void => {
   const newPayload = {
     ...state.tasks,
@@ -63,6 +55,5 @@ export default {
   setService,
   setTasksActive,
   setTasksItems,
-  setTasksTotal,
   resetAll
 };

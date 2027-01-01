@@ -74,7 +74,7 @@ export interface IAcemusicTask {
 export interface IAcemusicTaskFilter {
   ids?: string[];
   limit?: number;
-  offset?: number;
+  cursor?: string;
   createdAtMin?: number;
   createdAtMax?: number;
 }

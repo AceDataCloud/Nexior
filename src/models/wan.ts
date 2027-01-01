@@ -1,3 +1,4 @@
+import type { TaskPage } from './common';
 export interface IWanConfig {
   action?: string;
   prompt?: string;
@@ -75,7 +76,4 @@ export interface IWanTask {
 
 export type IWanTaskResponse = IWanTask;
 
-export interface IWanTasksResponse {
-  count: number;
-  items: IWanTask[];
-}
+export type IWanTasksResponse = TaskPage<IWanTask>;

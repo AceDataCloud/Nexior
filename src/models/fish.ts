@@ -1,3 +1,4 @@
+import type { TaskPage } from './common';
 export type IFishTtsModel = 's1' | 's2-pro' | 's2.1-pro';
 export type IFishTtsFormat = 'mp3' | 'wav' | 'pcm';
 export type IFishTtsLatency = 'normal' | 'balanced';
@@ -67,10 +68,7 @@ export interface IFishTask {
 
 export type IFishTaskResponse = IFishTask;
 
-export interface IFishTasksResponse {
-  count: number;
-  items: IFishTask[];
-}
+export type IFishTasksResponse = TaskPage<IFishTask>;
 
 export interface IFishVoiceModel {
   id?: string;

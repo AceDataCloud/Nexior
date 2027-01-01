@@ -10,7 +10,7 @@ export interface IMinimaxState {
   tasks:
     | {
         items: IMinimaxVideoTask[] | undefined;
-        total: number | undefined;
+        nextCursor?: string | null;
         active: IMinimaxVideoTask | undefined;
       }
     | undefined;

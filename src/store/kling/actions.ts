@@ -16,6 +16,7 @@ const baseActions = createTaskActions<IKlingConfig, IKlingTask, KlingTasksFilter
   isPending: pendingUntilSuccessfulMedia,
   buildFilter: (rootState, args: IGetTasksArgs): KlingTasksFilter => ({
     userId: rootState?.user?.id,
+    limit: args.limit,
     createdAtMin: args.createdAtMin,
     createdAtMax: args.createdAtMax,
     type: rootState?.kling?.taskType

@@ -10,7 +10,7 @@ export interface ILumaState {
   tasks:
     | {
         items: ILumaTask[] | undefined;
-        total: number | undefined;
+        nextCursor?: string | null;
         active: ILumaTask | undefined;
       }
     | undefined;

@@ -4,7 +4,6 @@ import { IQwenImageState } from './models';
 
 const defaultTasks = {
   items: undefined,
-  total: undefined,
   active: undefined
 };
 
@@ -40,14 +39,6 @@ export const setTasksItems = (state: IQwenImageState, payload: IQwenImageTask[])
   state.tasks = newPayload;
 };
 
-export const setTasksTotal = (state: IQwenImageState, payload: number): void => {
-  const newPayload = {
-    ...(state.tasks || defaultTasks),
-    total: payload
-  } as typeof state.tasks;
-  state.tasks = newPayload;
-};
-
 export const setTasksActive = (state: IQwenImageState, payload: IQwenImageTask): void => {
   const newPayload = {
     ...(state.tasks || defaultTasks),
@@ -69,6 +60,5 @@ export default {
   setService,
   setTasksActive,
   setTasksItems,
-  setTasksTotal,
   resetAll
 };

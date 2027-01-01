@@ -149,7 +149,13 @@ export default defineComponent({
         this.historyError = true;
       }
     },
-    async onGetTasks(payload?: { limit?: number; createdAtMin?: number; createdAtMax?: number; replace?: boolean }) {
+    async onGetTasks(payload?: {
+      limit?: number;
+      createdAtMin?: number;
+      createdAtMax?: number;
+      cursor?: string;
+      replace?: boolean;
+    }) {
       if (!this.credential?.token || this.applicationsLoading || this.fetchingTasks) return;
       this.fetchingTasks = true;
       try {

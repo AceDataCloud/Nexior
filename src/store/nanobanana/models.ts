@@ -10,7 +10,7 @@ export interface INanobananaState {
   tasks:
     | {
         items: INanobananaTask[] | undefined;
-        total: number | undefined;
+        nextCursor?: string | null;
         active: INanobananaTask | undefined;
       }
     | undefined;

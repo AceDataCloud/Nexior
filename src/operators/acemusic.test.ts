@@ -32,10 +32,10 @@ describe('ACE Music API contract', () => {
     });
   });
   it('lists authenticated audio history with bounded pagination and no client owner identity', async () => {
-    await acemusicOperator.tasks({ limit: 10, offset: 20, createdAtMax: 123 }, { token: 'test-key' });
+    await acemusicOperator.tasks({ limit: 10, cursor: 'next', createdAtMax: 123 }, { token: 'test-key' });
     expect(axios.post).toHaveBeenCalledWith(
       '/acemusic/tasks',
-      { action: 'list', type: 'audios', limit: 10, offset: 20, created_at_max: 123 },
+      { action: 'list', type: 'audios', limit: 10, cursor: 'next', created_at_max: 123 },
       expect.objectContaining({ headers: { authorization: 'Bearer test-key', 'content-type': 'application/json' } })
     );
   });

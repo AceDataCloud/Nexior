@@ -10,7 +10,7 @@ export interface IOpenAIImageState {
   tasks:
     | {
         items: IOpenAIImageTask[] | undefined;
-        total: number | undefined;
+        nextCursor?: string | null;
         active: IOpenAIImageTask | undefined;
       }
     | undefined;

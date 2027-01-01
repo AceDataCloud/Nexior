@@ -1,3 +1,4 @@
+import type { TaskPage } from './common';
 export interface INanobananaConfig {
   action?: 'generate' | 'edit';
   background?: 'auto' | 'opaque' | 'transparent';
@@ -54,7 +55,4 @@ export interface INanobananaTask {
 
 export type INanobananaTaskResponse = INanobananaTask;
 
-export interface INanobananaTasksResponse {
-  count: number;
-  items: INanobananaTask[];
-}
+export type INanobananaTasksResponse = TaskPage<INanobananaTask>;

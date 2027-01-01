@@ -178,7 +178,6 @@ class MidjourneyOperator {
       userId?: string;
       type?: string;
       limit?: number;
-      offset?: number;
       createdAtMax?: number;
       cursor?: string;
       createdAtMin?: number;
@@ -194,7 +193,6 @@ class MidjourneyOperator {
         ...(filter.userId ? { user_id: filter.userId } : {}),
         ...(filter.type ? { type: filter.type } : {}),
         ...(filter.limit !== undefined ? { limit: filter.limit } : {}),
-        ...(filter.offset !== undefined ? { offset: filter.offset } : {}),
         ...(filter.cursor ? { cursor: filter.cursor } : {}),
         ...(filter.createdAtMax !== undefined ? { created_at_max: filter.createdAtMax } : {}),
         ...(filter.createdAtMin !== undefined ? { created_at_min: filter.createdAtMin } : {})

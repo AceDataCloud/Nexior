@@ -10,7 +10,7 @@ export interface IHailuoState {
   tasks:
     | {
         items: IHailuoTask[] | undefined;
-        total: number | undefined;
+        nextCursor?: string | null;
         active: IHailuoTask | undefined;
       }
     | undefined;

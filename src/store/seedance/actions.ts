@@ -8,7 +8,6 @@ const actions = createTaskActions<ISeedanceConfig, ISeedanceTask, Record<string,
   serviceId: SEEDANCE_SERVICE_ID,
   operator: seedanceOperator,
   isPending: pendingByResponseState,
-  paginated: true,
   type: 'videos'
 });
 

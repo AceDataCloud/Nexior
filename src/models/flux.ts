@@ -1,3 +1,4 @@
+import type { TaskPage } from './common';
 export interface IFluxConfig {
   action?: string;
   count?: number;
@@ -51,7 +52,4 @@ export interface IFluxTask {
 
 export type IFluxTaskResponse = IFluxTask;
 
-export interface IFluxTasksResponse {
-  count: number;
-  items: IFluxTask[];
-}
+export type IFluxTasksResponse = TaskPage<IFluxTask>;

@@ -15,7 +15,7 @@ export interface ITaskListFilter {
   applicationId?: string;
   userId?: string;
   limit?: number;
-  offset?: number;
+  cursor?: string;
   createdAtMax?: number;
   createdAtMin?: number;
   /**

@@ -204,7 +204,8 @@ export default defineComponent({
             break;
           }
           await this.onGetTasks(cursor ? { cursor } : { createdAtMax: oldest.created_at });
-          if ((this.tasks?.items?.length ?? 0) <= before) {
+          const next = this.$store.state.suno?.tasks?.nextCursor;
+          if (cursor ? !next || next === cursor : (this.tasks?.items?.length ?? 0) <= before) {
             this.historyExhausted = true;
             break;
           }

@@ -7,7 +7,7 @@ export interface ISeedanceState {
   tasks:
     | {
         items: ISeedanceTask[] | undefined;
-        total: number | undefined;
+        nextCursor?: string | null;
         active: ISeedanceTask | undefined;
       }
     | undefined;

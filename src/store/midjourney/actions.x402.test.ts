@@ -10,7 +10,7 @@ vi.mock('@/operators', () => ({
 
 import { getTasks } from './actions';
 
-const state = () => ({ credential: { token: 'credits-token' }, tasks: { items: [], total: 0 } }) as any;
+const state = () => ({ credential: { token: 'credits-token' }, tasks: { items: [] } }) as any;
 const context = (value = state()) => ({ state: value, rootState: { user: { id: 'user-1' } }, commit: vi.fn() }) as any;
 
 describe('Midjourney x402 history', () => {
@@ -35,6 +35,6 @@ describe('Midjourney x402 history', () => {
     await getTasks(ctx, { mode: 'x402', ids: [] });
     expect(mocks.tasks).not.toHaveBeenCalled();
     expect(ctx.commit).toHaveBeenCalledWith('setTasksItems', []);
-    expect(ctx.commit).toHaveBeenCalledWith('setTasksTotal', 0);
+    expect(ctx.commit).toHaveBeenCalledWith('setTasksItems', []);
   });
 });

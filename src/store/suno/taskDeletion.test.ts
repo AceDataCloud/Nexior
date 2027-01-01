@@ -20,7 +20,7 @@ function makeStore() {
     modules: { suno: { namespaced: true, state, mutations, actions: { deleteTask, getTasks } } }
   });
   store.commit('suno/setCredential', { token: 'test-token' });
-  store.commit('suno/setTasks', { items: [pair(), other()], total: 2 });
+  store.commit('suno/setTasks', { items: [pair(), other()], nextCursor: 'older' });
   return store;
 }
 
@@ -32,7 +32,7 @@ describe('Suno shared task deletion', () => {
     await store.dispatch('suno/deleteTask', { id: 'generation-1' });
     expect(mocks.delete).toHaveBeenCalledWith('generation-1', { token: 'test-token', userId: 'owner' });
     expect(store.state.suno.tasks.items).toEqual([other()]);
-    expect(store.state.suno.tasks.total).toBe(1);
+    expect(store.state.suno.tasks.nextCursor).toBe('older');
     mocks.tasks.mockResolvedValue({ data: { items: [other()], count: 1 } });
     await store.dispatch('suno/getTasks', { replace: true });
     expect(store.state.suno.tasks.items).toEqual([other()]);
@@ -43,6 +43,6 @@ describe('Suno shared task deletion', () => {
     const store = makeStore();
     await expect(store.dispatch('suno/deleteTask', { id: 'generation-1' })).rejects.toThrow();
     expect(store.state.suno.tasks.items).toEqual([pair(), other()]);
-    expect(store.state.suno.tasks.total).toBe(2);
+    expect(store.state.suno.tasks.nextCursor).toBe('older');
   });
 });

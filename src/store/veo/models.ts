@@ -10,7 +10,7 @@ export interface IVeoState {
   tasks:
     | {
         items: IVeoTask[] | undefined;
-        total: number | undefined;
+        nextCursor?: string | null;
         active: IVeoTask | undefined;
       }
     | undefined;

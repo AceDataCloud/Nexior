@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { historyDateCutoff, taskHistoryMixin } from './taskHistoryMixin';
 
 function harness() {
-  const tasks = { items: [{ id: 'latest', created_at: 300 }], total: 1 };
+  const tasks = { items: [{ id: 'latest', created_at: 300 }] };
   const el = { scrollTop: 0, scrollHeight: 600, clientHeight: 400 };
   const fetch = vi.fn(async ({ createdAtMax, replace }) => {
     const items = [{ id: 'earlier', created_at: (createdAtMax || 500) - 100 }];

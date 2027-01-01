@@ -7,7 +7,7 @@ export interface IOmniState {
   tasks:
     | {
         items: IOmniTask[] | undefined;
-        total: number | undefined;
+        nextCursor?: string | null;
         active: IOmniTask | undefined;
       }
     | undefined;

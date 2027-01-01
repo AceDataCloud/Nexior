@@ -1,3 +1,4 @@
+import type { TaskPage } from './common';
 export type IMinimaxRatio = 'adaptive' | '21:9' | '16:9' | '4:3' | '1:1' | '3:4' | '9:16';
 export type IMinimaxMediaRole =
   | 'first_frame'
@@ -55,7 +56,4 @@ export interface IMinimaxTask {
 }
 
 export type IMinimaxTaskResponse = IMinimaxTask;
-export interface IMinimaxTasksResponse {
-  total: number;
-  items: IMinimaxVideoTask[];
-}
+export type IMinimaxTasksResponse = TaskPage<IMinimaxVideoTask>;

@@ -10,7 +10,7 @@ export interface IWanState {
   tasks:
     | {
         items: IWanTask[] | undefined;
-        total: number | undefined;
+        nextCursor?: string | null;
         active: IWanTask | undefined;
       }
     | undefined;

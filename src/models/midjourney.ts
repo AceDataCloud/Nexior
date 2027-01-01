@@ -1,3 +1,4 @@
+import type { TaskPage } from './common';
 export interface IMidjourneyConfig {
   mode?: string;
   prompt?: string;
@@ -181,10 +182,7 @@ export type IMidjourneyTask = IMidjourneyImagineTask | IMidjourneyDescribeTask |
 
 export type IMidjourneyTaskResponse = IMidjourneyTask;
 
-export interface IMidjourneyTasksResponse {
-  items: IMidjourneyTask[];
-  count: number;
-}
+export type IMidjourneyTasksResponse = TaskPage<IMidjourneyTask>;
 
 export interface IMidjourneyImagineOptions {
   stream?: (response: IMidjourneyImagineResponse) => void;

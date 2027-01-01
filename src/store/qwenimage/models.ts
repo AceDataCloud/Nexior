@@ -10,7 +10,7 @@ export interface IQwenImageState {
   tasks:
     | {
         items: IQwenImageTask[] | undefined;
-        total: number | undefined;
+        nextCursor?: string | null;
         active: IQwenImageTask | undefined;
       }
     | undefined;

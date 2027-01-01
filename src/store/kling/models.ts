@@ -13,7 +13,7 @@ export interface IKlingState {
   tasks:
     | {
         items: IKlingTask[] | undefined;
-        total: number | undefined;
+        nextCursor?: string | null;
         active: IKlingTask | undefined;
       }
     | undefined;

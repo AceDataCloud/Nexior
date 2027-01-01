@@ -1,3 +1,4 @@
+import type { TaskPage } from './common';
 export interface IQwenImageConfig {
   model?: string;
   prompt?: string;
@@ -32,7 +33,4 @@ export interface IQwenImageTask {
   response?: IQwenImageGenerateResponse;
 }
 export type IQwenImageTaskResponse = IQwenImageTask;
-export interface IQwenImageTasksResponse {
-  count: number;
-  items: IQwenImageTask[];
-}
+export type IQwenImageTasksResponse = TaskPage<IQwenImageTask>;

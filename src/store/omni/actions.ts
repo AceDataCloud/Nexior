@@ -8,7 +8,6 @@ const actions = createTaskActions<IOmniConfig, IOmniTask, Record<string, unknown
   serviceId: OMNI_SERVICE_ID,
   operator: omniOperator,
   isPending: pendingByResponseState,
-  paginated: true,
   type: 'videos'
 });
 

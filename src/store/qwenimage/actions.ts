@@ -93,10 +93,6 @@ export const setTasksItems = ({ commit }: any, payload: IQwenImageTask[]) => {
   commit('setTasksItems', payload);
 };
 
-export const setTasksTotal = ({ commit }: any, payload: number) => {
-  commit('setTasksTotal', payload);
-};
-
 export const setTasksActive = ({ commit }: any, payload: IQwenImageTask) => {
   commit('setTasksActive', payload);
 };
@@ -104,7 +100,6 @@ export const setTasksActive = ({ commit }: any, payload: IQwenImageTask) => {
 export const getTasks = async (
   { commit, state, rootState }: ActionContext<IQwenImageState, IRootState>,
   {
-    offset,
     limit,
     createdAtMin,
     createdAtMax,
@@ -113,7 +108,6 @@ export const getTasks = async (
   }: {
     cursor?: string;
     replace?: boolean;
-    offset?: number;
     limit?: number;
     createdAtMin?: number;
     createdAtMax?: number;
@@ -121,7 +115,6 @@ export const getTasks = async (
 ): Promise<IQwenImageTask[]> => {
   state.status.getTasks = Status.Request;
   return new Promise((resolve, reject) => {
-    console.debug('start to get tasks', offset, limit);
     const credential = state.credential;
     const token = credential?.token;
     if (!token) {
@@ -132,7 +125,6 @@ export const getTasks = async (
       .tasks(
         {
           userId: rootState?.user?.id,
-          offset,
           limit,
           createdAtMin,
           createdAtMax,
@@ -151,7 +143,6 @@ export const getTasks = async (
         console.debug('new items', newItems);
         const mergedItems = mergeAndSortLists(existingItems, newItems);
         commitHistory(commit, state.tasks, mergedItems, response.data, { replace, cursor, createdAtMin });
-        commit('setTasksTotal', response.data.count);
         state.status.getTasks = Status.Success;
         resolve(response.data.items);
       })
@@ -190,7 +181,6 @@ export default {
   getApplications,
   setTasks,
   setTasksItems,
-  setTasksTotal,
   setTasksActive,
   getTasks
 };

@@ -1,3 +1,4 @@
+import type { TaskPage } from './common';
 export type IMaestroAction = 'generate' | 'remix' | 'edit' | 'extend';
 
 export interface IMaestroConfig {
@@ -97,7 +98,4 @@ export interface IMaestroTask {
 
 export type IMaestroTaskResponse = IMaestroTask;
 
-export interface IMaestroTasksResponse {
-  count: number;
-  items: IMaestroTask[];
-}
+export type IMaestroTasksResponse = TaskPage<IMaestroTask>;

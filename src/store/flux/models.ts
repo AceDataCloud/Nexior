@@ -10,7 +10,7 @@ export interface IFluxState {
   tasks:
     | {
         items: IFluxTask[] | undefined;
-        total: number | undefined;
+        nextCursor?: string | null;
         active: IFluxTask | undefined;
       }
     | undefined;

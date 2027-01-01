@@ -4,10 +4,10 @@ import { loadPreviousPage, type TasksLike } from './pagination';
 const item = (created_at: number) => ({ id: String(created_at), created_at });
 
 describe('history pagination', () => {
-  it('continues across three pages even when count describes only the last response', async () => {
-    let tasks: TasksLike = { items: [item(40)], total: 1 };
+  it('continues across three pages without a total', async () => {
+    let tasks: TasksLike = { items: [item(40)] };
     const fetch = vi.fn(async (cursor: number) => {
-      tasks = { items: [item(cursor - 10), ...tasks.items!], total: 1 };
+      tasks = { items: [item(cursor - 10), ...tasks.items!] };
       return [item(cursor - 10)];
     });
     const options = { getTasks: () => tasks, loading: false, setLoading: vi.fn(), fetch };

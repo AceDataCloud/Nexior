@@ -2,7 +2,6 @@ import { nextTick } from 'vue';
 
 export type TasksLike = {
   items?: { id?: string; created_at?: number }[];
-  total?: number;
   nextCursor?: string | null;
 };
 
@@ -21,8 +20,7 @@ export async function loadPreviousPage(options: {
   if (current?.nextCursor === null) return 'exhausted';
   if (oldest === undefined) return 'exhausted';
 
-  // Cursor responses may report the page's count, not the history's total.
-  // Only an empty/non-advancing page proves that there is no earlier history.
+  // Fall back to timestamp progress only for legacy responses without a cursor.
   setLoading(true);
   try {
     const el = getScrollElement?.();

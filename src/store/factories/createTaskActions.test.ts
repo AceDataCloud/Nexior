@@ -29,14 +29,14 @@ describe('createTaskActions/deleteTask', () => {
     const commits: Array<[string, unknown]> = [];
     const state = {
       credential: { token: 'tok' },
-      tasks: { items: [{ id: 'a' }, { id: 'b' }, { id: 'c' }], total: 3 }
+      tasks: { items: [{ id: 'a' }, { id: 'b' }, { id: 'c' }] }
     };
 
     await invoke(actions.deleteTask, { state, rootState: { user: { id: 'user-1' } }, commits }, { id: 'b' });
 
-    // Card + total updated BEFORE the request resolves (optimistic).
+    // Card updated BEFORE the request resolves (optimistic).
     expect(commits[0]).toEqual(['setTasksItems', [{ id: 'a' }, { id: 'c' }]]);
-    expect(commits[1]).toEqual(['setTasksTotal', 2]);
+    expect(commits).toHaveLength(1);
     expect(del).toHaveBeenCalledWith('b', { token: 'tok', userId: 'user-1' });
   });
 
@@ -47,7 +47,7 @@ describe('createTaskActions/deleteTask', () => {
     const actions: any = makeActions({ tasks: vi.fn(), delete: del });
     const commits: Array<[string, unknown]> = [];
     const items = [{ id: 'a' }, { id: 'b' }];
-    const state = { credential: { token: 'tok' }, tasks: { items, total: 2 } };
+    const state = { credential: { token: 'tok' }, tasks: { items } };
 
     await expect(
       invoke(actions.deleteTask, { state, rootState: { user: { id: 'u' } }, commits }, 'a')
@@ -55,9 +55,7 @@ describe('createTaskActions/deleteTask', () => {
 
     expect(commits).toEqual([
       ['setTasksItems', [{ id: 'b' }]],
-      ['setTasksTotal', 1],
-      ['setTasksItems', items],
-      ['setTasksTotal', 2]
+      ['setTasksItems', items]
     ]);
   });
 
@@ -66,7 +64,7 @@ describe('createTaskActions/deleteTask', () => {
     const actions: any = makeActions({ tasks: vi.fn(), delete: del });
     const commits: Array<[string, unknown]> = [];
     const items = [{ id: 'a' }, { id: 'b' }];
-    const state = { credential: { token: 'tok' }, tasks: { items, total: 2 } };
+    const state = { credential: { token: 'tok' }, tasks: { items } };
 
     await expect(invoke(actions.deleteTask, { state, rootState: { user: { id: 'u' } }, commits }, 'a')).rejects.toThrow(
       'network'
@@ -75,9 +73,7 @@ describe('createTaskActions/deleteTask', () => {
     // optimistic remove, then rollback to the original snapshot.
     expect(commits).toEqual([
       ['setTasksItems', [{ id: 'b' }]],
-      ['setTasksTotal', 1],
-      ['setTasksItems', items],
-      ['setTasksTotal', 2]
+      ['setTasksItems', items]
     ]);
   });
 
@@ -95,7 +91,7 @@ describe('createTaskActions/deleteTask', () => {
   it('throws without touching the list when the operator cannot delete', async () => {
     const actions: any = makeActions({ tasks: vi.fn() }); // no delete()
     const commits: Array<[string, unknown]> = [];
-    const state = { credential: { token: 't' }, tasks: { items: [{ id: 'a' }], total: 1 } };
+    const state = { credential: { token: 't' }, tasks: { items: [{ id: 'a' }] } };
 
     await expect(invoke(actions.deleteTask, { state, rootState: {}, commits }, 'a')).rejects.toThrow();
     expect(commits).toEqual([]);
@@ -176,10 +172,7 @@ describe('createTaskActions/getTasks payment mode', () => {
     );
 
     expect(tasks).not.toHaveBeenCalled();
-    expect(commits).toEqual([
-      ['setTasksItems', []],
-      ['setTasksTotal', 0]
-    ]);
+    expect(commits).toEqual([['setTasksItems', []]]);
   });
 });
 
@@ -221,7 +214,9 @@ it('stores the continuation, preserves it on refresh and passes it without offse
   commits.length = 0;
   tasks.mockResolvedValueOnce({ data: { items: [{ id: 'b', created_at: 1 }], count: 1, has_more: false } });
   await invoke(actions.getTasks, ctx, { cursor: 'page2', offset: 20, createdAtMax: 100 });
-  expect(tasks.mock.calls.at(-1)![0]).toMatchObject({ cursor: 'page2', offset: undefined, createdAtMax: 100 });
+  expect(tasks.mock.calls.at(-1)![0]).toMatchObject({ cursor: 'page2', createdAtMax: 100 });
+  expect(tasks.mock.calls.at(-1)![0]).not.toHaveProperty('offset');
+  expect(commits).toHaveLength(1);
   expect(commits[0][1].nextCursor).toBeNull();
   expect(commits[0][1].items).toHaveLength(2);
 });

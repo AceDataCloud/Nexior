@@ -4,7 +4,6 @@ import { IGrokVideoState } from './models';
 
 const defaultTasks = {
   items: undefined,
-  total: undefined,
   active: undefined
 };
 
@@ -40,14 +39,6 @@ export const setTasksItems = (state: IGrokVideoState, payload: IGrokVideoTask[])
   state.tasks = newPayload;
 };
 
-export const setTasksTotal = (state: IGrokVideoState, payload: number): void => {
-  const newPayload = {
-    ...(state.tasks || defaultTasks),
-    total: payload
-  } as typeof state.tasks;
-  state.tasks = newPayload;
-};
-
 export const setTasksActive = (state: IGrokVideoState, payload: IGrokVideoTask): void => {
   const newPayload = {
     ...(state.tasks || defaultTasks),
@@ -69,6 +60,5 @@ export default {
   setService,
   setTasksActive,
   setTasksItems,
-  setTasksTotal,
   resetAll
 };

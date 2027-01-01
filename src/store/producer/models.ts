@@ -10,7 +10,7 @@ export interface IProducerState {
   tasks:
     | {
         items: IProducerTask[] | undefined;
-        total: number | undefined;
+        nextCursor?: string | null;
         active: IProducerTask | undefined;
       }
     | undefined;
