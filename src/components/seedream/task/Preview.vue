@@ -74,7 +74,11 @@
           <report-button
             service="seedream"
             :target-id="modelValue?.id"
-            :snapshot="{ prompt: modelValue?.request?.prompt, image_urls: images.map((image) => image?.image_url) }"
+            :snapshot="{
+              input_image_urls: requestImages,
+              prompt: modelValue?.request?.prompt,
+              image_urls: images.map((image) => image?.image_url)
+            }"
           />
         </div>
         <el-alert :closable="false" class="mt-2 success">

@@ -244,7 +244,7 @@
           "
           class="btn-report"
           service="chat"
-          :snapshot="{ answer: copyableText }"
+          :snapshot="{ prompt: reportPrompt, answer: copyableText }"
         />
       </div>
     </div>
@@ -466,6 +466,18 @@ export default defineComponent({
     },
     assistantAvatar(): string {
       return resolveAssistantAvatar(this.$store.getters?.site, this.modelGroup, this.modelName);
+    },
+    // Only the immediately preceding user turn, never tools, attachments or conversation history.
+    reportPrompt(): string | undefined {
+      const previous = this.messages[this.messages.indexOf(this.message) - 1] as IChatMessage | undefined;
+      if (previous?.role !== 'user') return undefined;
+      const content = previous.content;
+      return typeof content === 'string'
+        ? content
+        : content
+            ?.filter((item) => item.type === 'text')
+            .map((item) => item.text)
+            .join('\n');
     },
     // Plain-text view of `message.content` for the copy button. Assistant
     // messages are now stored as IChatMessageContentItem[] (text + tool_use

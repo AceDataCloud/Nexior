@@ -76,7 +76,12 @@
           <report-button
             service="kling"
             :target-id="modelValue?.id"
-            :snapshot="{ prompt: displayText, video_url: modelValue?.response?.video_url }"
+            :snapshot="{
+              input_image_urls: referenceImages.map((image) => image.url),
+              input_video_urls: referenceVideos.map((video) => video.url),
+              prompt: displayText,
+              video_url: modelValue?.response?.video_url
+            }"
           />
         </div>
         <el-alert :closable="false" class="mt-2 success">
