@@ -223,6 +223,10 @@ Stars don't pay rent — but they tell the next builder, the next agent, and the
 
 MIT © [AceDataCloud](https://platform.acedata.cloud?utm_source=github)
 
+## Optional Solana wallet funding
+
+For web builds, set `VITE_X402_USDC_FUNDING=bitpont` at build time to offer a SOL swap or a USDC bridge from Base in the x402 order dialog. The default is off. Only connected Solana wallets with a mainnet USDC requirement see the disclosure. The links open Bitpont without wallet or order data. Bitpont can earn route fees. Customers return to the dialog to pay separately.
+
 ## Automated tests
 
 ```sh

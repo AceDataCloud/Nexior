@@ -77,6 +77,38 @@
               </template>
             </div>
           </div>
+          <details v-if="showSolanaFunding" class="x402-funding">
+            <summary>{{ $t('order.message.x402SolanaFunding') }}</summary>
+            <p>{{ $t('order.message.x402SolanaFundingNotice') }}</p>
+            <a
+              href="https://www.bitpont.com/swap/sol/usdc/#swap-workspace"
+              target="_blank"
+              rel="noopener noreferrer"
+              dir="ltr"
+              >SOL → USDC · Solana</a
+            >
+            <a
+              href="https://www.bitpont.com/bridge/base/usdc/solana/usdc/#bridgeTicket"
+              target="_blank"
+              rel="noopener noreferrer"
+              dir="ltr"
+              >USDC · Base → Solana</a
+            >
+            <a
+              href="https://www.bitpont.com/bridge/arbitrum/usdc/solana/usdc/#bridgeTicket"
+              target="_blank"
+              rel="noopener noreferrer"
+              dir="ltr"
+              >Arbitrum USDC → Solana</a
+            >
+            <a
+              href="https://www.bitpont.com/bridge/evm-56/usdc/solana/usdc/#bridgeTicket"
+              target="_blank"
+              rel="noopener noreferrer"
+              dir="ltr"
+              >Binance-Peg USDC on BNB Smart Chain → Solana</a
+            >
+          </details>
           <div class="x402-actions">
             <el-button
               type="primary"
@@ -202,12 +234,18 @@ import {
 } from 'element-plus';
 
 import SolanaWalletPickerDialog from '@/components/common/SolanaWalletPickerDialog.vue';
-import { IOrder } from '@/models';
+import { IOrder, OrderState } from '@/models/order';
 import { httpClient, orderOperator } from '@/operators';
 import { buildEVMPaymentSignatureHeader } from '@/operators/x402';
 import { trackWalletConnected, trackX402OrderPaymentStage } from '@/plugins/telemetry';
 import { isMobile } from '@/utils';
-import { evmWalletRailForNetwork, getEvmPaymentNetwork, type EvmWalletRail } from '@/utils/x402/networks';
+import {
+  evmWalletRailForNetwork,
+  getEvmPaymentNetwork,
+  paymentNetworkForRail,
+  type EvmWalletRail
+} from '@/utils/x402/networks';
+import { canFundSolanaUsdc } from '@/utils/x402/solanaFunding';
 import { buildSolanaX402Header, executeSolanaPayment, SolanaPaymentRequirements } from '@/utils/x402/solana';
 import { discoverEvmWallets, type EvmWalletInfo } from '@/utils/x402/evmWallet';
 import { resolveX402PaymentError, type X402ErrorPresentation } from '@acedatacloud/core/x402';
@@ -229,6 +267,7 @@ interface IData {
   evmAddress?: string;
   requirementsLoading: boolean;
   runtimeRequirementsByNetwork: Record<string, Record<string, any> | undefined>;
+  fundingOrderByNetwork: Record<string, string | undefined>;
   requirementsAttemptedByNetwork: Record<string, boolean>;
   paymentError?: X402ErrorPresentation;
 }
@@ -267,6 +306,7 @@ export default defineComponent({
       evmAddress: undefined,
       requirementsLoading: false,
       runtimeRequirementsByNetwork: {},
+      fundingOrderByNetwork: {},
       requirementsAttemptedByNetwork: {},
       paymentError: undefined
     };
@@ -323,6 +363,24 @@ export default defineComponent({
     },
     expectedNetworkLabel(): string | undefined {
       return this.formatNetworkLabel(this.expectedNetwork);
+    },
+    showSolanaFunding(): boolean {
+      const network = this.selectedNetworkResolved || '';
+      return Boolean(
+        (import.meta.env.VITE_SURFACE ?? 'web') === 'web' &&
+        this.visible &&
+        this.modelValue?.id &&
+        this.modelValue.state === OrderState.PENDING &&
+        (network === 'solana' || network === paymentNetworkForRail('solana').toLowerCase()) &&
+        (!this.runtimeRequirementsByNetwork[network] || this.fundingOrderByNetwork[network] === this.modelValue.id) &&
+        this.solanaConnected &&
+        this.solanaAddress &&
+        !this.requirementsLoading &&
+        !this.signing &&
+        !this.paying &&
+        !this.paymentError &&
+        canFundSolanaUsdc(import.meta.env.VITE_X402_USDC_FUNDING, this.selectedRequirements)
+      );
     },
     isSolanaNetwork(): boolean {
       return Boolean(
@@ -676,9 +734,12 @@ export default defineComponent({
 
       this.requirementsAttemptedByNetwork[network] = true;
       this.requirementsLoading = true;
+      // The dialog can switch orders while this lookup is in flight.
+      const orderId = this.modelValue?.id;
       try {
         const req = await this.getFreshRequirements();
         if (req) {
+          this.fundingOrderByNetwork[network] = orderId;
           this.runtimeRequirementsByNetwork[network] = req;
         }
       } finally {
@@ -1054,6 +1115,22 @@ export default defineComponent({
   font-size: 14px;
   font-weight: 600;
   color: var(--el-text-color-primary);
+}
+
+.x402-funding {
+  font-size: 13px;
+  color: var(--el-text-color-regular);
+
+  summary {
+    cursor: pointer;
+  }
+
+  a {
+    display: block;
+    color: var(--el-color-primary);
+    text-decoration: underline;
+    padding-block: 4px;
+  }
 }
 
 .x402-wallet-card-sub {
