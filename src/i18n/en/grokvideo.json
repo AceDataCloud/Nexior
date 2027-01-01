@@ -64,7 +64,7 @@
     "description": "Instructions for prompt input"
   },
   "description.model": {
-    "message": "Choose the Grok Imagine model. :reverse variants use the fast/standard endpoint; :official variants use the official endpoint (higher fidelity, per-second pricing). grok-imagine-video-1.5:official is image-to-video only.",
+    "message": "Select a model. grok-imagine-video-1.5:official requires an image.",
     "description": "Instructions for model selection"
   },
   "description.ratio": {
@@ -72,11 +72,11 @@
     "description": "Instructions for aspect ratio"
   },
   "description.resolution": {
-    "message": "Select the output resolution. 480p / 720p / 1080p are supported; higher resolution costs more.",
+    "message": "Higher resolutions may cost more on official models.",
     "description": "Instructions for resolution"
   },
   "description.duration": {
-    "message": "Video duration in seconds. 1.5-fast (reverse) supports 6-30s with banded pricing; the other variants support 1-15s billed per output second.",
+    "message": "1–15 seconds, billed per output second.",
     "description": "Instructions for duration"
   },
   "description.image": {
@@ -94,10 +94,6 @@
   "placeholder.select": {
     "message": "Please select",
     "description": "Placeholder for selects"
-  },
-  "model.fastReverse": {
-    "message": "Grok Imagine Video 1.5 Fast (fast, 6–30s)",
-    "description": "1.5-fast reverse model label"
   },
   "model.reverse": {
     "message": "Grok Imagine Video (standard, 1–15s)",

@@ -64,7 +64,7 @@
     "description": "Anweisungen zur Eingabe des Prompts"
   },
   "description.model": {
-    "message": "Wählen Sie das Grok Imagine Modell. :reverse nutzt den schnellen/standard Endpunkt; :official nutzt den offiziellen Endpunkt (höhere Qualität, nach Sekunden abgerechnet). grok-imagine-video-1.5:official unterstützt nur Bild-zu-Video.",
+    "message": "Modell auswählen. grok-imagine-video-1.5:official benötigt ein Bild.",
     "description": "Anweisungen zur Modellauswahl"
   },
   "description.ratio": {
@@ -72,11 +72,11 @@
     "description": "Anweisungen zum Seitenverhältnis"
   },
   "description.resolution": {
-    "message": "Wählen Sie die Ausgabeauflösung. Höhere Auflösungen verbrauchen mehr Kontingent pro Sekunde.",
+    "message": "Bei offiziellen Modellen kann eine höhere Auflösung mehr kosten.",
     "description": "Anweisungen zur Auflösung"
   },
   "description.duration": {
-    "message": "Videolänge (Sekunden). 1.5-fast (rückwärts) unterstützt 6-30 Sekunden, nach Länge gestaffelt abgerechnet; andere Varianten unterstützen 1-15 Sekunden, nach ausgegebenen Sekunden abgerechnet.",
+    "message": "1–15 Sekunden, Abrechnung pro Ausgabesekunde.",
     "description": "Anweisungen zur Dauer"
   },
   "description.image": {
@@ -94,10 +94,6 @@
   "placeholder.select": {
     "message": "Bitte auswählen",
     "description": "Platzhalter für Auswahlfelder"
-  },
-  "model.fastReverse": {
-    "message": "Grok Imagine Video 1.5 Fast (schnell, 6–30 Sekunden)",
-    "description": "Bezeichnung für das 1.5-fast Rückwärtsmodell"
   },
   "model.reverse": {
     "message": "Grok Imagine Video (Standard, 1–15 Sekunden)",

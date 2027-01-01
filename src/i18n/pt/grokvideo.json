@@ -64,7 +64,7 @@
     "description": "Instruções para entrada de prompt"
   },
   "description.model": {
-    "message": "Escolha o modelo Grok Imagine. :reverse utiliza o ponto de extremidade rápido/padrão; :official utiliza o ponto de extremidade oficial (qualidade superior, cobrança por segundo). grok-imagine-video-1.5:official suporta apenas vídeo gerado a partir de imagem.",
+    "message": "Selecione um modelo. grok-imagine-video-1.5:official requer uma imagem.",
     "description": "Instruções para seleção de modelo"
   },
   "description.ratio": {
@@ -72,11 +72,11 @@
     "description": "Instruções para a proporção da imagem"
   },
   "description.resolution": {
-    "message": "Escolha a resolução de saída. Quanto maior a resolução, mais crédito será consumido por segundo.",
+    "message": "Uma resolução maior pode custar mais nos modelos oficiais.",
     "description": "Instruções para resolução"
   },
   "description.duration": {
-    "message": "Duração do vídeo (segundos). 1.5-fast (reverso) suporta de 6 a 30 segundos, com cobrança por duração; as demais variantes suportam de 1 a 15 segundos, com cobrança por segundos de saída.",
+    "message": "De 1 a 15 segundos, com cobrança por segundo de vídeo gerado.",
     "description": "Instruções sobre a duração"
   },
   "description.image": {
@@ -94,10 +94,6 @@
   "placeholder.select": {
     "message": "Selecione",
     "description": "Texto de espaço reservado para seleções"
-  },
-  "model.fastReverse": {
-    "message": "Grok Imagine Vídeo 1.5 Fast (rápido, 6–30 segundos)",
-    "description": "Rótulo do modelo 1.5-fast reverso"
   },
   "model.reverse": {
     "message": "Grok Imagine Vídeo (padrão, 1–15 segundos)",

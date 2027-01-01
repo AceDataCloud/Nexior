@@ -23,8 +23,7 @@ import { defineComponent } from 'vue';
 import { ElSelect, ElOption } from 'element-plus';
 import InfoIcon from '@/components/common/InfoIcon.vue';
 import {
-  GROKVIDEO_DEFAULT_MODEL,
-  GROKVIDEO_MODEL_FAST_REVERSE,
+  isSelectableGrokVideoModel,
   GROKVIDEO_MODEL_REVERSE,
   GROKVIDEO_MODEL_OFFICIAL,
   GROKVIDEO_MODEL_1_5_OFFICIAL
@@ -40,7 +39,6 @@ export default defineComponent({
   data() {
     return {
       options: [
-        { value: GROKVIDEO_MODEL_FAST_REVERSE, description: this.$t('grokvideo.model.fastReverse') },
         { value: GROKVIDEO_MODEL_REVERSE, description: this.$t('grokvideo.model.reverse') },
         { value: GROKVIDEO_MODEL_OFFICIAL, description: this.$t('grokvideo.model.official') },
         { value: GROKVIDEO_MODEL_1_5_OFFICIAL, description: this.$t('grokvideo.model.official15') }
@@ -50,7 +48,8 @@ export default defineComponent({
   computed: {
     value: {
       get() {
-        return this.$store.state.grokvideo?.config?.model;
+        const model = this.$store.state.grokvideo?.config?.model;
+        return isSelectableGrokVideoModel(model) ? model : undefined;
       },
       set(val: string) {
         this.$store.commit('grokvideo/setConfig', {
@@ -58,11 +57,6 @@ export default defineComponent({
           model: val
         });
       }
-    }
-  },
-  mounted() {
-    if (!this.value) {
-      this.value = GROKVIDEO_DEFAULT_MODEL;
     }
   }
 });

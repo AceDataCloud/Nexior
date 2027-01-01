@@ -34,7 +34,7 @@ import { buildGrokVideoRequest, grokvideoOperator } from '@/operators/grokvideo'
 import { instrumentGeneration } from '@/plugins/telemetry';
 import { IGrokVideoTask, Status } from '@/models';
 import { ElMessage, ElMessageBox } from 'element-plus';
-import { isGrokVideoImageOnlyModel } from '@/constants';
+import { isGrokVideoImageOnlyModel, isSelectableGrokVideoModel } from '@/constants';
 import { taskHistoryMixin } from '@/utils/taskHistoryMixin';
 import { uploadTrackerProviderMixin, ensureNoPendingUpload, ensureLoggedIn } from '@/utils';
 import { showcaseRecreateMixin } from '@/utils/showcaseRecreateMixin';
@@ -169,6 +169,11 @@ export default defineComponent({
           (m) => ElMessage.warning(m)
         )
       ) {
+        return;
+      }
+      // Replaying a retired model requires an explicit new choice, never a paid substitution.
+      if (!isSelectableGrokVideoModel(this.config?.model)) {
+        ElMessage.warning(this.$t('grokvideo.description.model'));
         return;
       }
       const request = buildGrokVideoRequest(this.config);

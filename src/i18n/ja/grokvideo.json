@@ -64,7 +64,7 @@
     "description": "プロンプト入力に関する指示"
   },
   "description.model": {
-    "message": "Grok Imagineモデルを選択します。:reverseは高速/標準エンドポイントを使用し、:officialは公式エンドポイント（画質が高く、秒単位で課金）を使用します。grok-imagine-video-1.5:officialは画像生成動画のみサポートします。",
+    "message": "モデルを選択してください。grok-imagine-video-1.5:official には画像が必要です。",
     "description": "モデル選択に関する指示"
   },
   "description.ratio": {
@@ -72,11 +72,11 @@
     "description": "アスペクト比に関する指示"
   },
   "description.resolution": {
-    "message": "出力解像度を選択します。解像度が高いほど、毎秒消費する額が増えます。",
+    "message": "公式モデルでは高解像度で料金が上がる場合があります。",
     "description": "解像度に関する指示"
   },
   "description.duration": {
-    "message": "動画の長さ（秒）。1.5-fast（逆再生）は6-30秒をサポートし、長さに応じて課金されます。他のバリエーションは1-15秒をサポートし、出力秒数に基づいて課金されます。",
+    "message": "1～15 秒。出力秒数に応じて課金されます。",
     "description": "長さに関する指示"
   },
   "description.image": {
@@ -94,10 +94,6 @@
   "placeholder.select": {
     "message": "選択してください",
     "description": "選択のプレースホルダー"
-  },
-  "model.fastReverse": {
-    "message": "Grok Imagine 動画 1.5 Fast（高速、6–30秒）",
-    "description": "1.5-fast逆再生モデルのラベル"
   },
   "model.reverse": {
     "message": "Grok Imagine 動画（標準、1–15秒）",

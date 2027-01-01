@@ -64,7 +64,7 @@
     "description": "Instructions for prompt input"
   },
   "description.model": {
-    "message": "选择 Grok Imagine 模型。:reverse 走快速/标准端点；:official 走官方端点（画质更高，按秒计费）。grok-imagine-video-1.5:official 仅支持图生视频。",
+    "message": "请选择模型。grok-imagine-video-1.5:official 必须上传图片。",
     "description": "Instructions for model selection"
   },
   "description.ratio": {
@@ -72,11 +72,11 @@
     "description": "Instructions for aspect ratio"
   },
   "description.resolution": {
-    "message": "选择输出分辨率，支持 480p / 720p / 1080p。分辨率越高，消耗的额度越多。",
+    "message": "官方模型选择更高分辨率可能增加费用。",
     "description": "Instructions for resolution"
   },
   "description.duration": {
-    "message": "视频时长（秒）。1.5-fast（reverse）支持 6-30 秒，按时长分档计费；其余变体支持 1-15 秒，按输出秒数计费。",
+    "message": "时长为 1–15 秒，按输出秒数计费。",
     "description": "Instructions for duration"
   },
   "description.image": {
@@ -94,10 +94,6 @@
   "placeholder.select": {
     "message": "请选择",
     "description": "Placeholder for selects"
-  },
-  "model.fastReverse": {
-    "message": "Grok Imagine 视频 1.5 Fast（快速，6–30 秒）",
-    "description": "1.5-fast reverse model label"
   },
   "model.reverse": {
     "message": "Grok Imagine 视频（标准，1–15 秒）",
