@@ -73,7 +73,11 @@
             </el-button>
           </el-tooltip>
           <api-code-button path="/kling/videos" :body="modelValue?.request" />
-          <report-button service="kling" :target-id="modelValue?.id" :snapshot="{ prompt: displayText }" />
+          <report-button
+            service="kling"
+            :target-id="modelValue?.id"
+            :snapshot="{ prompt: displayText, video_url: modelValue?.response?.video_url }"
+          />
         </div>
         <el-alert :closable="false" class="mt-2 success">
           <p class="text-[var(--el-text-color-regular)] text-xs mb-2">

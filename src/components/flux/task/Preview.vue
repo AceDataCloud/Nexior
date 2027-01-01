@@ -43,7 +43,7 @@
           <report-button
             service="flux"
             :target-id="modelValue?.id"
-            :snapshot="{ prompt: modelValue?.request?.prompt }"
+            :snapshot="{ prompt: modelValue?.request?.prompt, image_urls: images.map((image) => image?.image_url) }"
           />
         </div>
         <el-alert :closable="false" class="mt-2 success">

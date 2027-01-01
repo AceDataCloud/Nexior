@@ -47,7 +47,7 @@
           <report-button
             service="minimax"
             :target-id="modelValue?.id"
-            :snapshot="{ model: modelValue?.model, task_id: modelValue?.id }"
+            :snapshot="{ model: modelValue?.model, task_id: modelValue?.id, video_url: modelValue.content.url }"
           />
         </div>
         <el-alert :closable="false" class="mt-2 success">

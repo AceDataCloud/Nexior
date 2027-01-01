@@ -65,7 +65,7 @@
           <report-button
             service="veo"
             :target-id="modelValue?.id"
-            :snapshot="{ prompt: modelValue?.request?.prompt }"
+            :snapshot="{ prompt: modelValue?.request?.prompt, video_url: modelValue?.response?.data[0]?.video_url }"
           />
         </div>
       </div>

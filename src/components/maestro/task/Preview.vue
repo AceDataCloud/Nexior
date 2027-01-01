@@ -120,7 +120,10 @@
           <report-button
             service="maestro"
             :target-id="modelValue?.id"
-            :snapshot="{ prompt: modelValue?.request?.prompt }"
+            :snapshot="{
+              prompt: modelValue?.request?.prompt,
+              video_urls: variants.map((variant) => variant.output_url)
+            }"
           />
         </div>
         <el-alert :closable="false" class="mt-2 success">
